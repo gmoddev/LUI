@@ -79,8 +79,15 @@ def Main():
     class Persistent:
         def __init__(Self, Inner):
             Self.Inner = Inner
+            Self.LastRequest = 0
         def __getattr__(Self, Name):
             return getattr(Self.Inner, Name)
+        def request(Self, *Values, **Keywords):
+            Now = time.perf_counter()
+            if Self.LastRequest and Now - Self.LastRequest > 1:
+                Self.Inner.close()
+            Self.LastRequest = Now
+            return Self.Inner.request(*Values, **Keywords)
         def close(Self):
             pass # Request fixture cleanup only; internal HTTP close still runs.
 
@@ -119,7 +126,7 @@ def Main():
         Probe.Distribution = Distribution
     Report = json.loads(Output.read_text(encoding="utf-8"))
     Report["Attribution"] = {"DriverSha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
-        "Invocations": Invocations, "ConnectionMode": Mode, "ClientTcpConnect": Distribution(Durations),
+        "Invocations": Invocations, "ConnectionMode": Mode, "PersistentIdleRetirementMs": 1000 if Mode == 'persistent' else None, "ClientTcpConnect": Distribution(Durations),
         "ClientNameResolution": Distribution(Resolutions), "ClientSocketConnect": Distribution(Handshakes),
         "ClientSendToBody": Distribution([Total - Queue for Total, Queue in zip(*Samples)]) if len(Samples) == 2 else {},
         "Limitations": ["Identical instrumentation on baseline/candidate is required.",

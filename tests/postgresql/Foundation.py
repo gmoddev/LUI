@@ -20,27 +20,38 @@ def Main():
     Parser.add_argument('--sdk', required=True, type=Path)
     Parser.add_argument('--profile', required=True, type=Path)
     Parser.add_argument('--output', required=True, type=Path)
+    Parser.add_argument('--wrapper-overlay', type=Path, help='Explicit public-wrapper source candidate; subject SDK remains immutable')
     Options = Parser.parse_args()
     Bundle = Sdk(Options.sdk)
     Profile = json.loads(Options.profile.read_text())
     Oracle = Control(Bundle, Profile)
     Report = {'SchemaVersion': 1, 'SdkManifestSha256': Bundle.ManifestHash, 'SourceRevision': Bundle.Manifest['SourceRevision'],
-        'HostSha256': Hash(Bundle.Native / ('LuiHeadlessHost' + Bundle.Suffix)), 'Cases': [], 'Scope': 'Synthetic provider faults; not CAD or production qualification'}
+        'HostSha256': Hash(Bundle.Native / ('LuiHeadlessHost' + Bundle.Suffix)), 'Cases': [], 'Scope': 'Synthetic provider faults; not CAD or production qualification',
+        'HarnessFiles':{Name:Hash(Path(__file__).with_name(Name)) for Name in ['Foundation.py','Harness.py','FaultProxy.py','FixtureControl.py']},
+        'Profile':{K:V for K,V in Profile.items() if K!='PasswordFile'}}
     Options.output.parent.mkdir(parents=True, exist_ok=True)
+    def Configure(Project):
+        if Options.wrapper_overlay:
+            File=Project/'Vendor/PostgreSQL/PostgreSQL.luau';File.write_bytes(Options.wrapper_overlay.read_bytes())
+            Lock=json.loads((Project/'Modules.lock.json').read_text())
+            next(P for P in Lock['Packages'] if P['Alias']=='PostgreSQL')['Files'][0]['Sha256']=Hash(File)
+            (Project/'Modules.lock.json').write_text(json.dumps(Lock))
+    if Options.wrapper_overlay:Report['PublicWrapperOverlaySha256']=Hash(Options.wrapper_overlay)
     def Save(): Options.output.write_text(json.dumps(Report, indent=2))
     def SQL(Text):
         return Oracle.SQL(Text)
     def Case(Name, Body, Config=None, Check=None, **Arguments):
-        Value = Bundle.Run(Program(Body), Config or Profile, **Arguments)
+        Value = Bundle.Run(Program(Body), Config or Profile, Configure=Configure, **Arguments)
         Passed = Value['Exit'] == 0 and 'NativeResources=0' in Value['Stdout'] and bool(Value['Records'])
         if Check: Passed = Passed and Check(Value)
         Value.update(Name=Name, Passed=Passed)
+        Value['Profile']={K:V for K,V in (Config or Profile).items() if K!='PasswordFile'}
         Report['Cases'].append(Value)
         Save()
         print(json.dumps({'Name': Name, 'Passed': Passed}), flush=True)
         return Value
     SQL('CREATE TABLE IF NOT EXISTS foundation_commit(id text PRIMARY KEY); DELETE FROM foundation_commit;')
-    Case('exact-typed-results', """Pool:Query("SELECT 9223372036854775807::int8, -9223372036854775808::int8, 12345678901234567890.123456::numeric, true, '2026-12-08T00:00:00Z'::timestamptz, '00112233-4455-6677-8899-aabbccddeeff'::uuid, NULL::text, ''::text",{},function(R,E)
+    Case('exact-typed-results', """Pool:Query("SELECT $1::int8, $2::int8, 12345678901234567890.123456::numeric, true, '2026-12-08T00:00:00Z'::timestamptz, '00112233-4455-6677-8899-aabbccddeeff'::uuid, NULL::text, ''::text",{{Value='9223372036854775807',Oid=20},{Value='-9223372036854775808',Oid=20}},function(R,E)
 assert(not E and R.Ok and R.Rows[1][1]=='9223372036854775807' and R.Rows[1][2]=='-9223372036854775808' and R.Rows[1][3]=='12345678901234567890.123456')
 assert(R.Rows[1][4]=='t' and R.Columns[1].Oid==20 and R.Columns[3].Oid==1700 and R.Columns[5].Oid==1184 and R.Columns[6].Oid==2950 and R.Rows[1][7]==Json.Null and R.Rows[1][8]=='')
 Record({Ok=true});Pool:Close() end)""")

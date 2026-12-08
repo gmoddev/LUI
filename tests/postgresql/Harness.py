@@ -23,12 +23,13 @@ class Sdk:
         Self.Native = Self.Root / 'Native' / Self.Manifest['Target']
         Self.Suffix = '.exe' if os.name == 'nt' else ''
 
-    def Prepare(Self, Directory, Source):
+    def Prepare(Self, Directory, Source, ServiceMode=False):
         Project = Path(Directory)
         (Project / 'Src').mkdir(parents=True)
         (Project / 'Src/Main.luau').write_text(Source, encoding='utf-8')
         Dependencies, Packages, Declarations = [], [], []
-        for Alias in ['Json', 'PostgreSQL', 'Service']:
+        Aliases = ['Json', 'PostgreSQL'] + (['Service'] if ServiceMode else [])
+        for Alias in Aliases:
             Name = Alias + '.luau'
             Vendor = Project / 'Vendor' / Alias
             Vendor.mkdir(parents=True)
@@ -41,7 +42,7 @@ class Sdk:
                 Declarations.append(Alias + '.json')
         Manifest = {'SchemaVersion': 2, 'Script': 'Src/Main.luau', 'Capabilities': ['HostServices'], 'Extensions': [], 'Assets': [],
             'ExtensionDeclarations': Declarations, 'Diagnostics': {'Mode': 'Development'},
-            'Modules': {'Root': 'Src', 'Files': ['Main.luau'], 'Requires': ['Json', 'PostgreSQL', 'Service'], 'Lock': 'Modules.lock.json', 'Dependencies': Dependencies}}
+            'Modules': {'Root': 'Src', 'Files': ['Main.luau'], 'Requires': Aliases, 'Lock': 'Modules.lock.json', 'Dependencies': Dependencies}}
         (Project / 'lui.json').write_text(json.dumps(Manifest))
         (Project / 'Modules.lock.json').write_text(json.dumps({'SchemaVersion': 1, 'Packages': Packages}))
         return Manifest
@@ -49,7 +50,7 @@ class Sdk:
     def Run(Self, Source, Profile, Timeout=12, Arguments=(), Hooks=(), Environment=None, Configure=None):
         with tempfile.TemporaryDirectory(prefix='LuiFoundation-') as Folder:
             Project = Path(Folder)
-            Self.Prepare(Project, Source)
+            Self.Prepare(Project, Source, ServiceMode='--service' in Arguments)
             if Configure:
                 Configure(Project)
             (Project / 'Profile.json').write_text(json.dumps(Profile))

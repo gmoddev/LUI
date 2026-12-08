@@ -38,6 +38,12 @@ local function WrapTransaction(Handle: NativeHandle): Transaction
         local function Finish(Bytes: buffer?, _Handle: NativeHandle?, Failure: string?)
             if Terminal then Current:Close() end
             local Result, Error = Decode(Bytes, Failure)
+            -- Native cancellation/deadline/delivery failure cannot prove whether
+            -- COMMIT reached the server. Preserve the failure channel and make
+            -- uncertainty explicit; never turn it into a retry instruction.
+            if Method == "Commit" and Error then
+                Result = {Ok = false, Code = Error, Outcome = "Unknown", SqlState = ""}
+            end
             Complete(Result, Error)
         end
         local Native = app:GetService("PostgreSQL")

@@ -75,7 +75,7 @@ def Main():
         Project=Path(Folder)
         with socket.socket() as Reservation:Reservation.bind(('127.0.0.1',0));Port=Reservation.getsockname()[1]
         Source=(Path(__file__).with_suffix('.luau')).read_text().replace('__PORT__',str(Port))
-        Manifest=Bundle.Prepare(Project,Source);Manifest['Capabilities'].append('network.server')
+        Manifest=Bundle.Prepare(Project,Source,ServiceMode=True);Manifest['Capabilities'].append('network.server')
         Manifest['NetworkPolicy']={'ServerLoopbackOnly':True,'ClientLoopbackOnly':True,'ServerPortMin':Port,'ServerPortMax':Port,'ClientPortMin':1,'ClientPortMax':65535}
         (Project/'lui.json').write_text(json.dumps(Manifest));(Project/'Profile.json').write_bytes(Options.profile.read_bytes())
         Command=[str(Bundle.Native/('LuiHeadlessHost'+Bundle.Suffix)),'--project',str(Project/'lui.json'),'--postgresql-profile',str(Project/'Profile.json'),'--service','--grant','network.server','--shutdown-timeout-ms','8000','--resource-sample-ms','1000','--diagnostics','development']
