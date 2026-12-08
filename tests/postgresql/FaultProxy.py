@@ -17,7 +17,7 @@ def Read(Stream, Count):
 
 
 class Proxy:
-    def __init__(Self, Port, Mode, TargetCommit=1):
+    def __init__(Self, Port, Mode, TargetCommit=1, CommitBarrier=None):
         Self.Events = []
         Self.Mode = Mode
         Self.CommitCount = 0
@@ -62,7 +62,14 @@ class Proxy:
                             Server.sendall(Tag + Header + Body)
                             if Commit and State['FaultCommit'] and Tag == b'S' and Self.Mode == 'During':
                                 Event('CommitSyncForwarded')
-                                time.sleep(.02)
+                                if CommitBarrier:
+                                    if not CommitBarrier():
+                                        Event('CommitExecutionBarrierFailed')
+                                        Close()
+                                        return
+                                    Event('CommitExecutionBarrierObserved')
+                                else:
+                                    time.sleep(.02)
                                 Event('DroppedDuringDeferredCommit')
                                 Close()
                                 return

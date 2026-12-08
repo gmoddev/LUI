@@ -69,7 +69,7 @@ def Main():
     Parser.add_argument('--docker',default='docker');Parser.add_argument('--container')
     Options=Parser.parse_args();assert 120<=Options.seconds<=3600
     if os.name=='nt':ctypes.windll.kernel32.SetErrorMode(0x8003)
-    Bundle=Sdk(Options.sdk);Report={'SchemaVersion':1,'SdkManifestSha256':Bundle.ManifestHash,'SourceRevision':Bundle.Manifest['SourceRevision'],'SecondsPlanned':Options.seconds,'Samples':[],'Faults':[],'ClientFailures':[],'ClientFailureCounts':{},'Scope':'Finite synthetic HTTP/WebSocket/PostgreSQL; no CAD/production/12h qualification'}
+    Bundle=Sdk(Options.sdk);Report={'SchemaVersion':1,'SdkManifestSha256':Bundle.ManifestHash,'SourceRevision':Bundle.Manifest['SourceRevision'],'SecondsPlanned':Options.seconds,'Samples':[],'NativeSamples':[],'Faults':[],'ClientFailures':[],'ClientFailureCounts':{},'Scope':'Finite synthetic HTTP/WebSocket/PostgreSQL; no CAD/production/12h qualification'}
     HttpTimes,WsTimes=[],[];Mutex=threading.Lock();Load=threading.Event();Stop=threading.Event();Logs=[]
     with tempfile.TemporaryDirectory(prefix='LuiSustained-') as Folder:
         Project=Path(Folder)
@@ -83,7 +83,10 @@ def Main():
         Child=subprocess.Popen(Command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,**Flags)
         Started=time.perf_counter()
         def Reader(Stream):
-            for Line in Stream:Logs.append(Line.rstrip())
+            for Line in Stream:
+                Logs.append(Line.rstrip())
+                if '"Code":"ResourceSample"' in Line:
+                    Report['NativeSamples'].append({'Seconds':time.perf_counter()-Started,'Stats':json.loads(Line)})
         Readers=[threading.Thread(target=Reader,args=(S,),daemon=True) for S in [Child.stdout,Child.stderr]]
         for Thread in Readers:Thread.start()
         def Request(PathValue,Body=None):
@@ -148,6 +151,17 @@ def Main():
                 if Now>=LoadEnd and Load.is_set():Load.clear();Request('/idle')
                 if Now>=Options.seconds*.35 and not Burst:
                     Request('/burst');Burst=True;Report['Faults'].append({'Kind':'PoolAdmissionBurst48','Seconds':Now})
+                    Peer=socket.create_connection(('127.0.0.1',Port),timeout=2);Peer.sendall(b'GET /large HTTP/1.1\r\nHost: localhost\r\n\r\n');Slow.append(Peer)
+                    Peer=socket.create_connection(('127.0.0.1',Port),timeout=2);Stream=Peer.makefile('rb')
+                    Key=base64.b64encode(b'0123456789abcdef').decode()
+                    Peer.sendall((f'GET /ws HTTP/1.1\r\nHost: localhost\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: {Key}\r\n\r\n').encode())
+                    assert Stream.readline().startswith(b'HTTP/1.1 101')
+                    while Stream.readline()!=b'\r\n':pass
+                    Stream.close();Peer.settimeout(.1);Data=FrameModule.Frame(1,b's'*4096,Masked=True)*256;Sent=0
+                    try:
+                        while Sent<len(Data):Sent+=Peer.send(Data[Sent:])
+                    except OSError as Error:Report['Faults'].append({'Kind':'SlowWebSocketClosedOrBackpressured','Error':type(Error).__name__,'Seconds':time.perf_counter()-Started})
+                    Slow.append(Peer);Report['Faults'].append({'Kind':'SlowWebSocketReader','SentBytes':Sent,'Seconds':Now})
                     for _ in range(70):
                         try:
                             Peer=socket.create_connection(('127.0.0.1',Port),timeout=.1);Peer.sendall(b'POST /echo HTTP/1.1\r\nHost: localhost\r\nContent-Length: 4096\r\n\r\nx');Slow.append(Peer)
@@ -176,7 +190,11 @@ def Main():
             Report['BeforeStop']=json.loads(Request('/stats'));Shutdown=time.perf_counter();Request('/stop');Child.wait(timeout=11);Report['ShutdownSeconds']=time.perf_counter()-Shutdown
             for Thread in Readers:Thread.join(1)
             Report.update(Exit=Child.returncode,ActualSeconds=time.perf_counter()-Started,Http=Distribution(HttpTimes),WebSocket=Distribution(WsTimes),Logs=Logs,HostSha256=Hash(Bundle.Native/('LuiHeadlessHost'+Bundle.Suffix)),FixtureSha256=Hash(Path(__file__).with_suffix('.luau')))
-            Report['Passed']=Child.returncode==0 and any('NativeResources=0' in X for X in Logs) and len(HttpTimes)>100 and len(WsTimes)>100 and Report['BeforeStop']['Counts']['DatabaseOk']>100
+            Report['FunctionalPassed']=Child.returncode==0 and any('NativeResources=0' in X for X in Logs) and len(HttpTimes)>100 and len(WsTimes)>100 and Report['BeforeStop']['Counts']['DatabaseOk']>100
+            Report['QuiescencePassed']=Report['BeforeStop']['Pool'].get('Pending')==0 and Report['BeforeStop']['Pool'].get('Transactions')==0 and Report['BeforeStop']['Counts']['Ws']==0
+            Native=Report['NativeSamples'][-1]['Stats'] if Report['NativeSamples'] else {}
+            Report['NativeQueuesRecovered']=bool(Native) and all(Native.get(K)==0 for K in ['WebSocketInboundBytes','WebSocketOutboundBytes','WebSocketPendingSends','PendingOperations','NativeRequests'])
+            Report['Passed']=Report['FunctionalPassed'] and Report['QuiescencePassed'] and Report['NativeQueuesRecovered']
         finally:
             Stop.set()
             for Peer in Slow:Peer.close()

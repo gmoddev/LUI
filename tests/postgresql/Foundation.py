@@ -55,7 +55,13 @@ Record({Ok=true});Pool:Close() end)""")
     Case('termination-in-transaction', """Pool:Begin(nil,function(T,R,E) assert(T and not E and R.Ok)
 T:Query('SELECT pg_terminate_backend(pg_backend_pid())',{},function(V,F) assert((V and not V.Ok) or F);Record({Terminated=true});T:Close();Pool:Query('SELECT 9',{},function(A,B) assert(not B and A.Ok);Record({Recovered=true});Pool:Close() end) end) end)""")
     for Mode in ['BeforeForward', 'During', 'AfterCommitBeforeAck', 'AfterAckBeforeReset']:
-        ProxyServer = Proxy(Profile['Port'], Mode)
+        def CommitBarrier():
+            Deadline=time.monotonic()+.5
+            while time.monotonic()<Deadline:
+                if SQL("SELECT count(*) FROM pg_stat_activity WHERE application_name='LUIPostgreSQL' AND query='COMMIT' AND state='active' AND wait_event='PgSleep';")=='1':return True
+                time.sleep(.001)
+            return False
+        ProxyServer = Proxy(Profile['Port'], Mode, CommitBarrier=CommitBarrier)
         Config = copy.deepcopy(Profile); Config['Port'] = ProxyServer.Port
         if Mode == 'During':
             SQL("CREATE OR REPLACE FUNCTION foundation_delay() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(0.2); RETURN NEW; END $$; CREATE CONSTRAINT TRIGGER foundation_deferred AFTER INSERT ON foundation_commit DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION foundation_delay();")
@@ -72,6 +78,7 @@ T:Commit(function(C,Failure) Record({Result=C or Json.Null,Failure=Failure or Js
             if Mode == 'BeforeForward': Value['Passed'] = Value['Passed'] and Value['StoredRows']==0
             if Mode == 'AfterCommitBeforeAck': Value['Passed'] = Value['Passed'] and Value['StoredRows']==1 and any(X['Name']=='ServerCommitAcknowledged' for X in ProxyServer.Events)
             if Mode == 'AfterAckBeforeReset': Value['Passed'] = Value['Passed'] and Value['StoredRows']==1 and any(X['Name']=='ClientResetAfterCommitProof' for X in ProxyServer.Events)
+            if Mode == 'During': Value['Passed'] = Value['Passed'] and any(X['Name']=='CommitExecutionBarrierObserved' for X in ProxyServer.Events)
             Save()
         finally:
             ProxyServer.Close()

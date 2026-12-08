@@ -11,6 +11,7 @@ import http.client
 import importlib.util
 import json
 import pathlib
+import socket
 import subprocess
 import sys
 import threading
@@ -23,16 +24,26 @@ def Main():
     Poll = int(Arguments[Index + 1])
     assert 1 <= Poll <= 1000
     del Arguments[Index:Index + 2]
+    Mode = 'fresh'
+    if '--connection-mode' in Arguments:
+        Index = Arguments.index('--connection-mode')
+        Mode = Arguments[Index + 1]
+        assert Mode in ('fresh', 'persistent')
+        del Arguments[Index:Index + 2]
     Output = pathlib.Path(Arguments[Arguments.index("--output") + 1])
     HostName = pathlib.Path(Arguments[Arguments.index("--host") + 1]).name
     Path = pathlib.Path(__file__).with_name("ServicePreflight.py")
     Spec = importlib.util.spec_from_file_location("PreservedServicePreflight", Path)
     Probe = importlib.util.module_from_spec(Spec)
     Spec.loader.exec_module(Probe)
-    Connect = http.client.HTTPConnection.connect
+    ConnectionClass = http.client.HTTPConnection
+    Connect = ConnectionClass.connect
+    Resolve = socket.getaddrinfo
+    SocketConnect = socket.socket.connect
     Popen = subprocess.Popen
     Distribution = Probe.Distribution
-    Durations, Samples, Invocations = [], [], []
+    Durations, Samples, Invocations, Resolutions, Handshakes = [], [], [], [], []
+    Connections = {}
     Mutex = threading.Lock()
 
     def MeasuredConnect(Self):
@@ -49,12 +60,47 @@ def Main():
             Invocations.append({"Executable": HostName, "AdditionalArguments": ["--poll-ms", str(Poll)]})
         return Popen(Command, *Positional, **Keywords)
 
+    def MeasuredResolve(*Values, **Keywords):
+        Started = time.perf_counter()
+        try:
+            return Resolve(*Values, **Keywords)
+        finally:
+            with Mutex:
+                Resolutions.append((time.perf_counter() - Started) * 1000)
+
+    def MeasuredSocketConnect(Self, *Values, **Keywords):
+        Started = time.perf_counter()
+        try:
+            return SocketConnect(Self, *Values, **Keywords)
+        finally:
+            with Mutex:
+                Handshakes.append((time.perf_counter() - Started) * 1000)
+
+    class Persistent:
+        def __init__(Self, Inner):
+            Self.Inner = Inner
+        def __getattr__(Self, Name):
+            return getattr(Self.Inner, Name)
+        def close(Self):
+            pass # Request fixture cleanup only; internal HTTP close still runs.
+
+    def PersistentConnection(*Values, **Keywords):
+        Key = threading.get_ident()
+        with Mutex:
+            if Key not in Connections:
+                Connections[Key] = Persistent(ConnectionClass(*Values, **Keywords))
+            return Connections[Key]
+
     def Collect(Values):
         Values = list(Values)
         Samples.append(Values)
         return Distribution(Values)
 
-    http.client.HTTPConnection.connect = MeasuredConnect
+    ConnectionClass.connect = MeasuredConnect
+    socket.getaddrinfo = MeasuredResolve
+    socket.socket.connect = MeasuredSocketConnect
+    if Mode == 'persistent':
+        http.client.HTTPConnection = PersistentConnection
     Probe.subprocess.Popen = Launch
     Probe.Distribution = Collect
     Original = sys.argv
@@ -63,15 +109,22 @@ def Main():
         Status = Probe.Main()
     finally:
         sys.argv = Original
-        http.client.HTTPConnection.connect = Connect
+        http.client.HTTPConnection = ConnectionClass
+        ConnectionClass.connect = Connect
+        socket.getaddrinfo = Resolve
+        socket.socket.connect = SocketConnect
+        for Value in Connections.values():
+            Value.Inner.close()
         subprocess.Popen = Popen
         Probe.Distribution = Distribution
     Report = json.loads(Output.read_text(encoding="utf-8"))
     Report["Attribution"] = {"DriverSha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
-        "Invocations": Invocations, "ClientTcpConnect": Distribution(Durations),
+        "Invocations": Invocations, "ConnectionMode": Mode, "ClientTcpConnect": Distribution(Durations),
+        "ClientNameResolution": Distribution(Resolutions), "ClientSocketConnect": Distribution(Handshakes),
         "ClientSendToBody": Distribution([Total - Queue for Total, Queue in zip(*Samples)]) if len(Samples) == 2 else {},
         "Limitations": ["Identical instrumentation on baseline/candidate is required.",
             "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+            "HTTP connection time includes name resolution/socket setup; socket connect still includes OS scheduling and server listen/backlog behavior.",
             "No database, TLS, physical presentation, process-memory or sustained-service qualification."]}
     Output.write_text(json.dumps(Report, indent=2) + "\n", encoding="utf-8")
     return Status
