@@ -1,0 +1,808 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Two existing physical Windows development hosts; declared-prerequisite scoped SDK recipient evidence; not pristine OS",
+  "V7SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+  "FrozenV7Ledger": {
+    "Path": "docs\\evidence\\InfrastructureCandidate-20261208.json",
+    "Sha256": "6a81b333ee8436ef4ec2cdd1c3db171a8fc8bbf7bde835ca336509ab43953987",
+    "Bytes": 162663
+  },
+  "FrozenArtifactsVerifiedUnchanged": 4,
+  "FrozenRawReportsVerifiedUnchanged": 206,
+  "Contracts": [
+    "docs/BUILD.md optional service/PostgreSQL host",
+    "docs/decisions/0097-service-host-resources-and-postgresql.md independently consumable SDK milestones",
+    "PSAP-CAD Docs/DownstreamQualification.md Entry and evidence states",
+    "PSAP-CAD Planning/Readiness.json LUI-02"
+  ],
+  "SandboxOrVmMandatedByThoseContracts": false,
+  "HostInventory": [
+    {
+      "ObservedUtc": "2026-12-08T23:52:23.8351377Z",
+      "Host": "DESKTOP-B8V8NAN",
+      "Version": "10.0.26300",
+      "Build": "26300",
+      "Caption": "Microsoft Windows 11 Pro",
+      "Architecture": "64-bit",
+      "Cpu": [
+        {
+          "Name": "AMD Ryzen 9 7950X3D 16-Core Processor          ",
+          "NumberOfLogicalProcessors": 32
+        }
+      ],
+      "MemoryBytes": 33157496832,
+      "Gpu": [
+        {
+          "Name": "Parsec Virtual Display Adapter",
+          "DriverVersion": "0.45.0.0",
+          "CurrentHorizontalResolution": null,
+          "CurrentVerticalResolution": null
+        },
+        {
+          "Name": "AMD Radeon RX 7900 XT",
+          "DriverVersion": "32.0.32015.7029",
+          "CurrentHorizontalResolution": 2560,
+          "CurrentVerticalResolution": 1440
+        },
+        {
+          "Name": "AMD Radeon(TM) Graphics",
+          "DriverVersion": "32.0.21045.16010",
+          "CurrentHorizontalResolution": 2560,
+          "CurrentVerticalResolution": 1440
+        }
+      ],
+      "FiberAdapters": [
+        {
+          "Name": "Ethernet 2",
+          "Description": "Mellanox ConnectX-4 Lx Ethernet Adapter",
+          "Status": "Disconnected",
+          "LinkSpeed": "0 bps",
+          "IPv4": [
+            "169.254.193.40"
+          ],
+          "Statistics": {
+            "ReceivedPacketErrors": 0,
+            "OutboundPacketErrors": 0,
+            "ReceivedDiscardedPackets": 0,
+            "OutboundDiscardedPackets": 0
+          }
+        },
+        {
+          "Name": "Ethernet 3",
+          "Description": "Mellanox ConnectX-4 Lx Ethernet Adapter #2",
+          "Status": "Up",
+          "LinkSpeed": "10 Gbps",
+          "IPv4": [
+            "10.253.3.1"
+          ],
+          "Statistics": {
+            "ReceivedPacketErrors": 0,
+            "OutboundPacketErrors": 0,
+            "ReceivedDiscardedPackets": 0,
+            "OutboundDiscardedPackets": 0
+          }
+        }
+      ],
+      "VcRuntime": {
+        "Version": "v14.51.36247.00",
+        "Installed": 1
+      },
+      "DotnetSdks": [
+        "9.0.101 [C:\\Program Files\\dotnet\\sdk]",
+        "10.0.201 [C:\\Program Files\\dotnet\\sdk]"
+      ],
+      "DotnetRuntimes": [
+        "Microsoft.AspNetCore.App 6.0.36 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.AspNetCore.App 8.0.11 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.AspNetCore.App 8.0.25 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.AspNetCore.App 9.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.AspNetCore.App 9.0.14 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.AspNetCore.App 10.0.5 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.NETCore.App 6.0.26 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 6.0.36 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 7.0.10 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 8.0.2 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 8.0.11 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 8.0.25 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 9.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 9.0.11 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 9.0.14 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 10.0.5 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.WindowsDesktop.App 6.0.26 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 6.0.36 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 7.0.10 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 8.0.2 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 8.0.11 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 8.0.25 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 9.0.0 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 9.0.11 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 9.0.14 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 10.0.5 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]"
+      ],
+      "WindowsAppRuntime": [
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.4",
+          "Version": "4000.1309.2056.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.4",
+          "Version": "4000.1309.2056.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.5",
+          "Version": "5001.373.1736.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.5",
+          "Version": "5001.373.1736.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.6",
+          "Version": "6000.519.329.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.6",
+          "Version": "6000.519.329.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.2",
+          "Version": "2000.802.31.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.2",
+          "Version": "2000.802.31.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.7",
+          "Version": "7000.676.1651.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.7",
+          "Version": "7000.744.1258.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.7",
+          "Version": "7000.770.750.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.7",
+          "Version": "7000.785.2325.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.7",
+          "Version": "7000.785.2325.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.806.2252.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.836.2153.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.859.21.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.879.2017.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.921.1539.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.CBS.1.6",
+          "Version": "6000.900.156.100",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.946.1701.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.994.2142.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.994.2142.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.CBS.2",
+          "Version": "2.5.1.100",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.7.0.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.7.0.0",
+          "Architecture": 9
+        }
+      ],
+      "Sessions": [
+        " USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME",
+        ">aiden                 console             1  Active      none   12/6/2026 02:06 PM"
+      ],
+      "Identity": "DESKTOP-B8V8NAN\\aiden"
+    },
+    {
+      "ObservedUtc": "2026-12-08T23:52:27.7167219Z",
+      "Host": "HOSTPC",
+      "Version": "10.0.26200",
+      "Build": "26200",
+      "Caption": "Microsoft Windows 11 Pro",
+      "Architecture": "64-bit",
+      "Cpu": [
+        {
+          "Name": "AMD Ryzen 9 5900X 12-Core Processor            ",
+          "NumberOfLogicalProcessors": 24
+        }
+      ],
+      "MemoryBytes": 34282344448,
+      "Gpu": [
+        {
+          "Name": "Parsec Virtual Display Adapter",
+          "DriverVersion": "0.45.0.0",
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1080
+        },
+        {
+          "Name": "NVIDIA GeForce GTX 1650 SUPER",
+          "DriverVersion": "32.0.15.9186",
+          "CurrentHorizontalResolution": 1920,
+          "CurrentVerticalResolution": 1080
+        }
+      ],
+      "FiberAdapters": [
+        {
+          "Name": "Ethernet 4",
+          "Description": "Mellanox ConnectX-4 Lx Ethernet Adapter",
+          "Status": "Up",
+          "LinkSpeed": "10 Gbps",
+          "IPv4": [
+            "10.253.3.2"
+          ],
+          "Statistics": {
+            "ReceivedPacketErrors": 0,
+            "OutboundPacketErrors": 0,
+            "ReceivedDiscardedPackets": 0,
+            "OutboundDiscardedPackets": 0
+          }
+        },
+        {
+          "Name": "Ethernet 5",
+          "Description": "Mellanox ConnectX-4 Lx Ethernet Adapter #2",
+          "Status": "Disconnected",
+          "LinkSpeed": "0 bps",
+          "IPv4": [
+            "169.254.9.109"
+          ],
+          "Statistics": {
+            "ReceivedPacketErrors": 0,
+            "OutboundPacketErrors": 0,
+            "ReceivedDiscardedPackets": 0,
+            "OutboundDiscardedPackets": 0
+          }
+        }
+      ],
+      "VcRuntime": {
+        "Version": "v14.51.36247.00",
+        "Installed": 1
+      },
+      "DotnetSdks": [
+        "9.0.317 [C:\\Program Files\\dotnet\\sdk]"
+      ],
+      "DotnetRuntimes": [
+        "Microsoft.AspNetCore.App 8.0.30 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.AspNetCore.App 9.0.19 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]",
+        "Microsoft.NETCore.App 8.0.30 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.NETCore.App 9.0.19 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]",
+        "Microsoft.WindowsDesktop.App 8.0.30 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]",
+        "Microsoft.WindowsDesktop.App 9.0.19 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]"
+      ],
+      "WindowsAppRuntime": [
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.4",
+          "Version": "4000.1309.2056.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.4",
+          "Version": "4000.1309.2056.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.5",
+          "Version": "5001.373.1736.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.5",
+          "Version": "5001.373.1736.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.6",
+          "Version": "6000.519.329.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.6",
+          "Version": "6000.519.329.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.7",
+          "Version": "7000.785.2325.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.7",
+          "Version": "7000.785.2325.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.CBS.1.6",
+          "Version": "6000.900.156.100",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.CBS.2",
+          "Version": "2.2.0.100",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.5.1.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.994.2142.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.1.8",
+          "Version": "8000.994.2142.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.6.4.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.6.5.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.6.5.0",
+          "Architecture": 9
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.7.0.0",
+          "Architecture": 0
+        },
+        {
+          "Name": "Microsoft.WindowsAppRuntime.2",
+          "Version": "2.7.0.0",
+          "Architecture": 9
+        }
+      ],
+      "Sessions": [
+        " USERNAME              SESSIONNAME        ID  STATE   IDLE TIME  LOGON TIME",
+        " host                  console             1  Active      none   12/6/2026 3:18 PM"
+      ],
+      "Identity": "HOSTPC\\host"
+    }
+  ],
+  "InventoryReceipt": {
+    "Path": "build\\infrastructure\\PhysicalQualification\\Inventory.json",
+    "Sha256": "caf4ea7fd79c6291a848eb9aa48aa0a68e9f0b568e1d8f34a1daf852825ba43d",
+    "Bytes": 13782
+  },
+  "LocalControlledRecipients": [
+    {
+      "Flavor": "Service",
+      "Passed": true,
+      "ArchiveSha256": "6d222a37ec2d1734a6b90c4a22afcb1198f9083d479135265dc6ec1c3292815b",
+      "ManifestSha256": "3977137a16365399e14bb3bf2d229d837a50d75d8686150cb1d91e5431a59a64",
+      "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+      "ProbeReport": "C:\\Users\\aiden\\.codex\\worktrees\\infrastructure-service\\LUI\\build\\infrastructure\\PhysicalQualification\\ServiceLocalControlled.json",
+      "ProbeReportSha256": "f255ee87558df3c22a89112a5c3136cacd9786ccd297bed1976363ae1865b71c",
+      "EnvironmentKeys": [
+        "COMSPEC",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "PATH",
+        "PROCESSOR_ARCHITECTURE",
+        "PYTHONUTF8",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "Path": "C:\\WINDOWS\\System32",
+      "Cwd": "C:\\Users\\aiden\\.codex\\worktrees\\infrastructure-service\\LUI\\build\\infrastructure\\PhysicalQualification\\LocalControlled\\Cwd",
+      "TemporaryRoot": "C:\\Users\\aiden\\.codex\\worktrees\\infrastructure-service\\LUI\\build\\infrastructure\\PhysicalQualification\\LocalControlled\\Temp",
+      "AmbientApplicationVariablesInherited": false,
+      "SystemModules": [
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+          "Sha256": "a0f81bf5c610c0ff0a550adc020a58446f214790c748057bb575042e972e6a34",
+          "Bytes": 2575008
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+          "Sha256": "970e5e15eed7d53c8b88e06ddc71884c31804f1cb5286abf01fbce39b7f0e29f",
+          "Bytes": 862016
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+          "Sha256": "9eb6768c3020992f8f616f7edfead6254dd6d4c6042d1468d790ec3004cb4bbc",
+          "Bytes": 4288152
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\apphelp.dll",
+          "Sha256": "055a5f86aae369ab44d0deebac7cc2104b4ab328718f3c028625bd63984cba32",
+          "Bytes": 678520
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\SHELL32.dll",
+          "Sha256": "10560eff83911e165674adafd31e05450ca827f2b5800e91130823b1e854f5d0",
+          "Bytes": 8189472
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\msvcp_win.dll",
+          "Sha256": "b9dacd83201e59bb74e5282d8f0dcc8c428525409b4bc458a39eb8d2a9373a9a",
+          "Bytes": 657784
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+          "Sha256": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+          "Bytes": 1399656
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\USER32.dll",
+          "Sha256": "4f66c3c584276f7df0dbfb78332315990ef81276661c8eacd8ba93197931ff91",
+          "Bytes": 2003968
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\win32u.dll",
+          "Sha256": "5db5c7ceec0b8c19344d3720bb3548ad01831966d27d766204429d3147e46ecc",
+          "Bytes": 182632
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\GDI32.dll",
+          "Sha256": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+          "Bytes": 187456
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\gdi32full.dll",
+          "Sha256": "cdb6e40c9d5e5d0ea32eca7fbec65841ac73b527696dd49c20d1e8369d79767b",
+          "Bytes": 1241232
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\MSVCP140.dll",
+          "Sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+          "Bytes": 643512
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140.dll",
+          "Sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+          "Bytes": 178616
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140_1.dll",
+          "Sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+          "Bytes": 50112
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\WS2_32.dll",
+          "Sha256": "d4dbce9799d1b6260b20c595f212496a0d3067428a0b5a1a9a33d325f6ca1a4b",
+          "Bytes": 549392
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\RPCRT4.dll",
+          "Sha256": "35fa5f92f985cba9b33bc5f17968211d84ebb910d639ba2db8f35596befca6a6",
+          "Bytes": 1182928
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\CRYPT32.dll",
+          "Sha256": "bca7a7a91c758b78c7fb9b6fcc6b72dcb2c660aae809b402a2ade9999ac5df6b",
+          "Bytes": 1583032
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\ADVAPI32.dll",
+          "Sha256": "85dcf04481d8362bc3b47b9a63db52d7ed9d5af90a28cf3532d9354e568d26a6",
+          "Bytes": 795272
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\msvcrt.dll",
+          "Sha256": "fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093",
+          "Bytes": 716104
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\MSWSOCK.dll",
+          "Sha256": "67fb9c45ed916c05d3e1615d186396ecf04d39a2be4d3a5ed9ef39595b4b6ea9",
+          "Bytes": 461808
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\sechost.dll",
+          "Sha256": "bfba167e580dd8ceecc0ebf6087fc6dfac4e3a0d5fe53494ae26e7313df00878",
+          "Bytes": 716136
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\IMM32.DLL",
+          "Sha256": "a0a5953dbe06dc43af9bc617139bf2cfe1c3976403f9682ee8d8d470a94a2364",
+          "Bytes": 224232
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\shcore.dll",
+          "Sha256": "b96660ad36113b7d13f6098508e213634f8a714ca30e9417ebc8c155cd135164",
+          "Bytes": 1028664
+        }
+      ],
+      "OtherModules": [],
+      "PresentationModules": [],
+      "CompilerInvoked": false,
+      "PristineOsClaim": false
+    },
+    {
+      "Flavor": "PostgreSQL",
+      "Passed": true,
+      "ArchiveSha256": "e6e844aa870517a73c241918294612a22d243a2a81603a4319fd09bbf333f435",
+      "ManifestSha256": "0e890e8c9e2240b0169eadb925319d24c893c97fc212e6e04fc19a15b775f65c",
+      "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+      "ProbeReport": "C:\\Users\\aiden\\.codex\\worktrees\\infrastructure-service\\LUI\\build\\infrastructure\\PhysicalQualification\\PostgreSQLLocalControlled.json",
+      "ProbeReportSha256": "5dd815aee7ed5d4af8e81ea171027c32f26526907862f8018d445f5d2b782219",
+      "EnvironmentKeys": [
+        "COMSPEC",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "PATH",
+        "PROCESSOR_ARCHITECTURE",
+        "PYTHONUTF8",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "Path": "C:\\WINDOWS\\System32",
+      "Cwd": "C:\\Users\\aiden\\.codex\\worktrees\\infrastructure-service\\LUI\\build\\infrastructure\\PhysicalQualification\\LocalControlled\\Cwd",
+      "TemporaryRoot": "C:\\Users\\aiden\\.codex\\worktrees\\infrastructure-service\\LUI\\build\\infrastructure\\PhysicalQualification\\LocalControlled\\Temp",
+      "AmbientApplicationVariablesInherited": false,
+      "SystemModules": [
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+          "Sha256": "a0f81bf5c610c0ff0a550adc020a58446f214790c748057bb575042e972e6a34",
+          "Bytes": 2575008
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+          "Sha256": "970e5e15eed7d53c8b88e06ddc71884c31804f1cb5286abf01fbce39b7f0e29f",
+          "Bytes": 862016
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+          "Sha256": "9eb6768c3020992f8f616f7edfead6254dd6d4c6042d1468d790ec3004cb4bbc",
+          "Bytes": 4288152
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\apphelp.dll",
+          "Sha256": "055a5f86aae369ab44d0deebac7cc2104b4ab328718f3c028625bd63984cba32",
+          "Bytes": 678520
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\SHELL32.dll",
+          "Sha256": "10560eff83911e165674adafd31e05450ca827f2b5800e91130823b1e854f5d0",
+          "Bytes": 8189472
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\msvcp_win.dll",
+          "Sha256": "b9dacd83201e59bb74e5282d8f0dcc8c428525409b4bc458a39eb8d2a9373a9a",
+          "Bytes": 657784
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+          "Sha256": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca",
+          "Bytes": 1399656
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\USER32.dll",
+          "Sha256": "4f66c3c584276f7df0dbfb78332315990ef81276661c8eacd8ba93197931ff91",
+          "Bytes": 2003968
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\win32u.dll",
+          "Sha256": "5db5c7ceec0b8c19344d3720bb3548ad01831966d27d766204429d3147e46ecc",
+          "Bytes": 182632
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\GDI32.dll",
+          "Sha256": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+          "Bytes": 187456
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\gdi32full.dll",
+          "Sha256": "cdb6e40c9d5e5d0ea32eca7fbec65841ac73b527696dd49c20d1e8369d79767b",
+          "Bytes": 1241232
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\WS2_32.dll",
+          "Sha256": "d4dbce9799d1b6260b20c595f212496a0d3067428a0b5a1a9a33d325f6ca1a4b",
+          "Bytes": 549392
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\RPCRT4.dll",
+          "Sha256": "35fa5f92f985cba9b33bc5f17968211d84ebb910d639ba2db8f35596befca6a6",
+          "Bytes": 1182928
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\CRYPT32.dll",
+          "Sha256": "bca7a7a91c758b78c7fb9b6fcc6b72dcb2c660aae809b402a2ade9999ac5df6b",
+          "Bytes": 1583032
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140.dll",
+          "Sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+          "Bytes": 178616
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\MSVCP140.dll",
+          "Sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+          "Bytes": 643512
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140_1.dll",
+          "Sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+          "Bytes": 50112
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\WLDAP32.dll",
+          "Sha256": "3cba45dcac099db5cb52095f3c068917055fce2bf62655dd4f4b0fdba1a41afd",
+          "Bytes": 462848
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\ADVAPI32.dll",
+          "Sha256": "85dcf04481d8362bc3b47b9a63db52d7ed9d5af90a28cf3532d9354e568d26a6",
+          "Bytes": 795272
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\msvcrt.dll",
+          "Sha256": "fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093",
+          "Bytes": 716104
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\sechost.dll",
+          "Sha256": "bfba167e580dd8ceecc0ebf6087fc6dfac4e3a0d5fe53494ae26e7313df00878",
+          "Bytes": 716136
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\Secur32.dll",
+          "Sha256": "4050dfd0d4e04e8d013cb16c09d90c2177e2b7e4f102f5931187b2bd0c9d14fc",
+          "Bytes": 53248
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\MSWSOCK.dll",
+          "Sha256": "67fb9c45ed916c05d3e1615d186396ecf04d39a2be4d3a5ed9ef39595b4b6ea9",
+          "Bytes": 461808
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\SSPICLI.DLL",
+          "Sha256": "3cd898a6e69c0aeac1aaccb1494944fb36e3fec873e1840105b097edc0954184",
+          "Bytes": 324240
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\IMM32.DLL",
+          "Sha256": "a0a5953dbe06dc43af9bc617139bf2cfe1c3976403f9682ee8d8d470a94a2364",
+          "Bytes": 224232
+        },
+        {
+          "Path": "C:\\WINDOWS\\System32\\shcore.dll",
+          "Sha256": "b96660ad36113b7d13f6098508e213634f8a714ca30e9417ebc8c155cd135164",
+          "Bytes": 1028664
+        },
+        {
+          "Path": "C:\\WINDOWS\\SYSTEM32\\kernel.appcore.dll",
+          "Sha256": "5da68e8d50b02fb8c90cf3bcd3c511723fc433612d0a441071b6e31f9544cf8d",
+          "Bytes": 132512
+        }
+      ],
+      "OtherModules": [],
+      "PresentationModules": [],
+      "CompilerInvoked": false,
+      "PristineOsClaim": false
+    }
+  ],
+  "LocalProbeReceipts": [
+    {
+      "Path": "build\\infrastructure\\PhysicalQualification\\ServiceLocalControlled.json",
+      "Sha256": "f255ee87558df3c22a89112a5c3136cacd9786ccd297bed1976363ae1865b71c",
+      "Bytes": 38485
+    },
+    {
+      "Path": "build\\infrastructure\\PhysicalQualification\\PostgreSQLLocalControlled.json",
+      "Sha256": "5dd815aee7ed5d4af8e81ea171027c32f26526907862f8018d445f5d2b782219",
+      "Bytes": 41405
+    },
+    {
+      "Path": "build\\infrastructure\\PhysicalQualification\\ControlledRecipients.json",
+      "Sha256": "5599f95cd29fac92f0dee83e6b0dd4b2a0d1a231dbbe1b3473dbc940e55b634c",
+      "Bytes": 12113
+    }
+  ],
+  "PreviousPhysicalRecipientReceipts": [
+    {
+      "Path": "build\\infrastructure\\Admission\\SecondWindowsServiceV7.json",
+      "Sha256": "43c53056900688866620e2d82472b33fc4b0a2a6a4bf11a6fdd5a47a4c0ee10a",
+      "Bytes": 38295
+    },
+    {
+      "Path": "build\\infrastructure\\Admission\\SecondWindowsPostgreSQLV7.json",
+      "Sha256": "7e3421d5b1fe6908e06c9b2128a5effa6e8a3f5b888a6a0114e39df64d1392b8",
+      "Bytes": 40740
+    },
+    {
+      "Path": "build\\infrastructure\\Admission\\WindowsV7Evidence\\V7RecipientCommands.json",
+      "Sha256": "6e1007ee6b53ed825b4a5654ca09ea83f02baa6bae3253c4e173ddcc39c779de",
+      "Bytes": 89481
+    }
+  ],
+  "Fiber": {
+    "LocalAddress": "10.253.3.1",
+    "RemoteAddress": "10.253.3.2",
+    "BoundSshSucceeded": true,
+    "BothLinkSpeeds": "10 Gbps",
+    "ThroughputMeasured": false,
+    "LuiTwoHostNetworkWorkloadMeasured": false,
+    "FirewallModified": false
+  },
+  "RemoteAdmission": {
+    "State": "Overdue",
+    "Generation": 1011,
+    "Owner": "EngineIntegration1",
+    "NoTakeover": true,
+    "NewRemoteWorkloadStarted": false,
+    "OwnerReconciliationRequested": true
+  },
+  "RecipientDisposition": "Scoped existing-physical-host evidence available; review for declared prerequisite profile, no pristine-OS/global absence/full desktop claim",
+  "GatePromotions": [],
+  "SdkOrRuntimeModified": false,
+  "MachineWideChanges": false,
+  "Reboot": false
+}
