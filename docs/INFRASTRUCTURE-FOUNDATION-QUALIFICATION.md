@@ -1,5 +1,7 @@
 # Infrastructure foundation qualification continuation
 
+This is the retained V3 record. The subsequent [frozen V7 candidate qualification](INFRASTRUCTURE-CANDIDATE-QUALIFICATION.md) records the credential consumer, supervision, further Windows attribution and current CAD experiment without changing these historical artifact pins or outcomes.
+
 December 8, 2026 (America/New_York). Continuation from `fc3159f`, with the [first implementation record](INFRASTRUCTURE-IMPLEMENTATION.md), [ADR 0097](decisions/0097-service-host-resources-and-postgresql.md), existing native ownership contracts and downstream requirements as authority. Original evidence is retained. The presentation campaign's ADR 0096, native capture, accessibility, DPI/text-scale, latency and resource gates remain independent.
 
 ## Implementation and scope

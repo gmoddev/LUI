@@ -1,0 +1,3975 @@
+{
+  "SchemaVersion": 1,
+  "Profile": "LUIInfrastructureCandidateV7",
+  "LocalDate": "2026-12-08",
+  "Timezone": "America/New_York",
+  "ArtifactSourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+  "Status": "ScopedCandidateOnly",
+  "SourceInventory": {
+    "Path": "build/infrastructure/Admission/SourceInventoryV7.json",
+    "Sha256": "b50e30bf46d5fcdb9df721031fc867fa32a894d18a31aa8b32e518fc1549b755",
+    "Bytes": 73290
+  },
+  "Artifacts": [
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/SdkPostgreSQLLinuxV7.tar.gz",
+      "Sha256": "194b1d2ed29ec84ec81726b7e0b3f8d5f6c6f3cb1547f877fd7394aa07d80aea",
+      "Bytes": 5085971,
+      "ManifestSha256": "5c254e555de975b071ed5173871f1da9b5e2d29107bd1020d1e738f412c6353c",
+      "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+      "Target": "LinuxX64",
+      "Flavor": "PostgreSQL",
+      "Files": 65,
+      "SourceInputs": 687,
+      "Dependencies": [
+        {
+          "Url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/libpq-dev_18.7-1.pgdg24.04%2B2_amd64.deb",
+          "Sha256": "b7eb4f3bb86ef9362febe8fabe0167f521fd603a0ce0b2e65f3b5e8885a51631",
+          "Bytes": 175288
+        },
+        {
+          "Url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/libpq5_18.7-1.pgdg24.04%2B2_amd64.deb",
+          "Sha256": "c982d16d81c3dacba5b85797af37c5e6b34a73e20ddbbf41a61098276db53a3d",
+          "Bytes": 265004
+        }
+      ],
+      "NativeFiles": {
+        "Native/LinuxX64/LuiHeadlessHost": "310d2c75205072f957b4ab228b16273d7ea6cc273267a54d364315f456abea72",
+        "Native/LinuxX64/LuiProjectTool": "6d754e4e39e78136b14dc61a2d95e0dc316c855890442c913843af56c03b61e1",
+        "Native/LinuxX64/LuiTypeCheck": "e772ab3bcb45957356db8ffd2725b49a9221c4ce5365247d63b548dc5ff20288",
+        "Native/LinuxX64/libLuiRuntime.so": "59bdc5747b7f480aa2337a88e7ea499a4c85d7bcb10fd33af209992b3a2d02b7",
+        "Native/LinuxX64/libpq.so.5": "c223559f65f0b94f5d16740a3ff567041bd98fc8e61291513fa4833166644eac"
+      }
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/SdkPostgreSQLWindowsV7.tar.gz",
+      "Sha256": "e6e844aa870517a73c241918294612a22d243a2a81603a4319fd09bbf333f435",
+      "Bytes": 32489406,
+      "ManifestSha256": "0e890e8c9e2240b0169eadb925319d24c893c97fc212e6e04fc19a15b775f65c",
+      "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+      "Target": "WindowsX64",
+      "Flavor": "PostgreSQL",
+      "Files": 93,
+      "SourceInputs": 687,
+      "Dependencies": {
+        "Source": "EDB PostgreSQL 18.7-1 binary archive",
+        "PrivateDlls": [
+          "icudt77.dll",
+          "icuin77.dll",
+          "icuio77.dll",
+          "icutu77.dll",
+          "icuuc77.dll",
+          "libcrypto-3-x64.dll",
+          "libcurl.dll",
+          "libecpg.dll",
+          "libecpg_compat.dll",
+          "libiconv-2.dll",
+          "libintl-9.dll",
+          "liblz4.dll",
+          "libpgtypes.dll",
+          "libpq.dll",
+          "libssl-3-x64.dll",
+          "libxml2.dll",
+          "libxslt.dll",
+          "libzstd.dll",
+          "testplug.dll",
+          "wxbase3212u_net_vc_x64_custom.dll",
+          "wxbase3212u_vc_x64_custom.dll",
+          "wxbase3212u_xml_vc_x64_custom.dll",
+          "wxmsw3212u_adv_vc_x64_custom.dll",
+          "wxmsw3212u_aui_vc_x64_custom.dll",
+          "wxmsw3212u_core_vc_x64_custom.dll",
+          "wxmsw3212u_html_vc_x64_custom.dll",
+          "wxmsw3212u_xrc_vc_x64_custom.dll",
+          "zlib1.dll"
+        ]
+      },
+      "NativeFiles": {
+        "Native/abi/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Native/abi/LuiApplicationServices.h": "3ebadcc258629bdb9c4b314a8f7f17fb5099516e80024a55ef03aec397a6ce69",
+        "Native/abi/LuiExecution.h": "54f6a2a5eadf5e1b85ed885c374ab68d1bbd5996d5267291181eb471b56dacf5",
+        "Native/abi/LuiExtension.h": "32d0688ecea4888f122a551a31b55a0ddec6fd96c27d1e90cc2b92a7db26675e",
+        "Native/abi/LuiFiles.h": "031f7b64b3278a7e1474408c96ebcdd7820333b9219920eaf7d5510198e83786",
+        "Native/abi/LuiHttp.h": "6f9c27babfb4856ae430ff12c7c46c5e1e7110b987269a229bb23e16c17f3854",
+        "Native/abi/LuiNativeServices.h": "d8991de1ebc612f0d2df9583076dab2136b44e4f36f2d8ce00e330fed24f8c00",
+        "Native/abi/LuiNetworkResources.h": "16072f4e049210db08d2cb84f1e6d1811095274595a125455dab07cac2380cb6",
+        "Native/abi/LuiOwnerWake.h": "938f9b0efd790b51483020af974d965929a4b8c247ec12579433ae8c6fc15311",
+        "Native/abi/LuiProject.h": "7839d3629bc0706122b2730fe8db9471223b2e6b3a0674f18f3c9f3947c0a34f",
+        "Native/abi/LuiRuntime.h": "28005a98fda1a2486d45dfcab695018f71ea377e49ffada843e6b3aff184b472",
+        "Native/abi/LuiWebSocket.h": "5e2f286038c5e4ff3ea239c73903580262f99f7da6972c0e7a732a86dfb04d77",
+        "Native/WindowsX64/icudt77.dll": "b8ee4defb71bcb5013476423868d3c10ca35e548e142158bb0169933f142f190",
+        "Native/WindowsX64/icuin77.dll": "dd7210cf62b30d074f333afbfa27eff2f2d7e61080027b0160179c426bcad6d2",
+        "Native/WindowsX64/icuio77.dll": "45ea3e526b72da6800b9da34e2782969b7c4dd90495e8a21650f1ea7a1569e83",
+        "Native/WindowsX64/icutu77.dll": "01401ccd1b396214f93d8788ba62776fceca08dd19a51d27a671fd51f404884c",
+        "Native/WindowsX64/icuuc77.dll": "004868a47777cde7b9ef250453cad10bb77ca3eac2d25f878bf0cbf17f9c6621",
+        "Native/WindowsX64/libcrypto-3-x64.dll": "10a04bdabb96b855af945d651c0320495e0a6c654966b8525fd5a3153a4748dd",
+        "Native/WindowsX64/libcurl.dll": "a0138c7b4fafa807b2666543499521d3b666d0652929d39be53a26d67d55b5fa",
+        "Native/WindowsX64/libecpg.dll": "770879bd33c2a87949a0f9baf011b64203d4a9c2ee8c21bb04d38c542c047fff",
+        "Native/WindowsX64/libecpg_compat.dll": "ae1a97e97f6f9eb56bae44890f43b6e7b8af52f9b4739f87a78d61c2d65ea58d",
+        "Native/WindowsX64/libiconv-2.dll": "7045b6e556c91ac557d09e380ebd1b5816409cc7f565a0465afc7ed2a05caafb",
+        "Native/WindowsX64/libintl-9.dll": "419f27fff340b6346bf20174764e9635e0f0a2a0ac1d6e0d1392dbf05ea9351a",
+        "Native/WindowsX64/liblz4.dll": "2a508c9f1c9e65617b2c78002057118b5b8b61bdeac030128a1282d7bf798e20",
+        "Native/WindowsX64/libpgtypes.dll": "f4bbf03a952bd787ff1332a0eca4785f94fa2e915363a80d2b0c6c8534865639",
+        "Native/WindowsX64/libpq.dll": "bc55be2d69cd88bb82531595e599240a04940478b5161954a68d7a6737155645",
+        "Native/WindowsX64/libssl-3-x64.dll": "4c5e5690073a1de8414a49243b8502580b2929748311381c19d9e02419e94804",
+        "Native/WindowsX64/libxml2.dll": "b7a517fd109d0c639131130208cffc9e6fb6370c619046a923bf632d2ca334a9",
+        "Native/WindowsX64/libxslt.dll": "fbec298c68edd4e5a9d9b494ef5874571601f454a51481f8527ba615e43991ae",
+        "Native/WindowsX64/libzstd.dll": "270302cf09a1ce50bebebeed0fe49baee99c4b9aa32a773dc8cbc1ddf9c5de30",
+        "Native/WindowsX64/LuiHeadlessHost.exe": "0f58fcc6c07c48ca931f3e6dd1c0d0fa6943b2e040bc9c6732168995c1e1302b",
+        "Native/WindowsX64/LuiProjectTool.exe": "fdbe924a11b1713f666a4d499f76f62043d76c8cf479e5a4f91d0f8a7f649465",
+        "Native/WindowsX64/LuiRuntime.dll": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "Native/WindowsX64/LuiTypeCheck.exe": "d40fd428864ec3fbd86ae23a146840db764505e9a8bb9ed53ff3b95783d6c42e",
+        "Native/WindowsX64/testplug.dll": "ae97be38123f49e3795036eb73b4da88dcf94bc5e4389ca1d32420e96bee4454",
+        "Native/WindowsX64/wxbase3212u_net_vc_x64_custom.dll": "220b9282f3a73ddf76540cf08ad0d10b42bd861f58285d4e1c957a2a5a3221a5",
+        "Native/WindowsX64/wxbase3212u_vc_x64_custom.dll": "e0b46e175647dec4ae04598f3072d611c6c21fdbc34780921c106dca3aa8dadb",
+        "Native/WindowsX64/wxbase3212u_xml_vc_x64_custom.dll": "b127a6936e844da1e10429b49d8cd24e5c56c1f9e89bf614dc1b8cd045b7e656",
+        "Native/WindowsX64/wxmsw3212u_adv_vc_x64_custom.dll": "ceae1ffaa9e7d18b9e0c16babac425c1054cb8dfcbdceeeeef2382755932e79d",
+        "Native/WindowsX64/wxmsw3212u_aui_vc_x64_custom.dll": "0c0e49cbdfdc80e07568e172a47cefc53dfdd7af3e1801381cbf3be52f922537",
+        "Native/WindowsX64/wxmsw3212u_core_vc_x64_custom.dll": "9a43879682e7920ad88ecee2efe77e35da169c3281b807d8c5d48543627a164b",
+        "Native/WindowsX64/wxmsw3212u_html_vc_x64_custom.dll": "f111915980832663f517aa7d8044e7f3799896fdfac1f5bf4f76fb19431e9f7a",
+        "Native/WindowsX64/wxmsw3212u_xrc_vc_x64_custom.dll": "92337a44521de249011307dc3e098b748708e4f83911a966f4fe2f413b854f96",
+        "Native/WindowsX64/zlib1.dll": "efcb22aae17208dd5db2319e693d14226be9992b6fa79f9f244735388d54ea46"
+      }
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/SdkServiceLinuxV7.tar.gz",
+      "Sha256": "1277db07fdf36a10198a8a33bbfbb17f7be54c2f400181c19e168e8c9b576e52",
+      "Bytes": 4826072,
+      "ManifestSha256": "0753ae4cec1037a79d08433ee261777ebac80505751aa2ae312dfc93e3fc1905",
+      "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+      "Target": "LinuxX64",
+      "Flavor": "Service",
+      "Files": 46,
+      "SourceInputs": 687,
+      "Dependencies": null,
+      "NativeFiles": {
+        "Native/LinuxX64/LuiHeadlessHost": "af9d9d1287071e86988764d9cce0f455926439727bc7e3ea840675a6dfd9db5c",
+        "Native/LinuxX64/LuiProjectTool": "6d754e4e39e78136b14dc61a2d95e0dc316c855890442c913843af56c03b61e1",
+        "Native/LinuxX64/LuiTypeCheck": "e772ab3bcb45957356db8ffd2725b49a9221c4ce5365247d63b548dc5ff20288",
+        "Native/LinuxX64/libLuiRuntime.so": "59bdc5747b7f480aa2337a88e7ea499a4c85d7bcb10fd33af209992b3a2d02b7"
+      }
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/SdkServiceWindowsV7.tar.gz",
+      "Sha256": "6d222a37ec2d1734a6b90c4a22afcb1198f9083d479135265dc6ec1c3292815b",
+      "Bytes": 7231804,
+      "ManifestSha256": "3977137a16365399e14bb3bf2d229d837a50d75d8686150cb1d91e5431a59a64",
+      "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+      "Target": "WindowsX64",
+      "Flavor": "Service",
+      "Files": 46,
+      "SourceInputs": 687,
+      "Dependencies": null,
+      "NativeFiles": {
+        "Native/abi/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Native/abi/LuiApplicationServices.h": "3ebadcc258629bdb9c4b314a8f7f17fb5099516e80024a55ef03aec397a6ce69",
+        "Native/abi/LuiExecution.h": "54f6a2a5eadf5e1b85ed885c374ab68d1bbd5996d5267291181eb471b56dacf5",
+        "Native/abi/LuiExtension.h": "32d0688ecea4888f122a551a31b55a0ddec6fd96c27d1e90cc2b92a7db26675e",
+        "Native/abi/LuiFiles.h": "031f7b64b3278a7e1474408c96ebcdd7820333b9219920eaf7d5510198e83786",
+        "Native/abi/LuiHttp.h": "6f9c27babfb4856ae430ff12c7c46c5e1e7110b987269a229bb23e16c17f3854",
+        "Native/abi/LuiNativeServices.h": "d8991de1ebc612f0d2df9583076dab2136b44e4f36f2d8ce00e330fed24f8c00",
+        "Native/abi/LuiNetworkResources.h": "16072f4e049210db08d2cb84f1e6d1811095274595a125455dab07cac2380cb6",
+        "Native/abi/LuiOwnerWake.h": "938f9b0efd790b51483020af974d965929a4b8c247ec12579433ae8c6fc15311",
+        "Native/abi/LuiProject.h": "7839d3629bc0706122b2730fe8db9471223b2e6b3a0674f18f3c9f3947c0a34f",
+        "Native/abi/LuiRuntime.h": "28005a98fda1a2486d45dfcab695018f71ea377e49ffada843e6b3aff184b472",
+        "Native/abi/LuiWebSocket.h": "5e2f286038c5e4ff3ea239c73903580262f99f7da6972c0e7a732a86dfb04d77",
+        "Native/WindowsX64/LuiHeadlessHost.exe": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "Native/WindowsX64/LuiProjectTool.exe": "fdbe924a11b1713f666a4d499f76f62043d76c8cf479e5a4f91d0f8a7f649465",
+        "Native/WindowsX64/LuiRuntime.dll": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "Native/WindowsX64/LuiTypeCheck.exe": "d40fd428864ec3fbd86ae23a146840db764505e9a8bb9ed53ff3b95783d6c42e"
+      }
+    }
+  ],
+  "PreflightSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+  "Conformance": {
+    "Windows": {
+      "Credentials": {
+        "Path": "build/infrastructure/Admission/WindowsV7Evidence/WindowsV7/Credentials.json",
+        "Sha256": "055b0c315c4407ee89aaca5e2c10cb590b5d4a36f70c5ea71089abcdbe3b6e4a",
+        "Bytes": 15785,
+        "Passed": true,
+        "Cases": 10,
+        "CaseNames": [
+          "current-identity-dpapi-query",
+          "corrupt-next-generation-fails-closed",
+          "explicit-restart-next-generation",
+          "missing-protected-source",
+          "ambiguous-credential-source",
+          "unknown-credential-option",
+          "supervisor-reference-traversal",
+          "old-secret-new-generation-denied",
+          "rotated-secret-new-generation-query",
+          "restored-fixture-development-compatibility"
+        ]
+      },
+      "Foundation": {
+        "Path": "build/infrastructure/Admission/WindowsV7Evidence/WindowsV7/Foundation.json",
+        "Sha256": "f9dbd3b0f9da4debe5962ece14dc80569850b1a5290fa90c50ed010fe91dff5f",
+        "Bytes": 47027,
+        "Passed": true,
+        "Cases": 17,
+        "CaseNames": [
+          "exact-typed-results",
+          "row-limit",
+          "field-limit",
+          "large-ascii-bounded-result",
+          "escaped-result-still-bounded",
+          "unavailable-at-connect",
+          "backend-termination-during-query",
+          "termination-in-transaction",
+          "commit-loss-BeforeForward",
+          "commit-loss-During",
+          "commit-loss-AfterCommitBeforeAck",
+          "commit-loss-AfterAckBeforeReset",
+          "canceled-commit-explicit-uncertainty",
+          "cancel-completion-races-and-recovery",
+          "cancel-operation-deadline-races",
+          "pool-exhaustion-and-recovery",
+          "shutdown-with-outstanding-database-work"
+        ]
+      },
+      "Tls": {
+        "Path": "build/infrastructure/Admission/WindowsV7Evidence/WindowsV7/Tls.json",
+        "Sha256": "3224d860dc51c8794015329bd6b267df5311c40137f2f6ae3e01c3e7652bada1",
+        "Bytes": 11931,
+        "Passed": true,
+        "Cases": 6,
+        "CaseNames": [
+          "verified-certificate-and-hostname",
+          "hostname-mismatch",
+          "untrusted-certificate",
+          "invalid-certificate-file",
+          "incorrect-password-and-redaction",
+          "ambient-credential-rejected"
+        ]
+      }
+    },
+    "Linux": {
+      "Credentials": {
+        "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Credentials.json",
+        "Sha256": "511aeb0b9ddfbc9146946f6b76177d0c55eb94d4a44cf204dc7f8b9e04dc035c",
+        "Bytes": 14055,
+        "Passed": true,
+        "Cases": 9,
+        "CaseNames": [
+          "supervisor-reference-query",
+          "missing-supervisor-context",
+          "unsupported-mechanism-no-fallback",
+          "ambiguous-credential-source",
+          "unknown-credential-option",
+          "supervisor-reference-traversal",
+          "old-secret-new-generation-denied",
+          "rotated-secret-new-generation-query",
+          "restored-fixture-development-compatibility"
+        ]
+      },
+      "Foundation": {
+        "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Foundation.json",
+        "Sha256": "b840c19d448a57e2c6332cdfcfddc704c8e5e6ba7c0935184b9eef11241361d7",
+        "Bytes": 44793,
+        "Passed": true,
+        "Cases": 17,
+        "CaseNames": [
+          "exact-typed-results",
+          "row-limit",
+          "field-limit",
+          "large-ascii-bounded-result",
+          "escaped-result-still-bounded",
+          "unavailable-at-connect",
+          "backend-termination-during-query",
+          "termination-in-transaction",
+          "commit-loss-BeforeForward",
+          "commit-loss-During",
+          "commit-loss-AfterCommitBeforeAck",
+          "commit-loss-AfterAckBeforeReset",
+          "canceled-commit-explicit-uncertainty",
+          "cancel-completion-races-and-recovery",
+          "cancel-operation-deadline-races",
+          "pool-exhaustion-and-recovery",
+          "shutdown-with-outstanding-database-work"
+        ]
+      },
+      "Tls": {
+        "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Tls.json",
+        "Sha256": "dc3ade94b249b02565256053b8c524676c9c23338b4ea1e9e311afa435aab749",
+        "Bytes": 11776,
+        "Passed": true,
+        "Cases": 6,
+        "CaseNames": [
+          "verified-certificate-and-hostname",
+          "hostname-mismatch",
+          "untrusted-certificate",
+          "invalid-certificate-file",
+          "incorrect-password-and-redaction",
+          "ambient-credential-rejected"
+        ]
+      },
+      "CadConformance": {
+        "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/CadConformance.json",
+        "Sha256": "9d1c9254a0f3054e5ea2d74543808ccb037f7028d2ee8e332c098882442290e2",
+        "Bytes": 31792730,
+        "Passed": true,
+        "Cases": 94,
+        "CaseNames": [
+          "existing-domain-oracle-on-sdk",
+          "existing-lifecycle-sql-snapshot-parity",
+          "existing-race-domain-RaceAppend0",
+          "existing-race-domain-RaceAppend1",
+          "existing-concurrent-sql-RaceAppend",
+          "existing-race-domain-RaceDuplicate0",
+          "existing-race-domain-RaceDuplicate1",
+          "existing-concurrent-sql-RaceDuplicate",
+          "existing-assign-unit-commit-loss-BeforeForward",
+          "existing-assign-unit-commit-loss-During",
+          "existing-assign-unit-commit-loss-AfterCommitBeforeAck",
+          "existing-assign-unit-Rollback",
+          "existing-assign-unit-Cancellation",
+          "existing-mutation-connection-unavailable",
+          "existing-read-oracle-on-sdk",
+          "existing-read-golden-BoardFirst",
+          "existing-read-golden-DefaultCannotComposeClosed",
+          "existing-read-golden-DefaultCannotComposeHistory",
+          "existing-read-golden-DefaultResponseScopes",
+          "existing-read-golden-ExplicitCompositionClosed",
+          "existing-read-golden-ExplicitCompositionHistory",
+          "existing-read-golden-CompositionStillNeedsCJI",
+          "existing-read-golden-CompositionCannotGrantEligibility",
+          "existing-read-golden-CompositionDoesNotBroadenAgencyRequest",
+          "existing-read-golden-PostedCompositionIgnored",
+          "existing-read-golden-BoardNext",
+          "existing-read-golden-FireBoard",
+          "existing-read-golden-AgencyProjection",
+          "existing-read-golden-ClosedWithoutHistory",
+          "existing-read-golden-ClosedEligible",
+          "existing-read-golden-ExactOpenCase",
+          "existing-read-golden-ExactClosedCase",
+          "existing-read-golden-CaseNeedsHistory",
+          "existing-read-golden-CaseNeedsResponseRead",
+          "existing-read-golden-CaseWrongAgency",
+          "existing-read-golden-UnknownCase",
+          "existing-read-golden-CaseNeedsAgency",
+          "existing-read-golden-CaseSelectorNotGeneric",
+          "existing-read-golden-ClosedWithHistory",
+          "existing-read-golden-AdminIsNotDispatcher",
+          "existing-read-golden-OwnUnit",
+          "existing-read-golden-AllUnits",
+          "existing-read-golden-MixedScopedDenial",
+          "existing-read-golden-MixedUnrelatedBoard",
+          "existing-read-golden-UnitHistoryFirst",
+          "existing-read-golden-UnitHistoryNext",
+          "existing-read-golden-UnitHistoryNeedsCapability",
+          "existing-read-golden-UnitHistoryWrongAgency",
+          "existing-read-golden-MissingUnitHistorySubject",
+          "existing-read-golden-UnitHistoryCursorWrongUnit",
+          "existing-read-golden-HiddenNotes",
+          "existing-read-golden-EligibleNotes",
+          "existing-read-golden-HiddenContacts",
+          "existing-read-golden-EligibleContacts",
+          "existing-read-golden-HiddenSearch",
+          "existing-read-golden-EligibleSearch",
+          "existing-read-golden-HiddenNameSearch",
+          "existing-read-golden-LiteralSearch",
+          "existing-read-golden-UnicodeExactSearch",
+          "existing-read-golden-UnicodeIsNotAsciiFolded",
+          "existing-read-golden-SearchDoesNotMatchKeys",
+          "existing-read-golden-SearchDoesNotJoinFields",
+          "existing-read-golden-History",
+          "existing-read-golden-HistoryNext",
+          "existing-read-golden-NoHistoryCapability",
+          "existing-read-golden-EligibleHistory",
+          "existing-read-golden-BoundedBytes",
+          "existing-read-golden-RemainingBytes",
+          "existing-read-golden-UnknownIncident",
+          "existing-read-golden-InaccessibleIncident",
+          "existing-read-golden-WrongCursorScope",
+          "existing-read-golden-CursorPolicyMismatch",
+          "existing-read-golden-ExpiredEligibility",
+          "existing-read-golden-StaleAuthorization",
+          "existing-read-golden-StaleAgencyPolicy",
+          "existing-read-golden-OversizePage",
+          "existing-read-golden-UnknownReadField",
+          "existing-read-golden-MissingReadKind",
+          "existing-read-golden-InvalidNestedCursor",
+          "existing-read-golden-EntrySequenceFirst",
+          "existing-read-golden-EntrySequenceNext",
+          "existing-read-golden-InactiveSession",
+          "existing-read-golden-OtherSessionCursor",
+          "existing-read-golden-OwnReceipt",
+          "existing-read-golden-OtherActorReceipt",
+          "existing-read-golden-AbsentReceiptIsUncertain",
+          "existing-read-golden-CJIRequiresMFA",
+          "existing-read-golden-PostedReadRightsIgnored",
+          "existing-read-golden-OldActorAfterABA",
+          "existing-read-golden-OldCursorAfterABA",
+          "existing-read-golden-FreshActorAfterABA",
+          "existing-read-golden-OldAgencyAfterABA",
+          "existing-read-golden-OldAgencyCursorAfterABA",
+          "existing-read-golden-FreshAgencyAfterABA"
+        ]
+      }
+    },
+    "Supervision": {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.json",
+      "Sha256": "a01fcd3200637bda7e19cb67eb8ce2c980b8b73241e6346bea4ca3294b2f8aa7",
+      "Bytes": 18706,
+      "Result": {
+        "SchemaVersion": 1,
+        "Scope": "Existing root identity / transient systemd unit / synthetic PostgreSQL",
+        "SdkManifestSha256": "5c254e555de975b071ed5173871f1da9b5e2d29107bd1020d1e738f412c6353c",
+        "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+        "DriverSha256": "a233ccbf5b3f564b1c6e4dad28237594f65f78ac79bf3ebd4b20cdcd73007ae6",
+        "FixtureSha256": "8a771730b27e1c123e9276462044ac3f91c69dad84c0746bc1097654b0ffe037",
+        "Unit": "codex-lui-supervision-780311",
+        "Identity": "root",
+        "ExpectedSignalExit": 130,
+        "Commands": [
+          {
+            "Command": [
+              "/root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiTypeCheck",
+              "/root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/types/LUI.d.luau",
+              "--project",
+              "/root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json",
+              "--diagnostics",
+              "development"
+            ],
+            "Exit": 0,
+            "Stdout": "{\"definitionsDigest\":\"225096d6f3d374237c3b60f9b3c1e7e347c7e7bcf18a3730e255bed81c2a8830\",\"diagnostics\":[],\"diagnosticsMode\":\"Development\",\"digest\":\"52ea55e9c3dcd471c65aa31ef01b0629dab9df377d2d0507c3072d23c56dcfcb\",\"entry\":\"app:Main.luau\",\"generation\":0,\"profile\":\"ProjectTypesV1\",\"redacted\":false,\"sourceDigest\":\"25cf1ec97779ae2d7ab1d2af5093e9e7f51b3cfdd013b25c6f27b00f1096f421\",\"sources\":[{\"bytes\":1467,\"hash\":\"c73d5dc7835b6487ce7f08ad500c02b20262269360057712ba4a9638a30134b0\",\"id\":\"app:Main.luau\",\"lines\":34,\"path\":\"Src/Main.luau\"},{\"bytes\":13316,\"hash\":\"da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b\",\"id\":\"dep:Json/Json.luau\",\"lines\":284,\"path\":\"Vendor/Json/Json.luau\"},{\"bytes\":5694,\"hash\":\"bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e\",\"id\":\"dep:PostgreSQL/PostgreSQL.luau\",\"lines\":94,\"path\":\"Vendor/PostgreSQL/PostgreSQL.luau\"},{\"bytes\":436,\"hash\":\"fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238\",\"id\":\"dep:Service/Service.luau\",\"lines\":10,\"path\":\"Vendor/Service/Service.luau\"}],\"truncated\":false,\"version\":2}\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemd-run",
+              "--no-ask-password",
+              "--quiet",
+              "--unit=codex-lui-supervision-780311",
+              "--property",
+              "Type=exec",
+              "--property",
+              "Restart=on-failure",
+              "--property",
+              "SuccessExitStatus=130",
+              "--property",
+              "RestartSec=250ms",
+              "--property",
+              "StartLimitIntervalSec=60",
+              "--property",
+              "StartLimitBurst=3",
+              "--property",
+              "KillSignal=SIGTERM",
+              "--property",
+              "KillMode=control-group",
+              "--property",
+              "TimeoutStopSec=8",
+              "--property",
+              "RuntimeMaxSec=120",
+              "--property",
+              "MemoryMax=134217728",
+              "--property",
+              "TasksMax=32",
+              "--property",
+              "CPUQuota=25%",
+              "--property",
+              "Nice=19",
+              "--property",
+              "NoNewPrivileges=yes",
+              "--property",
+              "PrivateTmp=yes",
+              "--property",
+              "ProtectSystem=strict",
+              "--property",
+              "LoadCredential=postgresql-password:/root/codex/LUIFoundation-20261208-01a248b6/SyntheticPassword",
+              "--setenv=LD_LIBRARY_PATH=/root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64",
+              "/root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost",
+              "--project",
+              "/root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json",
+              "--grant",
+              "network.server",
+              "--postgresql-profile",
+              "/root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json",
+              "--diagnostics",
+              "development",
+              "--service",
+              "--timeout-ms",
+              "0",
+              "--shutdown-timeout-ms",
+              "3000",
+              "--resource-sample-ms",
+              "1000"
+            ],
+            "Exit": 0,
+            "Stdout": "",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "show",
+              "codex-lui-supervision-780311",
+              "--property=LoadState,MainPID,NRestarts,ActiveState,SubState,ControlGroup,Result,ExecMainStatus"
+            ],
+            "Exit": 0,
+            "Stdout": "MainPID=780315\nResult=success\nNRestarts=0\nExecMainStatus=0\nControlGroup=/system.slice/codex-lui-supervision-780311.service\nLoadState=loaded\nActiveState=active\nSubState=running\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "kill",
+              "--kill-whom=main",
+              "--signal=SIGKILL",
+              "codex-lui-supervision-780311"
+            ],
+            "Exit": 0,
+            "Stdout": "",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "show",
+              "codex-lui-supervision-780311",
+              "--property=LoadState,MainPID,NRestarts,ActiveState,SubState,ControlGroup,Result,ExecMainStatus"
+            ],
+            "Exit": 0,
+            "Stdout": "MainPID=0\nResult=signal\nNRestarts=0\nExecMainStatus=9\nControlGroup=\nLoadState=loaded\nActiveState=activating\nSubState=auto-restart\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "show",
+              "codex-lui-supervision-780311",
+              "--property=LoadState,MainPID,NRestarts,ActiveState,SubState,ControlGroup,Result,ExecMainStatus"
+            ],
+            "Exit": 0,
+            "Stdout": "MainPID=0\nResult=signal\nNRestarts=0\nExecMainStatus=9\nControlGroup=\nLoadState=loaded\nActiveState=activating\nSubState=auto-restart\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "show",
+              "codex-lui-supervision-780311",
+              "--property=LoadState,MainPID,NRestarts,ActiveState,SubState,ControlGroup,Result,ExecMainStatus"
+            ],
+            "Exit": 0,
+            "Stdout": "MainPID=0\nResult=signal\nNRestarts=0\nExecMainStatus=9\nControlGroup=\nLoadState=loaded\nActiveState=activating\nSubState=auto-restart\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "show",
+              "codex-lui-supervision-780311",
+              "--property=LoadState,MainPID,NRestarts,ActiveState,SubState,ControlGroup,Result,ExecMainStatus"
+            ],
+            "Exit": 0,
+            "Stdout": "MainPID=780328\nResult=success\nNRestarts=1\nExecMainStatus=0\nControlGroup=/system.slice/codex-lui-supervision-780311.service\nLoadState=loaded\nActiveState=activating\nSubState=start\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "show",
+              "codex-lui-supervision-780311",
+              "--property=LoadState,MainPID,NRestarts,ActiveState,SubState,ControlGroup,Result,ExecMainStatus"
+            ],
+            "Exit": 0,
+            "Stdout": "MainPID=780328\nResult=success\nNRestarts=1\nExecMainStatus=0\nControlGroup=/system.slice/codex-lui-supervision-780311.service\nLoadState=loaded\nActiveState=active\nSubState=running\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "stop",
+              "codex-lui-supervision-780311"
+            ],
+            "Exit": 0,
+            "Stdout": "",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "show",
+              "codex-lui-supervision-780311",
+              "--property=LoadState,MainPID,NRestarts,ActiveState,SubState,ControlGroup,Result,ExecMainStatus"
+            ],
+            "Exit": 0,
+            "Stdout": "MainPID=0\nResult=success\nNRestarts=0\nExecMainStatus=0\nControlGroup=\nLoadState=not-found\nActiveState=inactive\nSubState=dead\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "journalctl",
+              "--no-pager",
+              "--unit=codex-lui-supervision-780311",
+              "--output=cat"
+            ],
+            "Exit": 0,
+            "Stdout": "Starting codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000...\nStarted codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000.\n{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}\ncodex-lui-supervision-780311.service: Sent signal SIGKILL to main process 780315 (LuiHeadlessHost) on client request.\ncodex-lui-supervision-780311.service: Main process exited, code=killed, status=9/KILL\ncodex-lui-supervision-780311.service: Failed with result 'signal'.\ncodex-lui-supervision-780311.service: Scheduled restart job, restart counter is at 1.\nStarting codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000...\nStarted codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000.\n{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}\nStopping codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000...\n{\"System\":\"LUI:Service\",\"Code\":\"Draining\"}\n[LUI:Headless] Interrupted\n{\"System\":\"LUI:Service\",\"Code\":\"ResourceSnapshot\",\"Exit\":130,\"TcpRetained\":0,\"TcpAdmitted\":0,\"HttpRetained\":0,\"HttpReservedBytes\":0,\"RejectedTcp\":0,\"RejectedHttp\":0,\"PendingOperations\":0}\n{\"System\":\"LUI:Service\",\"Code\":\"StoppedClean\"}\n[LUI:Application] [LUI:SupervisorProbe] TransactionPending\n[LUI:Application] [LUI:SupervisorProbe] PendingSettled=Canceled\n[LUI:Headless] Exit=130 NativeResources=0 HttpLiveBeforeShutdown=0 HttpReservedBeforeShutdown=0 HttpPeak=0 HttpPeakReserved=0\ncodex-lui-supervision-780311.service: Deactivated successfully.\nStopped codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000.\n",
+            "Stderr": ""
+          },
+          {
+            "Command": [
+              "systemctl",
+              "stop",
+              "codex-lui-supervision-780311"
+            ],
+            "Exit": 5,
+            "Stdout": "",
+            "Stderr": "Failed to stop codex-lui-supervision-780311.service: Unit codex-lui-supervision-780311.service not loaded.\n"
+          },
+          {
+            "Command": [
+              "systemctl",
+              "reset-failed",
+              "codex-lui-supervision-780311"
+            ],
+            "Exit": 1,
+            "Stdout": "",
+            "Stderr": "Failed to reset failed state of unit codex-lui-supervision-780311.service: Unit codex-lui-supervision-780311.service not loaded.\n"
+          }
+        ],
+        "Passed": true,
+        "Limitations": [
+          "LoadCredential delivery is not encrypted-at-rest qualification.",
+          "No boot/logout, alternate service account, SCM, HA or production readiness claim.",
+          "RuntimeMaxSec bounds this experiment; the host uses --service --timeout-ms 0."
+        ],
+        "TypesPassed": true,
+        "FirstHealth": {
+          "Pending": false,
+          "State": "Ready"
+        },
+        "First": {
+          "MainPID": "780315",
+          "Result": "success",
+          "NRestarts": "0",
+          "ExecMainStatus": "0",
+          "ControlGroup": "/system.slice/codex-lui-supervision-780311.service",
+          "LoadState": "loaded",
+          "ActiveState": "active",
+          "SubState": "running"
+        },
+        "CredentialDirectoryDuringService": true,
+        "RestartHealth": {
+          "Pending": false,
+          "State": "Ready"
+        },
+        "Restart": {
+          "MainPID": "780328",
+          "Result": "success",
+          "NRestarts": "1",
+          "ExecMainStatus": "0",
+          "ControlGroup": "/system.slice/codex-lui-supervision-780311.service",
+          "LoadState": "loaded",
+          "ActiveState": "active",
+          "SubState": "running"
+        },
+        "RetiredPidGone": true,
+        "GracefulStopSeconds": 0.04020789545029402,
+        "Final": {
+          "MainPID": "0",
+          "Result": "success",
+          "NRestarts": "0",
+          "ExecMainStatus": "0",
+          "ControlGroup": "",
+          "LoadState": "not-found",
+          "ActiveState": "inactive",
+          "SubState": "dead"
+        },
+        "Journal": "Starting codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000...\nStarted codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000.\n{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}\ncodex-lui-supervision-780311.service: Sent signal SIGKILL to main process 780315 (LuiHeadlessHost) on client request.\ncodex-lui-supervision-780311.service: Main process exited, code=killed, status=9/KILL\ncodex-lui-supervision-780311.service: Failed with result 'signal'.\ncodex-lui-supervision-780311.service: Scheduled restart job, restart counter is at 1.\nStarting codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000...\nStarted codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000.\n{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}\n{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}\nStopping codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000...\n{\"System\":\"LUI:Service\",\"Code\":\"Draining\"}\n[LUI:Headless] Interrupted\n{\"System\":\"LUI:Service\",\"Code\":\"ResourceSnapshot\",\"Exit\":130,\"TcpRetained\":0,\"TcpAdmitted\":0,\"HttpRetained\":0,\"HttpReservedBytes\":0,\"RejectedTcp\":0,\"RejectedHttp\":0,\"PendingOperations\":0}\n{\"System\":\"LUI:Service\",\"Code\":\"StoppedClean\"}\n[LUI:Application] [LUI:SupervisorProbe] TransactionPending\n[LUI:Application] [LUI:SupervisorProbe] PendingSettled=Canceled\n[LUI:Headless] Exit=130 NativeResources=0 HttpLiveBeforeShutdown=0 HttpReservedBeforeShutdown=0 HttpPeak=0 HttpPeakReserved=0\ncodex-lui-supervision-780311.service: Deactivated successfully.\nStopped codex-lui-supervision-780311.service - /root/codex/LUIFoundation-20261208-01a248b6/SdkPostgreSQLLinuxV7/Native/LinuxX64/LuiHeadlessHost --project /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/lui.json --grant network.server --postgresql-profile /root/codex/LUIFoundation-20261208-01a248b6/Evidence/AdmissionV7/Supervision.case/Project/Profile.json --diagnostics development --service --timeout-ms 0 --shutdown-timeout-ms 3000 --resource-sample-ms 1000.\n",
+        "CredentialDirectoryRemoved": true,
+        "ControlGroupRemoved": true
+      }
+    },
+    "FocusedNative": {
+      "CountPerPlatform": 24,
+      "Commands": {
+        "Path": "build/infrastructure/Admission/SDKV7/StageCommandsV7-Retry1.json",
+        "Sha256": "42212b0ab5cbc540b4e4fa4c8c9aad690292a474b601759b93fd9a270d294c4d",
+        "Bytes": 39380
+      }
+    },
+    "OldClosedHandleRed": {
+      "Path": "build/infrastructure/Admission/SDKV7/ClosedHandleRedWindows.json",
+      "Sha256": "4066de81e739dd9ae35aba1798073eb8c757e59423503da87488da080d0d5f82",
+      "Bytes": 293
+    }
+  },
+  "Recipients": {
+    "PostgreSQL": {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/V7RecipientCommands.json",
+      "Sha256": "6e1007ee6b53ed825b4a5654ca09ea83f02baa6bae3253c4e173ddcc39c779de",
+      "Bytes": 89481
+    },
+    "Service": {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/V7ServiceRecipientCommands.json",
+      "Sha256": "e41fd49914158a2ddf691c62d6095491222a2dd4c6f3bd98fb454ae8bf380a85",
+      "Bytes": 84389
+    },
+    "SecondWindowsPostgreSQL": {
+      "Path": "build/infrastructure/Admission/SecondWindowsPostgreSQLV7.json",
+      "Sha256": "7e3421d5b1fe6908e06c9b2128a5effa6e8a3f5b888a6a0114e39df64d1392b8",
+      "Bytes": 40740
+    },
+    "SecondWindowsService": {
+      "Path": "build/infrastructure/Admission/SecondWindowsServiceV7.json",
+      "Sha256": "43c53056900688866620e2d82472b33fc4b0a2a6a4bf11a6fdd5a47a4c0ee10a",
+      "Bytes": 38295
+    },
+    "FreshWindowsOs": "Blocked: Sandbox feature enablement 0x80073712 after authorized repair; no restart"
+  },
+  "WindowsLatency": {
+    "OriginalBaselineP95Ms": 15.8322,
+    "OriginalCandidateP95Ms": 19.4414,
+    "OriginalDeltaMs": 3.6092,
+    "OriginalPercent": 22.8,
+    "OriginalAbsoluteDeltaAttributed": false,
+    "NativeAsync": [
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/A-Pair1.json",
+        "Sha256": "19f27c75d1df50c1afa3933334bc267ba78377c7a0baef7e98baf8232004c27a",
+        "Bytes": 565940,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 17.0658,
+          "MedianMs": 8.3164,
+          "P95Ms": 15.3089,
+          "P99Ms": 16.212,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 16.5685,
+          "MedianMs": 7.8818,
+          "P95Ms": 14.8469,
+          "P99Ms": 15.7283,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 0.8282,
+          "MedianMs": 0.3313,
+          "P95Ms": 0.3975,
+          "P99Ms": 0.4809,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.5115,
+          "MedianMs": 0.1281,
+          "P95Ms": 0.1685,
+          "P99Ms": 0.2071,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/A-Pair2.json",
+        "Sha256": "47174d57ec1ee6e8a5246d7e9e643567f2723e60ddf7f449acd7d971f8b30777",
+        "Bytes": 566026,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 16.9119,
+          "MedianMs": 8.1149,
+          "P95Ms": 15.3954,
+          "P99Ms": 15.8552,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 16.1551,
+          "MedianMs": 7.6573,
+          "P95Ms": 14.8563,
+          "P99Ms": 15.277,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 1.8013,
+          "MedianMs": 0.378,
+          "P95Ms": 0.6394,
+          "P99Ms": 1.2745,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.3094,
+          "MedianMs": 0.1265,
+          "P95Ms": 0.1668,
+          "P99Ms": 0.2039,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/A-Pair3.json",
+        "Sha256": "062b0003a9d0f4a18e06b01e35a2256829bcebb77432a0ad4da41a34ea96ad57",
+        "Bytes": 565994,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 22.8827,
+          "MedianMs": 8.4006,
+          "P95Ms": 15.5718,
+          "P99Ms": 16.4673,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 20.8322,
+          "MedianMs": 7.8692,
+          "P95Ms": 14.9914,
+          "P99Ms": 15.9463,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 8.5848,
+          "MedianMs": 0.3499,
+          "P95Ms": 0.5347,
+          "P99Ms": 1.5909,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 2.9868,
+          "MedianMs": 0.1241,
+          "P95Ms": 0.1582,
+          "P99Ms": 0.2007,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/B-Pair1.json",
+        "Sha256": "511f034f074dbbc12c692c362d60ae3e728ea3b168aebff98e06bb1bbfcb8895",
+        "Bytes": 566070,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 17.1132,
+          "MedianMs": 8.6175,
+          "P95Ms": 15.4556,
+          "P99Ms": 16.6223,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 16.5993,
+          "MedianMs": 8.1171,
+          "P95Ms": 14.9142,
+          "P99Ms": 16.1273,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 1.2199,
+          "MedianMs": 0.3799,
+          "P95Ms": 0.5502,
+          "P99Ms": 0.7373,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.7468,
+          "MedianMs": 0.1215,
+          "P95Ms": 0.1607,
+          "P99Ms": 0.2069,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/B-Pair2.json",
+        "Sha256": "4bbc237f9af3ab77481722c8b25e50c48e0fc351fe1468b93890d7a246edce08",
+        "Bytes": 565987,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 17.2404,
+          "MedianMs": 8.4314,
+          "P95Ms": 15.2795,
+          "P99Ms": 16.3452,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 16.2974,
+          "MedianMs": 7.9232,
+          "P95Ms": 14.7039,
+          "P99Ms": 15.7861,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 2.1254,
+          "MedianMs": 0.402,
+          "P95Ms": 0.6454,
+          "P99Ms": 1.1052,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2764,
+          "MedianMs": 0.1218,
+          "P95Ms": 0.1603,
+          "P99Ms": 0.1874,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/B-Pair3.json",
+        "Sha256": "f929dc72cd9cca0ec818e789385efe2aa6c292d1340a8805d6636faf75c650e7",
+        "Bytes": 566004,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 26.1562,
+          "MedianMs": 8.8791,
+          "P95Ms": 15.9479,
+          "P99Ms": 17.0727,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 23.5301,
+          "MedianMs": 8.3205,
+          "P95Ms": 15.2955,
+          "P99Ms": 16.2828,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 10.5346,
+          "MedianMs": 0.4012,
+          "P95Ms": 0.7878,
+          "P99Ms": 2.6335,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 3.6991,
+          "MedianMs": 0.1207,
+          "P95Ms": 0.1595,
+          "P99Ms": 0.1981,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/C-Pair1.json",
+        "Sha256": "f9417b059f1c20dc83bfc53261ed898f7cf131031779620b04a4cdcc62b98ba7",
+        "Bytes": 565988,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 16.8045,
+          "MedianMs": 8.3726,
+          "P95Ms": 15.4747,
+          "P99Ms": 16.3195,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 16.2443,
+          "MedianMs": 7.8505,
+          "P95Ms": 14.8774,
+          "P99Ms": 15.7545,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 1.4037,
+          "MedianMs": 0.4247,
+          "P95Ms": 0.6528,
+          "P99Ms": 0.926,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2676,
+          "MedianMs": 0.125,
+          "P95Ms": 0.1668,
+          "P99Ms": 0.1904,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/C-Pair2.json",
+        "Sha256": "4f886737e02ed146d64be6a22a5517c5352824d89590062759cda980728f3ebc",
+        "Bytes": 566064,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 20.2395,
+          "MedianMs": 8.3646,
+          "P95Ms": 15.2763,
+          "P99Ms": 16.4629,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 17.9119,
+          "MedianMs": 7.8236,
+          "P95Ms": 14.6414,
+          "P99Ms": 15.713,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 3.7276,
+          "MedianMs": 0.4669,
+          "P95Ms": 0.8559,
+          "P99Ms": 1.3786,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.372,
+          "MedianMs": 0.1245,
+          "P95Ms": 0.1655,
+          "P99Ms": 0.196,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/C-Pair3.json",
+        "Sha256": "8481c8165fa497e95d616184b47115c88da6b9ddb0f9ca936a14d68131c62f41",
+        "Bytes": 566069,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "5327bcc2ae18c9641131ef458a3706479699ddb21432851e825223938a806459",
+        "Planned": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 22.6277,
+          "MedianMs": 8.6831,
+          "P95Ms": 15.7058,
+          "P99Ms": 16.8181,
+          "Samples": 3000
+        },
+        "Queue": {
+          "MaxMs": 20.5791,
+          "MedianMs": 8.0909,
+          "P95Ms": 15.105,
+          "P99Ms": 16.0821,
+          "Samples": 3000
+        },
+        "Connect": {
+          "MaxMs": 6.3928,
+          "MedianMs": 0.4703,
+          "P95Ms": 0.8075,
+          "P99Ms": 1.7813,
+          "Samples": 3000
+        },
+        "ConnectToBody": {
+          "MaxMs": 3.1959,
+          "MedianMs": 0.1204,
+          "P95Ms": 0.1545,
+          "P99Ms": 0.1852,
+          "Samples": 3000
+        },
+        "ConnectionApi": null
+      }
+    ],
+    "NativeConnectApiControl": [
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Async-Pair1.json",
+        "Sha256": "269ba8e77453c97d5f01bc8f872ca62e2cdaad3e714698bd1e17c25812e2f401",
+        "Bytes": 189440,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 16.608,
+          "MedianMs": 8.5255,
+          "P95Ms": 15.5806,
+          "P99Ms": 16.4043,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.1233,
+          "MedianMs": 8.0937,
+          "P95Ms": 15.0886,
+          "P99Ms": 15.9434,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 0.9502,
+          "MedianMs": 0.3263,
+          "P95Ms": 0.3947,
+          "P99Ms": 0.4772,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2511,
+          "MedianMs": 0.1312,
+          "P95Ms": 0.1806,
+          "P99Ms": 0.2146,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Async-Pair2.json",
+        "Sha256": "c8f2b2fa485ce6f44b8bd9ef7be8d2d2d37d393a4991314730709a0f3cb1ab3f",
+        "Bytes": 189459,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 34.1927,
+          "MedianMs": 8.7103,
+          "P95Ms": 15.7943,
+          "P99Ms": 17.2907,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 21.332,
+          "MedianMs": 8.1217,
+          "P95Ms": 15.0707,
+          "P99Ms": 15.8395,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 24.5473,
+          "MedianMs": 0.4512,
+          "P95Ms": 1.0587,
+          "P99Ms": 7.1219,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 4.9965,
+          "MedianMs": 0.1267,
+          "P95Ms": 0.1741,
+          "P99Ms": 0.1984,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Async-Pair3.json",
+        "Sha256": "f0f6d01ea1fbeac3cc82b2ee89a09c75521d8abbf0ec8774fe22e3852bef2990",
+        "Bytes": 189463,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 28.6177,
+          "MedianMs": 8.5139,
+          "P95Ms": 16.0606,
+          "P99Ms": 16.9635,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 25.1717,
+          "MedianMs": 7.8691,
+          "P95Ms": 15.027,
+          "P99Ms": 16.109,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 9.8224,
+          "MedianMs": 0.4727,
+          "P95Ms": 0.9845,
+          "P99Ms": 2.6705,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.5072,
+          "MedianMs": 0.1264,
+          "P95Ms": 0.1641,
+          "P99Ms": 0.1912,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Select-Pair1.json",
+        "Sha256": "cc25a7e4b2dd8ebebd74acb4625b552c9b0fbf5d5ae5729372b46d6dedb05603",
+        "Bytes": 189834,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 32.5878,
+          "MedianMs": 11.2206,
+          "P95Ms": 28.1915,
+          "P99Ms": 30.8658,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.3643,
+          "MedianMs": 7.7428,
+          "P95Ms": 14.7039,
+          "P99Ms": 15.6425,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 16.6204,
+          "MedianMs": 0.3486,
+          "P95Ms": 16.2297,
+          "P99Ms": 16.4737,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2508,
+          "MedianMs": 0.1206,
+          "P95Ms": 0.1563,
+          "P99Ms": 0.1877,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Select-Pair2.json",
+        "Sha256": "5c149f3b1dad255bea3aeaafd78fcc043c741094d24bb96b303452ab71668d5f",
+        "Bytes": 189839,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 31.4233,
+          "MedianMs": 10.5507,
+          "P95Ms": 28.2375,
+          "P99Ms": 30.5366,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.2064,
+          "MedianMs": 7.8154,
+          "P95Ms": 14.892,
+          "P99Ms": 15.5458,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 16.7476,
+          "MedianMs": 0.5032,
+          "P95Ms": 16.2281,
+          "P99Ms": 16.455,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2665,
+          "MedianMs": 0.1194,
+          "P95Ms": 0.1604,
+          "P99Ms": 0.1798,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Select-Pair3.json",
+        "Sha256": "041dfc1dbd709b8b2a9843691910b3b2c1425c82cb05371e5c98c93790abd0db",
+        "Bytes": 189823,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 32.3831,
+          "MedianMs": 10.4963,
+          "P95Ms": 28.6066,
+          "P99Ms": 31.3455,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.3039,
+          "MedianMs": 8.0567,
+          "P95Ms": 15.045,
+          "P99Ms": 15.9639,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 17.5662,
+          "MedianMs": 0.5503,
+          "P95Ms": 16.2237,
+          "P99Ms": 16.5646,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2887,
+          "MedianMs": 0.1161,
+          "P95Ms": 0.1534,
+          "P99Ms": 0.1757,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Async-Pair1.json",
+        "Sha256": "36cff22c42192eab62fcf56274db7f1520304429551cb3f2052d8b72d53bd325",
+        "Bytes": 189413,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 16.8947,
+          "MedianMs": 8.2706,
+          "P95Ms": 15.3399,
+          "P99Ms": 16.5644,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.3992,
+          "MedianMs": 7.8527,
+          "P95Ms": 14.878,
+          "P99Ms": 16.0946,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 0.8632,
+          "MedianMs": 0.3196,
+          "P95Ms": 0.383,
+          "P99Ms": 0.5408,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2546,
+          "MedianMs": 0.1263,
+          "P95Ms": 0.1653,
+          "P99Ms": 0.2226,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Async-Pair2.json",
+        "Sha256": "7261362f255b368d2889e9ce6b86b565df908e9917114a139d34adf52e46c0de",
+        "Bytes": 189401,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 16.8162,
+          "MedianMs": 8.3373,
+          "P95Ms": 15.4743,
+          "P99Ms": 16.2346,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.2061,
+          "MedianMs": 7.8388,
+          "P95Ms": 14.9202,
+          "P99Ms": 15.6454,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 1.6638,
+          "MedianMs": 0.425,
+          "P95Ms": 0.7438,
+          "P99Ms": 1.0256,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2633,
+          "MedianMs": 0.1238,
+          "P95Ms": 0.1649,
+          "P99Ms": 0.1986,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Async-Pair3.json",
+        "Sha256": "f524fb78fdf90567e77805c3ddbc413ef949f30c2e7e550f9b85a7af6f8d53ec",
+        "Bytes": 189457,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 17.5077,
+          "MedianMs": 7.8931,
+          "P95Ms": 15.4606,
+          "P99Ms": 15.9136,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.2757,
+          "MedianMs": 7.318,
+          "P95Ms": 14.8556,
+          "P99Ms": 15.1728,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 1.7942,
+          "MedianMs": 0.4714,
+          "P95Ms": 0.7945,
+          "P99Ms": 1.1599,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2494,
+          "MedianMs": 0.1226,
+          "P95Ms": 0.1567,
+          "P99Ms": 0.1849,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Select-Pair1.json",
+        "Sha256": "00be978d4d09fdc45d7fc8da0a8f540fec860accbb9606e2eb51dd507f947c05",
+        "Bytes": 189776,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 31.3164,
+          "MedianMs": 10.5092,
+          "P95Ms": 28.5024,
+          "P99Ms": 30.4938,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.4925,
+          "MedianMs": 7.7203,
+          "P95Ms": 14.8468,
+          "P99Ms": 15.5876,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 16.5485,
+          "MedianMs": 0.3546,
+          "P95Ms": 16.1989,
+          "P99Ms": 16.4668,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2361,
+          "MedianMs": 0.1208,
+          "P95Ms": 0.1591,
+          "P99Ms": 0.1877,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Select-Pair2.json",
+        "Sha256": "45fcf5b4c791a1f4a8ff92e021ef7c8475ef13ec7d24fbe39133f4769bae69f8",
+        "Bytes": 189897,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 32.1125,
+          "MedianMs": 10.7015,
+          "P95Ms": 28.8747,
+          "P99Ms": 31.1428,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 15.9932,
+          "MedianMs": 7.9791,
+          "P95Ms": 15.0198,
+          "P99Ms": 15.8381,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 16.5965,
+          "MedianMs": 0.4506,
+          "P95Ms": 16.2357,
+          "P99Ms": 16.5007,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2408,
+          "MedianMs": 0.1151,
+          "P95Ms": 0.1568,
+          "P99Ms": 0.1772,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Select-Pair3.json",
+        "Sha256": "ca6808e515fc0753f1632cac0cad525a391b5f81573a9041ce7fb08aa3cb189e",
+        "Bytes": 189755,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 31.4769,
+          "MedianMs": 10.2446,
+          "P95Ms": 28.3071,
+          "P99Ms": 30.8059,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 15.5361,
+          "MedianMs": 7.6438,
+          "P95Ms": 14.9065,
+          "P99Ms": 15.2521,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 16.9938,
+          "MedianMs": 0.5194,
+          "P95Ms": 16.2365,
+          "P99Ms": 16.5112,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2422,
+          "MedianMs": 0.116,
+          "P95Ms": 0.1473,
+          "P99Ms": 0.1681,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Async-Pair1.json",
+        "Sha256": "f78b5e8764729996b7b9617ed52bd6645d47524fb898a0793d82282e63618daf",
+        "Bytes": 189468,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 16.9691,
+          "MedianMs": 8.3743,
+          "P95Ms": 15.2957,
+          "P99Ms": 15.8605,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.5152,
+          "MedianMs": 7.8875,
+          "P95Ms": 14.8137,
+          "P99Ms": 15.2484,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 1.1334,
+          "MedianMs": 0.356,
+          "P95Ms": 0.5023,
+          "P99Ms": 0.6066,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.4214,
+          "MedianMs": 0.1246,
+          "P95Ms": 0.1621,
+          "P99Ms": 0.2045,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Async-Pair2.json",
+        "Sha256": "e377b660c53e2cee8a0c9db2b8d8d2e4f5c9bbaa3024bbad1c463f8ad269a9e9",
+        "Bytes": 189437,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 16.7825,
+          "MedianMs": 8.0973,
+          "P95Ms": 15.5455,
+          "P99Ms": 15.8604,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.1738,
+          "MedianMs": 7.5518,
+          "P95Ms": 15.0101,
+          "P99Ms": 15.3375,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 1.3479,
+          "MedianMs": 0.3968,
+          "P95Ms": 0.6412,
+          "P99Ms": 1.0179,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.453,
+          "MedianMs": 0.1204,
+          "P95Ms": 0.1568,
+          "P99Ms": 0.1835,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Async-Pair3.json",
+        "Sha256": "65b6ecd3bbded573a1cd81275df9d22a98133e507a2cb3657b4fe3a9fa7b8d9d",
+        "Bytes": 189418,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 17.7008,
+          "MedianMs": 8.4105,
+          "P95Ms": 15.9409,
+          "P99Ms": 16.6431,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.5457,
+          "MedianMs": 7.8379,
+          "P95Ms": 15.3868,
+          "P99Ms": 15.788,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 2.543,
+          "MedianMs": 0.477,
+          "P95Ms": 0.8315,
+          "P99Ms": 1.2949,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.3086,
+          "MedianMs": 0.1226,
+          "P95Ms": 0.159,
+          "P99Ms": 0.1865,
+          "Samples": 1000
+        },
+        "ConnectionApi": "AsioAsyncConnect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Select-Pair1.json",
+        "Sha256": "67c7113ce74ac135c203f324810d5256ac871849b28350419cefa34cbe719655",
+        "Bytes": 189861,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 32.4227,
+          "MedianMs": 11.1218,
+          "P95Ms": 28.7632,
+          "P99Ms": 31.5385,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.4253,
+          "MedianMs": 8.0596,
+          "P95Ms": 14.7622,
+          "P99Ms": 16.0758,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 16.5891,
+          "MedianMs": 0.3901,
+          "P95Ms": 16.2381,
+          "P99Ms": 16.5038,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2537,
+          "MedianMs": 0.1164,
+          "P95Ms": 0.1541,
+          "P99Ms": 0.1907,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Select-Pair2.json",
+        "Sha256": "0cd39c107ae5b0ca677b7a3e038d3c38e53caa7734d817df5eecd355fd487ac4",
+        "Bytes": 189845,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 32.5007,
+          "MedianMs": 11.1921,
+          "P95Ms": 29.9719,
+          "P99Ms": 31.7265,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.3707,
+          "MedianMs": 8.2396,
+          "P95Ms": 15.3124,
+          "P99Ms": 16.1644,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 16.6176,
+          "MedianMs": 0.4138,
+          "P95Ms": 16.2629,
+          "P99Ms": 16.5139,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.29,
+          "MedianMs": 0.1145,
+          "P95Ms": 0.1458,
+          "P99Ms": 0.1654,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      },
+      {
+        "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Select-Pair3.json",
+        "Sha256": "b6e7d5a5ec417b8aca9fea6d23805e77fda0bb39376448fb04b1f11a8d80c737",
+        "Bytes": 189793,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "Planned": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "MaxMs": 32.3783,
+          "MedianMs": 10.5053,
+          "P95Ms": 28.3422,
+          "P99Ms": 31.3468,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.3364,
+          "MedianMs": 7.8159,
+          "P95Ms": 15.0677,
+          "P99Ms": 16.1869,
+          "Samples": 1000
+        },
+        "Connect": {
+          "MaxMs": 17.5378,
+          "MedianMs": 0.4982,
+          "P95Ms": 16.207,
+          "P99Ms": 16.4959,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.6802,
+          "MedianMs": 0.1179,
+          "P95Ms": 0.152,
+          "P99Ms": 0.181,
+          "Samples": 1000
+        },
+        "ConnectionApi": "WinSockConnectSelect"
+      }
+    ],
+    "PythonSwitchControls": [
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair1-Switch0.0005.json",
+        "Sha256": "626d380b6fd791c0ad1c0ecda487c01277f4b736de6aa82dcc929ea8330b82c5",
+        "Bytes": 3578,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8409000147366896,
+          "P95Ms": 20.928700017975643,
+          "P99Ms": 25.691599992569536,
+          "MaxMs": 26.653700013412163
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.19660001271404326,
+          "P95Ms": 20.1762999931816,
+          "P99Ms": 25.124699983280152,
+          "MaxMs": 520.7152999937534
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair1-Switch0.005.json",
+        "Sha256": "4187016da0bddbe219898b8be5ab3d108bdae3eec3a79a84e518efc41ebf1f50",
+        "Bytes": 3570,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.786900011007674,
+          "P95Ms": 19.393700029468164,
+          "P99Ms": 24.982500006444752,
+          "MaxMs": 26.874400005908683
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.15890001668594778,
+          "P95Ms": 18.70809998945333,
+          "P99Ms": 24.43449999555014,
+          "MaxMs": 517.8005000052508
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair2-Switch0.0005.json",
+        "Sha256": "61b34ff14e030275fe4359bee81b138acc209c521498a586012ff22559b8426d",
+        "Bytes": 3579,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9565000073052943,
+          "P95Ms": 20.71270000305958,
+          "P99Ms": 25.525700009893626,
+          "MaxMs": 26.977400004398078
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.31090000993572176,
+          "P95Ms": 19.701300014276057,
+          "P99Ms": 24.882400000933558,
+          "MaxMs": 529.3619000003673
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair2-Switch0.005.json",
+        "Sha256": "edb559c9775bfad3223819dc6c2c024ffa32a80d2cec8f0f402d96bf181e94f8",
+        "Bytes": 3574,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8160999859683216,
+          "P95Ms": 16.135800018673763,
+          "P99Ms": 24.25250000669621,
+          "MaxMs": 40.719699987675995
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.1714999962132424,
+          "P95Ms": 15.105500002391636,
+          "P99Ms": 23.690400004852563,
+          "MaxMs": 522.8818999894429
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair3-Switch0.0005.json",
+        "Sha256": "36925810dfce87de3878046242cebf1ace2dcfd55957ca385eafe791fabf6e20",
+        "Bytes": 3574,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.882399981492199,
+          "P95Ms": 18.49309998215176,
+          "P99Ms": 25.63309998367913,
+          "MaxMs": 30.977899994468316
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.2576999831944704,
+          "P95Ms": 17.652700014878064,
+          "P99Ms": 24.823899992043152,
+          "MaxMs": 505.39070001104847
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair3-Switch0.005.json",
+        "Sha256": "577ed655fa93318d98ef5e3f0e1d2347ded3ba7cd92b6a07ab2f14b149bea449",
+        "Bytes": 3573,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8825500117382035,
+          "P95Ms": 16.793200018582866,
+          "P99Ms": 25.080300023546442,
+          "MaxMs": 27.617399988230318
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.21550001110881567,
+          "P95Ms": 16.034999978728592,
+          "P99Ms": 24.265199986984953,
+          "MaxMs": 514.2196000088006
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair1-Switch0.0005.json",
+        "Sha256": "46d44da917be643e4c16e90163e7f2423887e4d1f174cad9d9a077ee9328c715",
+        "Bytes": 3578,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9534999844618142,
+          "P95Ms": 18.57039998867549,
+          "P99Ms": 25.355399993713945,
+          "MaxMs": 25.982499995734543
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.27030002092942595,
+          "P95Ms": 17.941500002052635,
+          "P99Ms": 24.607600003946573,
+          "MaxMs": 523.4256999974605
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair1-Switch0.005.json",
+        "Sha256": "7635fd35d186d8f2e15c0766e1b00a7463ab9288742ebb4a18eddbd931deb612",
+        "Bytes": 3577,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9011999791255221,
+          "P95Ms": 17.141099990112707,
+          "P99Ms": 24.956599983852357,
+          "MaxMs": 26.483899971935898
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.23689999943599105,
+          "P95Ms": 16.610799997579306,
+          "P99Ms": 24.660800001583993,
+          "MaxMs": 523.092599993106
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair2-Switch0.0005.json",
+        "Sha256": "d5b0ab3cfa2a54afc6ca6719e4fc257a487309dfc245c30161dff464034d612a",
+        "Bytes": 3573,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9443500021006912,
+          "P95Ms": 18.737400008831173,
+          "P99Ms": 25.50109996809624,
+          "MaxMs": 31.315600004745647
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.26840000646188855,
+          "P95Ms": 18.123299989383668,
+          "P99Ms": 24.66439999989234,
+          "MaxMs": 527.6165000104811
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair2-Switch0.005.json",
+        "Sha256": "566d693fd2e63cfd1aed9dd59f3a2601c95a6f872e0e2c052702fee6bcb0eb00",
+        "Bytes": 3572,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9820499981287867,
+          "P95Ms": 17.303200002061203,
+          "P99Ms": 24.25090002361685,
+          "MaxMs": 27.863800001796335
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.30059998971410096,
+          "P95Ms": 16.67989999987185,
+          "P99Ms": 23.48179998807609,
+          "MaxMs": 522.9640000034124
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair3-Switch0.0005.json",
+        "Sha256": "47a641acf0c53c2375f048862dcb8a0e8977df7f6929281ac6c9f7c174f31feb",
+        "Bytes": 3576,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9807000024011359,
+          "P95Ms": 18.91740001155995,
+          "P99Ms": 25.146900006802753,
+          "MaxMs": 27.322599984472618
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.3111999831162393,
+          "P95Ms": 18.226200016215444,
+          "P99Ms": 24.599399999715388,
+          "MaxMs": 527.6456999999937
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair3-Switch0.005.json",
+        "Sha256": "f08230f476ca36a70735fbde2a7323e7c1e4c5b686be59188ebecb5f4863f3e6",
+        "Bytes": 3574,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9910999942803755,
+          "P95Ms": 17.26390002295375,
+          "P99Ms": 25.299400003859773,
+          "MaxMs": 31.00430002086796
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.2899999963119626,
+          "P95Ms": 16.650699981255457,
+          "P99Ms": 24.192799988668412,
+          "MaxMs": 527.6492000266444
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair1-Switch0.0005.json",
+        "Sha256": "62d4367d2e3120d759d0fe3752f7af78c74866afd14e0fe9bcf7560936f75dfd",
+        "Bytes": 3575,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.890449999133125,
+          "P95Ms": 19.876200007274747,
+          "P99Ms": 25.736400013556704,
+          "MaxMs": 26.9282000081148
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.2930999908130616,
+          "P95Ms": 19.37619998352602,
+          "P99Ms": 25.129999994533136,
+          "MaxMs": 524.8786000011023
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair1-Switch0.005.json",
+        "Sha256": "49ef38475de50bb062e2b2e9dcb3796fcc0b42f86c41194bd409cfb1b77a132d",
+        "Bytes": 3575,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9492500103078783,
+          "P95Ms": 18.850200023734942,
+          "P99Ms": 25.701999984448776,
+          "MaxMs": 28.115900000557303
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.2996999828610569,
+          "P95Ms": 18.292599997948855,
+          "P99Ms": 25.17559999250807,
+          "MaxMs": 516.9647999864537
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair2-Switch0.0005.json",
+        "Sha256": "3bed3c256c109a3e5abb8843922431eed374ddc972dc5f7fad2908676162e34e",
+        "Bytes": 3574,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8515999943483621,
+          "P95Ms": 19.49209999293089,
+          "P99Ms": 25.772099994355813,
+          "MaxMs": 27.262600022368133
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.1866999955382198,
+          "P95Ms": 18.65759998327121,
+          "P99Ms": 25.206300022546202,
+          "MaxMs": 511.57199998851866
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair2-Switch0.005.json",
+        "Sha256": "51b2b5c042ccf0bfc4069c728aed29edf631dad8e89009b77daefa080cc0c288",
+        "Bytes": 3573,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.89490000391379,
+          "P95Ms": 17.732899985276163,
+          "P99Ms": 24.973199993837625,
+          "MaxMs": 31.148099980782717
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.22880002507008612,
+          "P95Ms": 17.13769999332726,
+          "P99Ms": 24.189799994928762,
+          "MaxMs": 521.1771999893244
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair3-Switch0.0005.json",
+        "Sha256": "7e16e8ff21c1d4a2beae75704c02d21ea50dfd1c9f0e761bef08315c43147774",
+        "Bytes": 3576,
+        "Passed": true,
+        "SwitchInterval": 0.0005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.892400013981387,
+          "P95Ms": 17.3380000051111,
+          "P99Ms": 24.048299994319677,
+          "MaxMs": 27.23619999596849
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.2043000131379813,
+          "P95Ms": 16.826000006403774,
+          "P99Ms": 23.315500002354383,
+          "MaxMs": 522.6698000042234
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair3-Switch0.005.json",
+        "Sha256": "40a6d168eb94baa75f195d4744df60736f6b38da8de46f904b57509a272f009b",
+        "Bytes": 3573,
+        "Passed": true,
+        "SwitchInterval": 0.005,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8437500073341653,
+          "P95Ms": 17.97479999368079,
+          "P99Ms": 24.950499995611608,
+          "MaxMs": 26.689099991926923
+        },
+        "SocketConnect": {
+          "Samples": 3003,
+          "MedianMs": 0.17110002227127552,
+          "P95Ms": 17.17330000246875,
+          "P99Ms": 24.178599996957928,
+          "MaxMs": 507.62570000370033
+        }
+      }
+    ],
+    "CurrentV7MatchedPreflight": [
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/A-Pair1.json",
+        "Sha256": "c4a9f02889c4f832b2d22c704512cdf1f2305c6b41255652bf30505a61e2572d",
+        "Bytes": 1852,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8134999952744693,
+          "P95Ms": 16.60420000553131,
+          "P99Ms": 24.1233000124339,
+          "MaxMs": 25.81709998776205
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/A-Pair2.json",
+        "Sha256": "1a7c032110a3e034a549234d6e925629981f779cfe4dcf24ce23c8a4f452ec9b",
+        "Bytes": 1854,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9178000036627054,
+          "P95Ms": 17.851199983851984,
+          "P99Ms": 25.04079998470843,
+          "MaxMs": 30.19779999158345
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/A-Pair3.json",
+        "Sha256": "69afda787c3cb81d37f5177928b1e1ee635fbe6e123cabb2c7f945d5f23d679d",
+        "Bytes": 1855,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9455000108573586,
+          "P95Ms": 15.820900007383898,
+          "P99Ms": 24.152600002707914,
+          "MaxMs": 31.33129997877404
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/B-Pair1.json",
+        "Sha256": "3fe3a34c5f9bfb33d5a97c31445abe3d6330b781872c1d6a8512e7595d488382",
+        "Bytes": 1854,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8941000123741105,
+          "P95Ms": 16.49040001211688,
+          "P99Ms": 24.99040000839159,
+          "MaxMs": 26.59190000849776
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/B-Pair2.json",
+        "Sha256": "26559cf73cd00663f57a1a86e0bb32c03b89867dffb2798fd129aa04c3d27f5b",
+        "Bytes": 1855,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.906750006834045,
+          "P95Ms": 15.801499976078048,
+          "P99Ms": 24.17250000871718,
+          "MaxMs": 28.01420001196675
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/B-Pair3.json",
+        "Sha256": "f19db85f15c7a8f0a6fb812dfe028160b0956c22d42396ef659b1da9344b18ec",
+        "Bytes": 1853,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.909549999050796,
+          "P95Ms": 16.92890000413172,
+          "P99Ms": 25.47149997553788,
+          "MaxMs": 26.981999981217086
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/C-Pair1.json",
+        "Sha256": "bb853d53d1c68b48bc46aa35a8b161d3de9a253e0e64a3c20ec64a9366e1bbe1",
+        "Bytes": 1854,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8224000048357993,
+          "P95Ms": 15.801999979885295,
+          "P99Ms": 24.103900010231882,
+          "MaxMs": 26.73110002069734
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/C-Pair2.json",
+        "Sha256": "79430e982fed480445ca2868305ae429fff69182bbec2d518e024b84127502dd",
+        "Bytes": 1858,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8498000242980197,
+          "P95Ms": 16.073200007667765,
+          "P99Ms": 24.038700008532032,
+          "MaxMs": 26.081500021973625
+        }
+      },
+      {
+        "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/C-Pair3.json",
+        "Sha256": "23f89458a67d95a5c4aac12851608215a85815c57f501ea4430fa03e77446c34",
+        "Bytes": 1856,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Failed": 0,
+        "Rejected": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8283500210382044,
+          "P95Ms": 17.459900001995265,
+          "P99Ms": 24.30270001059398,
+          "MaxMs": 27.314600010868162
+        }
+      }
+    ],
+    "Disposition": "Dominant connect/select completion tail localized; interpreter-switch hypothesis rejected; historical absolute delta remains unassigned. New metrics do not replace the preserved preflight."
+  },
+  "Cad": {
+    "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/CadThirtyMinute.json",
+    "Sha256": "5798f7b42e3a4f229a58b53a0f97a5d2c7badf60fed23dc431325b2161b08a94",
+    "Bytes": 5915981,
+    "Passed": true,
+    "CadPin": {
+      "Revision": "469f0c194bc95ff99761cd0bc462529d6e6871a1",
+      "BaseRevision": "cb6f7792a0d3b9a250ff5496c5b1cc834f5bf562",
+      "ArchiveSha256": "d7b5982ab0d7d3e09d8a933bc972e2cdcf159f21ea99c3acb44c37348dc43720"
+    },
+    "SdkManifestSha256": "5c254e555de975b071ed5173871f1da9b5e2d29107bd1020d1e738f412c6353c",
+    "LuiRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+    "ActualSeconds": 2108.8141692215577,
+    "SecondsPlanned": 1800,
+    "WarmupSeconds": 300,
+    "Rate": 5,
+    "Streams": 4,
+    "CapturedFixtureBytes": 4462666,
+    "CapturedChunks": 168,
+    "Latency": {
+      "Samples": 9000,
+      "MedianMs": 15.82254283130169,
+      "P95Ms": 28.354949317872524,
+      "P99Ms": 46.294684521853924,
+      "MaxMs": 73.80190119147301
+    },
+    "Queue": {
+      "Samples": 9000,
+      "MedianMs": 0.9592976421117783,
+      "P95Ms": 1.7383061349391937,
+      "P99Ms": 2.0675072446465492,
+      "MaxMs": 4.275898449122906
+    },
+    "ByName": {
+      "AddInformationEntry": {
+        "Latency": {
+          "Samples": 944,
+          "MedianMs": 15.643367543816566,
+          "P95Ms": 28.25301606208086,
+          "P99Ms": 38.61286584287882,
+          "MaxMs": 52.29341238737106
+        },
+        "Samples": 944
+      },
+      "CreateIncident": {
+        "Latency": {
+          "Samples": 476,
+          "MedianMs": 14.99889837577939,
+          "P95Ms": 29.088123701512814,
+          "P99Ms": 44.58456579595804,
+          "MaxMs": 63.01306001842022
+        },
+        "Samples": 476
+      },
+      "CorrectContact": {
+        "Latency": {
+          "Samples": 472,
+          "MedianMs": 16.71797875314951,
+          "P95Ms": 28.108667582273483,
+          "P99Ms": 41.39054473489523,
+          "MaxMs": 43.877776712179184
+        },
+        "Samples": 472
+      },
+      "Receipt": {
+        "Latency": {
+          "Samples": 476,
+          "MedianMs": 7.353921886533499,
+          "P95Ms": 22.52317499369383,
+          "P99Ms": 39.50416296720505,
+          "MaxMs": 42.91010554879904
+        },
+        "Samples": 476
+      },
+      "CreateUnit": {
+        "Latency": {
+          "Samples": 476,
+          "MedianMs": 14.489465858787298,
+          "P95Ms": 25.810860097408295,
+          "P99Ms": 48.84280450642109,
+          "MaxMs": 57.65062104910612
+        },
+        "Samples": 476
+      },
+      "AddAgencyResponse": {
+        "Latency": {
+          "Samples": 476,
+          "MedianMs": 16.414848156273365,
+          "P95Ms": 31.111068092286587,
+          "P99Ms": 40.41892942041159,
+          "MaxMs": 43.707224540412426
+        },
+        "Samples": 476
+      },
+      "UpdateUnitStatus": {
+        "Latency": {
+          "Samples": 472,
+          "MedianMs": 14.85663978382945,
+          "P95Ms": 23.945382796227932,
+          "P99Ms": 30.853557400405407,
+          "MaxMs": 45.20380683243275
+        },
+        "Samples": 472
+      },
+      "CloseResponse": {
+        "Latency": {
+          "Samples": 948,
+          "MedianMs": 16.360105946660042,
+          "P95Ms": 27.070888318121433,
+          "P99Ms": 43.61212067306042,
+          "MaxMs": 47.66198992729187
+        },
+        "Samples": 948
+      },
+      "AddContact": {
+        "Latency": {
+          "Samples": 472,
+          "MedianMs": 16.413691453635693,
+          "P95Ms": 33.28769188374281,
+          "P99Ms": 48.21894224733114,
+          "MaxMs": 73.63477349281311
+        },
+        "Samples": 472
+      },
+      "AssignUnit": {
+        "Latency": {
+          "Samples": 472,
+          "MedianMs": 16.436046920716763,
+          "P95Ms": 42.05364268273115,
+          "P99Ms": 58.458526618778706,
+          "MaxMs": 73.80190119147301
+        },
+        "Samples": 472
+      },
+      "ReopenResponse": {
+        "Latency": {
+          "Samples": 476,
+          "MedianMs": 16.582341864705086,
+          "P95Ms": 27.186842635273933,
+          "P99Ms": 46.55331186950207,
+          "MaxMs": 63.56694549322128
+        },
+        "Samples": 476
+      },
+      "CorrectInformationEntry": {
+        "Latency": {
+          "Samples": 472,
+          "MedianMs": 16.55927486717701,
+          "P95Ms": 32.48083312064409,
+          "P99Ms": 53.777183406054974,
+          "MaxMs": 60.170517303049564
+        },
+        "Samples": 472
+      },
+      "ClearAssignment": {
+        "Latency": {
+          "Samples": 472,
+          "MedianMs": 16.48550061509013,
+          "P95Ms": 27.94024720788002,
+          "P99Ms": 51.339589059352875,
+          "MaxMs": 55.096608586609364
+        },
+        "Samples": 472
+      },
+      "CloseIncident": {
+        "Latency": {
+          "Samples": 948,
+          "MedianMs": 15.708006452769041,
+          "P95Ms": 33.78723002970219,
+          "P99Ms": 49.791036173701286,
+          "MaxMs": 57.482270523905754
+        },
+        "Samples": 948
+      },
+      "ReopenIncident": {
+        "Latency": {
+          "Samples": 476,
+          "MedianMs": 15.289807226508856,
+          "P95Ms": 28.95592898130417,
+          "P99Ms": 47.098767943680286,
+          "MaxMs": 58.755289763212204
+        },
+        "Samples": 476
+      },
+      "UpdateDispatchLocation": {
+        "Latency": {
+          "Samples": 472,
+          "MedianMs": 16.426663380116224,
+          "P95Ms": 27.526235207915306,
+          "P99Ms": 41.351329535245895,
+          "MaxMs": 58.65238234400749
+        },
+        "Samples": 472
+      }
+    },
+    "Outcomes": {
+      "Replayed": 472,
+      "Ok": 476,
+      "Accepted": 8052
+    },
+    "Quiescent": {
+      "Counts": {
+        "Accepted": 9396,
+        "Active": 0,
+        "Admitted": 10500,
+        "Canceled": 35,
+        "Completed": 10500,
+        "Failed": 0,
+        "Offered": 10500,
+        "Reads": 552,
+        "Reconciled": 1,
+        "Recovered": 35,
+        "Refused": 0,
+        "Replayed": 552,
+        "SchedulerSkipped": 0,
+        "Unknown": 1
+      },
+      "Loading": false,
+      "MaxOwnerPollDelayMs": 4.868858493864536,
+      "Performance": {
+        "IsHeadless": true,
+        "LiveInstances": 0,
+        "LuaMemoryBytes": 21379208,
+        "QueuedBytes": 0,
+        "QueuedEvents": 0
+      },
+      "Pool": {
+        "Accepted": 42110,
+        "Canceled": 35,
+        "Completed": 42110,
+        "Connections": 4,
+        "Executors": 4,
+        "Notices": 0,
+        "Ok": true,
+        "PeakConnections": 4,
+        "PeakPending": 5,
+        "Pending": 0,
+        "Rejected": 0,
+        "Transactions": 0
+      }
+    },
+    "BaselineCounts": {
+      "Audit": 0,
+      "Bytes": 14710463,
+      "Outbox": 0,
+      "Receipt": 0
+    },
+    "FinalCounts": {
+      "Audit": 9396,
+      "Bytes": 29537983,
+      "Outbox": 9396,
+      "Receipt": 9396
+    },
+    "AuditOutboxExact": true,
+    "ShutdownSeconds": 0.9196531614288688,
+    "CommitAttempts": 9948,
+    "FaultTargetCommit": 4263,
+    "ProxyEvents": {
+      "Count": 19897,
+      "ByName": {
+        "CommitParseObserved": 9948,
+        "ServerCommitAcknowledged": 9948,
+        "DroppedCommitAcknowledgement": 1
+      },
+      "FaultEvents": [
+        {
+          "Name": "DroppedCommitAcknowledgement",
+          "Time": 7470369.022805338
+        }
+      ],
+      "CompleteTraceRetainedInRawReport": true
+    },
+    "Logs": [
+      "{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}",
+      "{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}",
+      "{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}",
+      "{\"System\":\"LUI:Service\",\"Code\":\"Draining\"}",
+      "{\"System\":\"LUI:Service\",\"Code\":\"ResourceSnapshot\",\"Exit\":0,\"TcpRetained\":0,\"TcpAdmitted\":0,\"HttpRetained\":0,\"HttpReservedBytes\":0,\"RejectedTcp\":0,\"RejectedHttp\":0,\"PendingOperations\":0}",
+      "{\"System\":\"LUI:Service\",\"Code\":\"StoppedClean\"}",
+      "[LUI:Headless] Exit=0 NativeResources=0 HttpLiveBeforeShutdown=0 HttpReservedBeforeShutdown=0 HttpPeak=0 HttpPeakReserved=0"
+    ],
+    "Limitations": [
+      "One bounded cohort, below five-run/12h/reference-hardware CAD qualification.",
+      "Loopback fault proxy is synthetic plaintext only; TLS qualified separately.",
+      "Heap/OS retention and GC variation are measured; no cumulative allocator tracing or allocation-rate claim.",
+      "Coarse one-second owner poll delay is not UI or real-time scheduler qualification."
+    ],
+    "Rows": {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/CadThirtyMinute.rows.jsonl",
+      "Sha256": "0483c6f1d60fa0fa15774d59db65c1105b2f28b4f71c09b7cbf306f0b4c8277f",
+      "Bytes": 4236062
+    },
+    "UnknownRows": [
+      {
+        "EndToEndMs": 15.751414932310581,
+        "Failure": "",
+        "Index": 1126,
+        "Kind": "Operation",
+        "Name": "AddInformationEntry",
+        "Ok": true,
+        "Outcome": "Unknown",
+        "QueueMs": 1.107519492506981,
+        "Receipt": "Committed",
+        "Seconds": 899.2000000001863,
+        "Spans": {
+          "BeginMs": 0.6555989384651184,
+          "QueryCallbackMs": 8.171888068318367,
+          "TerminalCallbackMs": 2.0787762477993965
+        },
+        "Status": "Accepted",
+        "ObservedSeconds": 903.8631514972076
+      }
+    ],
+    "MeasuredSamples": 1714,
+    "PeakPrivateBytes": 48197632,
+    "PeakWorkingSetBytes": 59023360,
+    "FirstMeasured": {
+      "WorkingSetBytes": 58863616,
+      "PrivateBytes": 48103424,
+      "CpuSeconds": 6.09,
+      "Handles": 11,
+      "Seconds": 300.7249456709251,
+      "Phase": "Load",
+      "CpuPercentOneCore": 1.9697660069946554,
+      "Application": {
+        "Counts": {
+          "Accepted": 1348,
+          "Active": 0,
+          "Admitted": 1504,
+          "Canceled": 5,
+          "Completed": 1504,
+          "Failed": 0,
+          "Offered": 1504,
+          "Reads": 76,
+          "Reconciled": 0,
+          "Recovered": 5,
+          "Refused": 0,
+          "Replayed": 80,
+          "SchedulerSkipped": 0,
+          "Unknown": 0
+        },
+        "Loading": true,
+        "MaxOwnerPollDelayMs": 3.238983452320099,
+        "Performance": {
+          "IsHeadless": true,
+          "LiveInstances": 0,
+          "LuaMemoryBytes": 20779325,
+          "QueuedBytes": 0,
+          "QueuedEvents": 0
+        },
+        "Pool": {
+          "Accepted": 6032,
+          "Canceled": 5,
+          "Completed": 6032,
+          "Connections": 4,
+          "Executors": 4,
+          "Notices": 0,
+          "Ok": true,
+          "PeakConnections": 4,
+          "PeakPending": 4,
+          "Pending": 0,
+          "Rejected": 0,
+          "Transactions": 0
+        }
+      }
+    },
+    "LastMeasured": {
+      "WorkingSetBytes": 59023360,
+      "PrivateBytes": 48197632,
+      "CpuSeconds": 37.55,
+      "Handles": 11,
+      "Seconds": 2099.2864088285714,
+      "Phase": "Load",
+      "CpuPercentOneCore": 1.8328462960623517,
+      "Application": {
+        "Counts": {
+          "Accepted": 9396,
+          "Active": 0,
+          "Admitted": 10500,
+          "Canceled": 35,
+          "Completed": 10500,
+          "Failed": 0,
+          "Offered": 10500,
+          "Reads": 552,
+          "Reconciled": 1,
+          "Recovered": 35,
+          "Refused": 0,
+          "Replayed": 552,
+          "SchedulerSkipped": 0,
+          "Unknown": 1
+        },
+        "Loading": true,
+        "MaxOwnerPollDelayMs": 4.868858493864536,
+        "Performance": {
+          "IsHeadless": true,
+          "LiveInstances": 0,
+          "LuaMemoryBytes": 21367976,
+          "QueuedBytes": 0,
+          "QueuedEvents": 0
+        },
+        "Pool": {
+          "Accepted": 42078,
+          "Canceled": 35,
+          "Completed": 42078,
+          "Connections": 4,
+          "Executors": 4,
+          "Notices": 0,
+          "Ok": true,
+          "PeakConnections": 4,
+          "PeakPending": 5,
+          "Pending": 0,
+          "Rejected": 0,
+          "Transactions": 0
+        }
+      }
+    },
+    "PrivateSlopeLastTenMinutesBytesPerSecond": 28.63245879255882,
+    "CpuMedianOneCoreDuringMeasured": 1.8852828551150385,
+    "SubjectCpuSecondsMeasured": 31.459999999999997,
+    "AllocationRateInstrumented": false,
+    "VmBudget": {
+      "MaxMemoryBytes": 67108864,
+      "MaxInterrupts": 100000000
+    },
+    "NativeQueuesPeak": {
+      "NativeHandles": 5,
+      "NativeRequests": 4,
+      "NativeEvents": 0,
+      "NativeBytes": 5288,
+      "NativeReservedBytes": 4194304,
+      "PendingOperations": 4,
+      "NativeRetiringSessions": 0
+    },
+    "FinalLuaBytes": 21373592,
+    "PeakLuaBytes": 31808864,
+    "LuaSlopeLastTenMinutesBytesPerSecond": -455.37082059614727,
+    "CancellationRecovery": {
+      "Samples": 35,
+      "MedianMs": 52.27581039071083,
+      "P95Ms": 53.3107491210103,
+      "P99Ms": 54.15421258658171,
+      "MaxMs": 54.15421258658171
+    },
+    "CancellationRows": 35,
+    "FinalNativeSample": {
+      "Seconds": 2107.669631132856,
+      "Stats": {
+        "Code": "ResourceSample",
+        "HttpReservedBytes": 0,
+        "HttpRetained": 0,
+        "NativeBytes": 0,
+        "NativeEvents": 0,
+        "NativeHandles": 1,
+        "NativeLeases": 1,
+        "NativeRequests": 0,
+        "NativeReservedBytes": 0,
+        "NativeRetiringSessions": 0,
+        "NativeSessions": 1,
+        "PendingOperations": 0,
+        "RejectedHttp": 0,
+        "RejectedTcp": 0,
+        "System": "LUI:Service",
+        "TcpAdmitted": 0,
+        "TcpRetained": 0,
+        "WebSocketInboundBytes": 0,
+        "WebSocketOutboundBytes": 0,
+        "WebSocketPendingSends": 0,
+        "WebSocketRejected": 0,
+        "WebSocketReservedBytes": 0,
+        "WebSocketRetained": 0
+      }
+    },
+    "NativeZeroAtExit": true,
+    "TestTemplatePackaging": {
+      "Revision": "d3783601c07ae86113d0ca065442e7310fe6c741",
+      "ExactTemplateEqualityToTestedSource": true,
+      "TemplateSha256": "7ef2caaf413515e6abe5cd2d04e19c4b9c199fa040922388a672ce4435650d1f",
+      "AdmissionGuardChanged": false,
+      "ToolingTestsPassed": 71,
+      "ApplicationDatabasePlanningEqualToOwnerPin": true
+    }
+  },
+  "Boundaries": {
+    "MilestonesPromoted": [],
+    "PublicCadEndpoint": false,
+    "ReleaseOrPush": false,
+    "NativePresentationQualified": false,
+    "StudioPairingQualified": false,
+    "FreshWindowsOsQualified": false,
+    "ProductionSecurityOrOperationalQualified": false,
+    "LinuxEncryptedCredentialProvisioningQualified": false,
+    "ArbitraryServiceIdentitiesQualified": false,
+    "HardwareDurabilityQualified": false
+  },
+  "Remaining": [
+    "Historical Windows absolute p95 regression attribution",
+    "Fresh Windows OS recipient",
+    "Exact deployment identities, protected provisioning, unattended boot/logout and Windows SCM",
+    "Repeated/reference-hardware/12-hour CAD cohorts and unmet product board/history SLOs",
+    "CAD LUI-01/02 and explicit next milestone admission; host identity/time/session/egress security",
+    "Native WinUI/GTK, focus/editing identity, accessibility, DPI/text scaling, native performance and maintained Studio pairing",
+    "Power-loss durability, continuity/HA and production operations"
+  ],
+  "WorkerCloseout": {
+    "Generation": 1010,
+    "Exit": 0,
+    "Receipt": "{\n    \"ObservedUtc\":  \"2026-12-08T10:35:33.0711518Z\",\n    \"NativeProcesses\":  [\n\n                        ],\n    \"OwnedRunningContainers\":  [\n\n                               ]\n}\n{\"Version\": 1, \"Outcome\": \"Released\", \"Resource\": \"worker-heavy\", \"State\": \"Free\", \"Generation\": 1010, \"ObservedUtc\": \"2026-12-08T10:35:33.129234+00:00\", \"ChatId\": null, \"Owner\": null, \"Mode\": null, \"AcquiredUtc\": null, \"HeartbeatUtc\": null, \"ExpiresUtc\": null}\n"
+  },
+  "BigKvmCloseout": {
+    "ObservedUtc": "2026-12-08T10:44:10.284809+00:00",
+    "OwnedNativePids": [],
+    "OwnedPostgreSQLRunning": false,
+    "CohortPassed": true
+  },
+  "AuthorizedWindowsMaintenance": {
+    "Scope": "User-authorized Windows Sandbox enablement and DISM repair/retry, restart suppressed",
+    "Repair": {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/SandboxRepair.json",
+      "Sha256": "f1f1385484da384fc276bab9dbc5b67cf8956aee443215c5cf645c35530c0c8b",
+      "Bytes": 11233
+    },
+    "FinalState": {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/SandboxPostRepairState.json",
+      "Sha256": "9d629d8f7d9608ccadc7b4062b4e9b6bc6b1a7c26b4a066fccc7422fc6e87884",
+      "Bytes": 138
+    },
+    "FreshOsQualified": false,
+    "RestartPerformed": false
+  },
+  "RawReportIndex": [
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/ClosedHandleRedWindows.json",
+      "Sha256": "4066de81e739dd9ae35aba1798073eb8c757e59423503da87488da080d0d5f82",
+      "Bytes": 293
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/Pins.json",
+      "Sha256": "6776f1942b57a86ed2572cbabc81bbc27568854b245c9c701326dfbf770842d9",
+      "Bytes": 1626
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/StageCommandsV7-Retry1.json",
+      "Sha256": "42212b0ab5cbc540b4e4fa4c8c9aad690292a474b601759b93fd9a270d294c4d",
+      "Bytes": 39380
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV7/StageCommandsV7.json",
+      "Sha256": "43c9d6edc41266bcb87bd90b76c202a7d48f594c47067bf61655b3727e3a8ca3",
+      "Bytes": 25540
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/SdkPostgreSQLLinuxV7.generated.d.luau",
+      "Sha256": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881",
+      "Bytes": 35376
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/SdkPostgreSQLWindowsV7.generated.d.luau",
+      "Sha256": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881",
+      "Bytes": 35376
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/V7RecipientCommands.json",
+      "Sha256": "6e1007ee6b53ed825b4a5654ca09ea83f02baa6bae3253c4e173ddcc39c779de",
+      "Bytes": 89481
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/WindowsV7/Commands.json",
+      "Sha256": "651f9c51109be13fef3f7fdb6b4f2deaae958513455ff967e1547d7a1d90c6d7",
+      "Bytes": 2545
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/WindowsV7/Credentials.json",
+      "Sha256": "055b0c315c4407ee89aaca5e2c10cb590b5d4a36f70c5ea71089abcdbe3b6e4a",
+      "Bytes": 15785
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/WindowsV7/Foundation.json",
+      "Sha256": "f9dbd3b0f9da4debe5962ece14dc80569850b1a5290fa90c50ed010fe91dff5f",
+      "Bytes": 47027
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Evidence/WindowsV7/Tls.json",
+      "Sha256": "3224d860dc51c8794015329bd6b267df5311c40137f2f6ae3e01c3e7652bada1",
+      "Bytes": 11931
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/SdkServiceLinuxV7.generated.d.luau",
+      "Sha256": "707868cec056e2292e3b6dfadda153d5fdb426dc838e1e963d3e2af894ca82f3",
+      "Bytes": 34431
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/SdkServiceWindowsV7.generated.d.luau",
+      "Sha256": "707868cec056e2292e3b6dfadda153d5fdb426dc838e1e963d3e2af894ca82f3",
+      "Bytes": 34431
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/ServicePackageCommandsV7.json",
+      "Sha256": "ae75c4e1d470e329e472e448baae4745eee6f11be6a4633ae12a4859c6936ebc",
+      "Bytes": 8874
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/V7ServiceRecipientCommands.json",
+      "Sha256": "e41fd49914158a2ddf691c62d6095491222a2dd4c6f3bd98fb454ae8bf380a85",
+      "Bytes": 84389
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/A-Pair1.json",
+      "Sha256": "c4a9f02889c4f832b2d22c704512cdf1f2305c6b41255652bf30505a61e2572d",
+      "Bytes": 1852
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/A-Pair2.json",
+      "Sha256": "1a7c032110a3e034a549234d6e925629981f779cfe4dcf24ce23c8a4f452ec9b",
+      "Bytes": 1854
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/A-Pair3.json",
+      "Sha256": "69afda787c3cb81d37f5177928b1e1ee635fbe6e123cabb2c7f945d5f23d679d",
+      "Bytes": 1855
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/B-Pair1.json",
+      "Sha256": "3fe3a34c5f9bfb33d5a97c31445abe3d6330b781872c1d6a8512e7595d488382",
+      "Bytes": 1854
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/B-Pair2.json",
+      "Sha256": "26559cf73cd00663f57a1a86e0bb32c03b89867dffb2798fd129aa04c3d27f5b",
+      "Bytes": 1855
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/B-Pair3.json",
+      "Sha256": "f19db85f15c7a8f0a6fb812dfe028160b0956c22d42396ef659b1da9344b18ec",
+      "Bytes": 1853
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/C-Pair1.json",
+      "Sha256": "bb853d53d1c68b48bc46aa35a8b161d3de9a253e0e64a3c20ec64a9366e1bbe1",
+      "Bytes": 1854
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/C-Pair2.json",
+      "Sha256": "79430e982fed480445ca2868305ae429fff69182bbec2d518e024b84127502dd",
+      "Bytes": 1858
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/C-Pair3.json",
+      "Sha256": "23f89458a67d95a5c4aac12851608215a85815c57f501ea4430fa03e77446c34",
+      "Bytes": 1856
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/Commands.json",
+      "Sha256": "b04bece7a0c97238f1ccefdb5a3e30ae9a520e1c28fc12ae34a733550a789daf",
+      "Bytes": 2377
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7/ProbePin.json",
+      "Sha256": "ef171bcda1cc84acc6e7508a9d9031bda40895adc07987e66aae5244930b72ec",
+      "Bytes": 193
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsV7Closeout/WindowsRegressionV7Command.json",
+      "Sha256": "f3366ce5d4d601d46b1d38677542ba37d0cb7710fb867a2159c7e0e147b95219",
+      "Bytes": 3386
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadCheckpointCommand.json",
+      "Sha256": "6df68ce85edd6f4b5da7547696e4267b8cb2cb4ce9a183623862e563193832b4",
+      "Bytes": 5285
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadCheckpointV2.json",
+      "Sha256": "601ea27fb1b99cac76fcc6dbe5a7127119d862bbb015b68f00e6944759419639",
+      "Bytes": 8755
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadCheckpointV2Budget256.json",
+      "Sha256": "cfea5097d8b773521a3ade51120133508b0bfffbc103068c46ab01d331eac92e",
+      "Bytes": 30021879
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadCheckpointV2Budget256Command.json",
+      "Sha256": "0d00013fee9c45f661347cc59f981feebc0745b8e456eb0f2348f8b6dbcdb280",
+      "Bytes": 6340
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadCheckpointV2Command.json",
+      "Sha256": "7a4c00f1642b0ccedadeb0bfcd7c1d65414ae6ddd49aee7cec1f9cf895064207",
+      "Bytes": 4778
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadCheckpointV3.json",
+      "Sha256": "85ee6a09f06a5d61300579a90db9ae3d33c4db638a0cd9e91b1eb6e14f8720f6",
+      "Bytes": 30892251
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadCheckpointV3Command.json",
+      "Sha256": "cacbaf29fe634bc7cbc028e8349ee6c1c89dd44750269afb66e14e614a5fcccc",
+      "Bytes": 10280
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadReadsV4.json",
+      "Sha256": "d750989776f8b6ae26637ac522ddb0f4f52d7ea17cf6fd063b1c005e08904f29",
+      "Bytes": 872027
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadReadsV4Command.json",
+      "Sha256": "1366090b65243c3c89f64769bcccc330329ac82ef73894cbf5546ec227a96c6e",
+      "Bytes": 9263
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmoke.json",
+      "Sha256": "d8c5a89b6c779127ae06df5be5ea90ec7d116baa8228fda0d7f671a898d606d2",
+      "Bytes": 8946
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmoke.rows.jsonl",
+      "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Bytes": 0
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeCommand.json",
+      "Sha256": "4d1c24f967d128fd531a3328361975645fb87c893f13e7c9bec193be752fc724",
+      "Bytes": 4941
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeDirect.json",
+      "Sha256": "f35ef241585085d8b08d97bf4762a3a606972a467697e8e4231d4dd031ab1006",
+      "Bytes": 71360
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeDirect.rows.jsonl",
+      "Sha256": "1df99914138f2832467fd9007cc1aba4c4719c413316ce5b363eb64c746c05da",
+      "Bytes": 51490
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeDirectCommand.json",
+      "Sha256": "c2c3bc060d634b56387b4603a195e15ce5008045b2482f3e89aacbb3b6ca3308",
+      "Bytes": 5729
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeNoDelay.json",
+      "Sha256": "380c525cc2643890964010f1dbc71bdab930ed19f89f02a3e82772fe2dbb5620",
+      "Bytes": 92382
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeNoDelay.rows.jsonl",
+      "Sha256": "9a37a9f453d391195fc9ac1a7fb8a8ded7aa37a92de2387915868e86705cd0fc",
+      "Bytes": 51448
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeNoDelayCommand.json",
+      "Sha256": "c2fe45a20f99ba5bd8e05a5211bf2edd85fa918cba107248939848c821c707c6",
+      "Bytes": 5731
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeV3.json",
+      "Sha256": "10f12f4fe93fe1a23f1c4bd88698311b003da692d57e793fa1f304c0fb6651ad",
+      "Bytes": 94444
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeV3.rows.jsonl",
+      "Sha256": "38f5cadb4cb0c462ca411c5d068f029f1caedfd16cf471ada80719a944ed10c2",
+      "Bytes": 51380
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadSmokeV3Command.json",
+      "Sha256": "5a4f6fc46876ba708b79d3f5bfa71a0b9cf5ee80fca8771649be7b2ac4cbc88c",
+      "Bytes": 5727
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadThirtyMinute.json",
+      "Sha256": "63d72014b9500b46d1ab8114eb0048a18df1a50fbdc27baf491bf4de7841f7fe",
+      "Bytes": 6843
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadThirtyMinute.rows.jsonl",
+      "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Bytes": 0
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CadThirtyMinuteCommand.json",
+      "Sha256": "4375b53e07e3f8280ff6ca306e87dcdce07123de2a584e214ef24c6e2840e609",
+      "Bytes": 5791
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Commands.json",
+      "Sha256": "4b3d561b5fafca9afb71eedecd15a5d736fc579935d4d78f7d3089b092cad99d",
+      "Bytes": 2358
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CredentialRotation.json",
+      "Sha256": "aaab83044204c3e71a0a030476f22866d9f4349000269c66db324fd428f7dee1",
+      "Bytes": 14054
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/CredentialRotationCommand.json",
+      "Sha256": "3484bc311835063ceab20d92aec5bede3706f45b8492ab3cd7c20d402e90e298",
+      "Bytes": 647
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Credentials.json",
+      "Sha256": "d88c21c3ba2fd5d96dfd9938d463fdb2b841736f42a9d4447c9587f79b80fc1b",
+      "Bytes": 9207
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Foundation.json",
+      "Sha256": "661c2b29c9b794954ceaa2abc6ba7853f540f845521e8441370768fd2c71e9d7",
+      "Bytes": 40967
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/lui.json",
+      "Sha256": "bd0687b6138aaee8733107690e197ec9663b78a7cbe38692c4c98fc83e5bb982",
+      "Bytes": 821
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/Modules.lock.json",
+      "Sha256": "5881d86fd74872b2d8518c2e5c13a26c6dfaa6a4e5de35adfc3a5931a8adc041",
+      "Bytes": 676
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/PostgreSQL.json",
+      "Sha256": "d54e9a9845831afc36a314b4108ed394c1549a9b8035592c530e48c86923b04b",
+      "Bytes": 1910
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/Profile.json",
+      "Sha256": "91ab1973391eb445db4b8d3fcf9708bebc1329411a5c58a21922b814bb99df32",
+      "Bytes": 290
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/Src/Main.luau",
+      "Sha256": "cc60c235166822a2c4c432dbcb2156b2a4648ac81579c048761d002658711f6c",
+      "Bytes": 1439
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/Vendor/Json/Json.luau",
+      "Sha256": "da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b",
+      "Bytes": 13316
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/Vendor/PostgreSQL/PostgreSQL.luau",
+      "Sha256": "bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e",
+      "Bytes": 5694
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.case/Project/Vendor/Service/Service.luau",
+      "Sha256": "fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238",
+      "Bytes": 436
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/Supervision.json",
+      "Sha256": "96549be9ebffb875378f32a29d3376da15af7d836359fdc03307a0a6cb275839",
+      "Bytes": 3374
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/lui.json",
+      "Sha256": "34a0b760ab6531913a1022aaba4c5adb7251bb8400680661b32cee447ad8249f",
+      "Bytes": 821
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/Modules.lock.json",
+      "Sha256": "5881d86fd74872b2d8518c2e5c13a26c6dfaa6a4e5de35adfc3a5931a8adc041",
+      "Bytes": 676
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/PostgreSQL.json",
+      "Sha256": "d54e9a9845831afc36a314b4108ed394c1549a9b8035592c530e48c86923b04b",
+      "Bytes": 1910
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/Profile.json",
+      "Sha256": "91ab1973391eb445db4b8d3fcf9708bebc1329411a5c58a21922b814bb99df32",
+      "Bytes": 290
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/Src/Main.luau",
+      "Sha256": "8876b57aa7ba61561709c509c7e3589e11e603fae8581dc268633e111a49b95c",
+      "Bytes": 1453
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/Vendor/Json/Json.luau",
+      "Sha256": "da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b",
+      "Bytes": 13316
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/Vendor/PostgreSQL/PostgreSQL.luau",
+      "Sha256": "bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e",
+      "Bytes": 5694
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.case/Project/Vendor/Service/Service.luau",
+      "Sha256": "fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238",
+      "Bytes": 436
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry1.json",
+      "Sha256": "5faf73e60cd01ff875d402cfbe84580163abac73c1926fcfe8c47f00892acaa4",
+      "Bytes": 3380
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/lui.json",
+      "Sha256": "3e2701b4007fe716164e878320d90c18b25ea948f97c4f530fd633ba342358ea",
+      "Bytes": 821
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/Modules.lock.json",
+      "Sha256": "5881d86fd74872b2d8518c2e5c13a26c6dfaa6a4e5de35adfc3a5931a8adc041",
+      "Bytes": 676
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/PostgreSQL.json",
+      "Sha256": "d54e9a9845831afc36a314b4108ed394c1549a9b8035592c530e48c86923b04b",
+      "Bytes": 1910
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/Profile.json",
+      "Sha256": "91ab1973391eb445db4b8d3fcf9708bebc1329411a5c58a21922b814bb99df32",
+      "Bytes": 290
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/Src/Main.luau",
+      "Sha256": "4cd1fe12e114b14385b92f8aaf36424ee260e04dc5382eb6863397f688bbc36e",
+      "Bytes": 1467
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/Vendor/Json/Json.luau",
+      "Sha256": "da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b",
+      "Bytes": 13316
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/Vendor/PostgreSQL/PostgreSQL.luau",
+      "Sha256": "bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e",
+      "Bytes": 5694
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.case/Project/Vendor/Service/Service.luau",
+      "Sha256": "fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238",
+      "Bytes": 436
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry2.json",
+      "Sha256": "5badaf70afa3752d916ef396210ef7b71d7527d7a7f4e11728f71dfc04107ea8",
+      "Bytes": 18737
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/lui.json",
+      "Sha256": "a6a6358d8932915e1e740f98799771e181b94ab078c4c38dc13161e259e4dfbd",
+      "Bytes": 821
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/Modules.lock.json",
+      "Sha256": "5881d86fd74872b2d8518c2e5c13a26c6dfaa6a4e5de35adfc3a5931a8adc041",
+      "Bytes": 676
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/PostgreSQL.json",
+      "Sha256": "d54e9a9845831afc36a314b4108ed394c1549a9b8035592c530e48c86923b04b",
+      "Bytes": 1910
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/Profile.json",
+      "Sha256": "91ab1973391eb445db4b8d3fcf9708bebc1329411a5c58a21922b814bb99df32",
+      "Bytes": 290
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/Src/Main.luau",
+      "Sha256": "946306e1b74961b26ec2b190ab5b612940ab9784a41b395f656faddb5322c556",
+      "Bytes": 1467
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/Vendor/Json/Json.luau",
+      "Sha256": "da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b",
+      "Bytes": 13316
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/Vendor/PostgreSQL/PostgreSQL.luau",
+      "Sha256": "bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e",
+      "Bytes": 5694
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.case/Project/Vendor/Service/Service.luau",
+      "Sha256": "fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238",
+      "Bytes": 436
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV4/SupervisionRetry3.json",
+      "Sha256": "487dc2767d935f253f6127fba7edcd5b031debbfcfc8fe283536f91274280913",
+      "Bytes": 18868
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/CadReads.json",
+      "Sha256": "968085c588a1705f02579ca75f9a8444e73e48b7582c7411fea93e37db996c1e",
+      "Bytes": 1774524
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Commands.json",
+      "Sha256": "13d675fd391c961634c7f03558f162650274476cdf24ca8d84c94464d2e09084",
+      "Bytes": 15690
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Credentials.json",
+      "Sha256": "5ac6a8aef79b56f88c89e621492f1fdddfe80bccf05d2505d826be07f4fa9cca",
+      "Bytes": 14053
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Foundation.json",
+      "Sha256": "e4e0262f99de4a0290dfdf926a3d9300ab8df97c09d1dd526896d156627e2a00",
+      "Bytes": 44964
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/LargeFieldVmControl.json",
+      "Sha256": "f9d3bda842fe1ef2ba13d7c940d6cd39ae48e85e3b1790ea2c7535ea2d280539",
+      "Bytes": 4365
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/LargeFieldVmControlExtended.json",
+      "Sha256": "787417fdd61c77765d919d478adc194ca10de6808e9993af2c93b00a24dc23f2",
+      "Bytes": 3060
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/lui.json",
+      "Sha256": "34f9620e9d0deb3d5783a20958acd6f01e484a749e00b65ca506382d6f2a4c8a",
+      "Bytes": 821
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/Modules.lock.json",
+      "Sha256": "5881d86fd74872b2d8518c2e5c13a26c6dfaa6a4e5de35adfc3a5931a8adc041",
+      "Bytes": 676
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/PostgreSQL.json",
+      "Sha256": "d54e9a9845831afc36a314b4108ed394c1549a9b8035592c530e48c86923b04b",
+      "Bytes": 1910
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/Profile.json",
+      "Sha256": "91ab1973391eb445db4b8d3fcf9708bebc1329411a5c58a21922b814bb99df32",
+      "Bytes": 290
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/Src/Main.luau",
+      "Sha256": "a778de6981b8475f8e4caa541cefb13e6615b97547a69c7b231224a39def5bd8",
+      "Bytes": 1467
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/Vendor/Json/Json.luau",
+      "Sha256": "da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b",
+      "Bytes": 13316
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/Vendor/PostgreSQL/PostgreSQL.luau",
+      "Sha256": "bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e",
+      "Bytes": 5694
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.case/Project/Vendor/Service/Service.luau",
+      "Sha256": "fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238",
+      "Bytes": 436
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV5/Supervision.json",
+      "Sha256": "fcb2ddece141a49e95db34a4eedee08f5211b2243965bf5adc227b84e2103463",
+      "Bytes": 18707
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/CadReads.json",
+      "Sha256": "901576a197524d0487eb2c7aff6d9edc30d234c3afb370464f7c87c5d33a5964",
+      "Bytes": 1774523
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/CadThirtyMinute.json",
+      "Sha256": "6608b3100e0d710034f423e93d06f75cb0e5de257c8c06367f481bafea104c7e",
+      "Bytes": 6995
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/CadThirtyMinute.rows.jsonl",
+      "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Bytes": 0
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/CadThirtyMinuteChunked.json",
+      "Sha256": "ebe9fc19b7dd426e94d8c1e487ead87ddc7191076843fb0ac4b966fda983ba75",
+      "Bytes": 47032
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/CadThirtyMinuteChunked.rows.jsonl",
+      "Sha256": "4a9d7af8fec7507d0e374e4dc899a31e46673ca6034b98352dd652a9179e8116",
+      "Bytes": 25646
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/CadThirtyMinuteChunkedCommand.json",
+      "Sha256": "6fcf55a0e8ae7acaa13bb25480e4b7be7ac02469da7e82640f346f4adcdbcd3d",
+      "Bytes": 5726
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Commands.json",
+      "Sha256": "bd9fb9c25e7bee0e24408266a31eca685115d229160b25c07b7a83fa010d7c98",
+      "Bytes": 22653
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Credentials.json",
+      "Sha256": "ab9038955350afb1612a06a3445ae6f7d95214ec44906465769a0f98869cac53",
+      "Bytes": 14053
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Foundation.json",
+      "Sha256": "ba9cdd12bc8a47c776a7fd912144ea39da9c515769f3f2cf1dc956f12e908b7b",
+      "Bytes": 44604
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/lui.json",
+      "Sha256": "0a3c97f5f144363103c28af9bbba2d40f01d60714c9dc6db45b38f8325394a5c",
+      "Bytes": 821
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/Modules.lock.json",
+      "Sha256": "5881d86fd74872b2d8518c2e5c13a26c6dfaa6a4e5de35adfc3a5931a8adc041",
+      "Bytes": 676
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/PostgreSQL.json",
+      "Sha256": "d54e9a9845831afc36a314b4108ed394c1549a9b8035592c530e48c86923b04b",
+      "Bytes": 1910
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/Profile.json",
+      "Sha256": "91ab1973391eb445db4b8d3fcf9708bebc1329411a5c58a21922b814bb99df32",
+      "Bytes": 290
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/Src/Main.luau",
+      "Sha256": "059e7402539c5d15c23b1906dd4638cdee67f8e5b5138028ff99b940c15eb3e6",
+      "Bytes": 1467
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/Vendor/Json/Json.luau",
+      "Sha256": "da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b",
+      "Bytes": 13316
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/Vendor/PostgreSQL/PostgreSQL.luau",
+      "Sha256": "bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e",
+      "Bytes": 5694
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.case/Project/Vendor/Service/Service.luau",
+      "Sha256": "fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238",
+      "Bytes": 436
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Supervision.json",
+      "Sha256": "2698995f2790dbd9269fae3085987e83bc666ed148aeed3aee2a15a79fe8b66e",
+      "Bytes": 18706
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV6/Tls.json",
+      "Sha256": "cc2120ac18cb4548ed582d0bc76d967d9dffa26c6c227bfaec487495213a85ea",
+      "Bytes": 11775
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/CadConformance.json",
+      "Sha256": "9d1c9254a0f3054e5ea2d74543808ccb037f7028d2ee8e332c098882442290e2",
+      "Bytes": 31792730
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/CadThirtyMinute.json",
+      "Sha256": "5798f7b42e3a4f229a58b53a0f97a5d2c7badf60fed23dc431325b2161b08a94",
+      "Bytes": 5915981
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/CadThirtyMinute.rows.jsonl",
+      "Sha256": "0483c6f1d60fa0fa15774d59db65c1105b2f28b4f71c09b7cbf306f0b4c8277f",
+      "Bytes": 4236062
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Commands.json",
+      "Sha256": "2e10833f6930a3681938e2839443d98d09fc130e5acb82c33146d597e34bc419",
+      "Bytes": 24459
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Credentials.json",
+      "Sha256": "511aeb0b9ddfbc9146946f6b76177d0c55eb94d4a44cf204dc7f8b9e04dc035c",
+      "Bytes": 14055
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Foundation.json",
+      "Sha256": "b840c19d448a57e2c6332cdfcfddc704c8e5e6ba7c0935184b9eef11241361d7",
+      "Bytes": 44793
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/lui.json",
+      "Sha256": "e12bba1b5b5fa5f3e47548541dce7eeaa0f27ced786233ffbacb05f039778a04",
+      "Bytes": 821
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/Modules.lock.json",
+      "Sha256": "5881d86fd74872b2d8518c2e5c13a26c6dfaa6a4e5de35adfc3a5931a8adc041",
+      "Bytes": 676
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/PostgreSQL.json",
+      "Sha256": "d54e9a9845831afc36a314b4108ed394c1549a9b8035592c530e48c86923b04b",
+      "Bytes": 1910
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/Profile.json",
+      "Sha256": "91ab1973391eb445db4b8d3fcf9708bebc1329411a5c58a21922b814bb99df32",
+      "Bytes": 290
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/Src/Main.luau",
+      "Sha256": "c73d5dc7835b6487ce7f08ad500c02b20262269360057712ba4a9638a30134b0",
+      "Bytes": 1467
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/Vendor/Json/Json.luau",
+      "Sha256": "da7f05c6992cfc65021390eb8598b1ca612a1f6bcc6065657180060fd6e8624b",
+      "Bytes": 13316
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/Vendor/PostgreSQL/PostgreSQL.luau",
+      "Sha256": "bcc1d15730523bf912f50eef80926369e9e060b6e5789868fa3ab92324007d1e",
+      "Bytes": 5694
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.case/Project/Vendor/Service/Service.luau",
+      "Sha256": "fde3e048e7d506cf32d6d6b61d289dbfc04c85be1f32631212c8c814dafe3238",
+      "Bytes": 436
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Supervision.json",
+      "Sha256": "a01fcd3200637bda7e19cb67eb8ce2c980b8b73241e6346bea4ca3294b2f8aa7",
+      "Bytes": 18706
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/AdmissionV7/Tls.json",
+      "Sha256": "dc3ade94b249b02565256053b8c524676c9c23338b4ea1e9e311afa435aab749",
+      "Bytes": 11776
+    },
+    {
+      "Path": "build/infrastructure/Admission/NativeLinux/Closeout.json",
+      "Sha256": "ae47b35c203255a080a0515d4f4bd042e8f534d39998622fc209a653b155d2f9",
+      "Bytes": 146
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair1-Switch0.0005.json",
+      "Sha256": "626d380b6fd791c0ad1c0ecda487c01277f4b736de6aa82dcc929ea8330b82c5",
+      "Bytes": 3578
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair1-Switch0.005.json",
+      "Sha256": "4187016da0bddbe219898b8be5ab3d108bdae3eec3a79a84e518efc41ebf1f50",
+      "Bytes": 3570
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair2-Switch0.0005.json",
+      "Sha256": "61b34ff14e030275fe4359bee81b138acc209c521498a586012ff22559b8426d",
+      "Bytes": 3579
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair2-Switch0.005.json",
+      "Sha256": "edb559c9775bfad3223819dc6c2c024ffa32a80d2cec8f0f402d96bf181e94f8",
+      "Bytes": 3574
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair3-Switch0.0005.json",
+      "Sha256": "36925810dfce87de3878046242cebf1ace2dcfd55957ca385eafe791fabf6e20",
+      "Bytes": 3574
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/A-Pair3-Switch0.005.json",
+      "Sha256": "577ed655fa93318d98ef5e3f0e1d2347ded3ba7cd92b6a07ab2f14b149bea449",
+      "Bytes": 3573
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair1-Switch0.0005.json",
+      "Sha256": "46d44da917be643e4c16e90163e7f2423887e4d1f174cad9d9a077ee9328c715",
+      "Bytes": 3578
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair1-Switch0.005.json",
+      "Sha256": "7635fd35d186d8f2e15c0766e1b00a7463ab9288742ebb4a18eddbd931deb612",
+      "Bytes": 3577
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair2-Switch0.0005.json",
+      "Sha256": "d5b0ab3cfa2a54afc6ca6719e4fc257a487309dfc245c30161dff464034d612a",
+      "Bytes": 3573
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair2-Switch0.005.json",
+      "Sha256": "566d693fd2e63cfd1aed9dd59f3a2601c95a6f872e0e2c052702fee6bcb0eb00",
+      "Bytes": 3572
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair3-Switch0.0005.json",
+      "Sha256": "47a641acf0c53c2375f048862dcb8a0e8977df7f6929281ac6c9f7c174f31feb",
+      "Bytes": 3576
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/B-Pair3-Switch0.005.json",
+      "Sha256": "f08230f476ca36a70735fbde2a7323e7c1e4c5b686be59188ebecb5f4863f3e6",
+      "Bytes": 3574
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair1-Switch0.0005.json",
+      "Sha256": "62d4367d2e3120d759d0fe3752f7af78c74866afd14e0fe9bcf7560936f75dfd",
+      "Bytes": 3575
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair1-Switch0.005.json",
+      "Sha256": "49ef38475de50bb062e2b2e9dcb3796fcc0b42f86c41194bd409cfb1b77a132d",
+      "Bytes": 3575
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair2-Switch0.0005.json",
+      "Sha256": "3bed3c256c109a3e5abb8843922431eed374ddc972dc5f7fad2908676162e34e",
+      "Bytes": 3574
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair2-Switch0.005.json",
+      "Sha256": "51b2b5c042ccf0bfc4069c728aed29edf631dad8e89009b77daefa080cc0c288",
+      "Bytes": 3573
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair3-Switch0.0005.json",
+      "Sha256": "7e16e8ff21c1d4a2beae75704c02d21ea50dfd1c9f0e761bef08315c43147774",
+      "Bytes": 3576
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/C-Pair3-Switch0.005.json",
+      "Sha256": "40a6d168eb94baa75f195d4744df60736f6b38da8de46f904b57509a272f009b",
+      "Bytes": 3573
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/PythonSwitchAttribution/Commands.json",
+      "Sha256": "cd28b9188a8282eedd7016a8e25ae8288315f8ec89f42dfe9d5e29b39a7fc3da",
+      "Bytes": 19066
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/SandboxDismCheckHealth.log",
+      "Sha256": "6dc5e3da1bfde883b3b8657b77332fb01db958b5c98044bf843560b225173c00",
+      "Bytes": 8562
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/SandboxDismRestoreHealth.log",
+      "Sha256": "dd4a8501f11a6bb967f3c30be1940f51afd1cb189b995a493c5e38427b1ac9a4",
+      "Bytes": 9385
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/SandboxEnablementFailure.json",
+      "Sha256": "8127e3c0100b3fdb6a961c76563e3ca3a2f2a5b025e2a6c98d180a5c8da4a97b",
+      "Bytes": 791
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/SandboxPostRepairState.json",
+      "Sha256": "9d629d8f7d9608ccadc7b4062b4e9b6bc6b1a7c26b4a066fccc7422fc6e87884",
+      "Bytes": 138
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/SandboxRepair.json",
+      "Sha256": "f1f1385484da384fc276bab9dbc5b67cf8956aee443215c5cf645c35530c0c8b",
+      "Bytes": 11233
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/WindowsV4/Commands.json",
+      "Sha256": "7835e28e99d30bef85c0f59202c2b6d69a97b219b7473989e05be815ad8228e1",
+      "Bytes": 1712
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/WindowsV4/Credentials.json",
+      "Sha256": "ebd0b43bb238f86a5fb14f328f5d8cb6ea8f7d40c38f71e704685ec6477a36c3",
+      "Bytes": 10893
+    },
+    {
+      "Path": "build/infrastructure/Admission/WindowsEvidenceV4/WindowsV4/Foundation.json",
+      "Sha256": "b08def2398a02172ad96615049693c5638d1b6595475e2c6cf2d170df8a4493f",
+      "Bytes": 43152
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Async-Pair1.json",
+      "Sha256": "269ba8e77453c97d5f01bc8f872ca62e2cdaad3e714698bd1e17c25812e2f401",
+      "Bytes": 189440
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Async-Pair2.json",
+      "Sha256": "c8f2b2fa485ce6f44b8bd9ef7be8d2d2d37d393a4991314730709a0f3cb1ab3f",
+      "Bytes": 189459
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Async-Pair3.json",
+      "Sha256": "f0f6d01ea1fbeac3cc82b2ee89a09c75521d8abbf0ec8774fe22e3852bef2990",
+      "Bytes": 189463
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Select-Pair1.json",
+      "Sha256": "cc25a7e4b2dd8ebebd74acb4625b552c9b0fbf5d5ae5729372b46d6dedb05603",
+      "Bytes": 189834
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Select-Pair2.json",
+      "Sha256": "5c149f3b1dad255bea3aeaafd78fcc043c741094d24bb96b303452ab71668d5f",
+      "Bytes": 189839
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/A-Select-Pair3.json",
+      "Sha256": "041dfc1dbd709b8b2a9843691910b3b2c1425c82cb05371e5c98c93790abd0db",
+      "Bytes": 189823
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Async-Pair1.json",
+      "Sha256": "36cff22c42192eab62fcf56274db7f1520304429551cb3f2052d8b72d53bd325",
+      "Bytes": 189413
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Async-Pair2.json",
+      "Sha256": "7261362f255b368d2889e9ce6b86b565df908e9917114a139d34adf52e46c0de",
+      "Bytes": 189401
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Async-Pair3.json",
+      "Sha256": "f524fb78fdf90567e77805c3ddbc413ef949f30c2e7e550f9b85a7af6f8d53ec",
+      "Bytes": 189457
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Select-Pair1.json",
+      "Sha256": "00be978d4d09fdc45d7fc8da0a8f540fec860accbb9606e2eb51dd507f947c05",
+      "Bytes": 189776
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Select-Pair2.json",
+      "Sha256": "45fcf5b4c791a1f4a8ff92e021ef7c8475ef13ec7d24fbe39133f4769bae69f8",
+      "Bytes": 189897
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/B-Select-Pair3.json",
+      "Sha256": "ca6808e515fc0753f1632cac0cad525a391b5f81573a9041ce7fb08aa3cb189e",
+      "Bytes": 189755
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Async-Pair1.json",
+      "Sha256": "f78b5e8764729996b7b9617ed52bd6645d47524fb898a0793d82282e63618daf",
+      "Bytes": 189468
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Async-Pair2.json",
+      "Sha256": "e377b660c53e2cee8a0c9db2b8d8d2e4f5c9bbaa3024bbad1c463f8ad269a9e9",
+      "Bytes": 189437
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Async-Pair3.json",
+      "Sha256": "65b6ecd3bbded573a1cd81275df9d22a98133e507a2cb3657b4fe3a9fa7b8d9d",
+      "Bytes": 189418
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Select-Pair1.json",
+      "Sha256": "67c7113ce74ac135c203f324810d5256ac871849b28350419cefa34cbe719655",
+      "Bytes": 189861
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Select-Pair2.json",
+      "Sha256": "0cd39c107ae5b0ca677b7a3e038d3c38e53caa7734d817df5eecd355fd487ac4",
+      "Bytes": 189845
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/C-Select-Pair3.json",
+      "Sha256": "b6e7d5a5ec417b8aca9fea6d23805e77fda0bb39376448fb04b1f11a8d80c737",
+      "Bytes": 189793
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV5/NativeSelect/Commands.json",
+      "Sha256": "9327e97a12c343aaefe442a15d83d096f231f9dcc252082574c0c93fb1928c27",
+      "Bytes": 20858
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/A-Pair1.json",
+      "Sha256": "19f27c75d1df50c1afa3933334bc267ba78377c7a0baef7e98baf8232004c27a",
+      "Bytes": 565940
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/A-Pair2.json",
+      "Sha256": "47174d57ec1ee6e8a5246d7e9e643567f2723e60ddf7f449acd7d971f8b30777",
+      "Bytes": 566026
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/A-Pair3.json",
+      "Sha256": "062b0003a9d0f4a18e06b01e35a2256829bcebb77432a0ad4da41a34ea96ad57",
+      "Bytes": 565994
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/B-Pair1.json",
+      "Sha256": "511f034f074dbbc12c692c362d60ae3e728ea3b168aebff98e06bb1bbfcb8895",
+      "Bytes": 566070
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/B-Pair2.json",
+      "Sha256": "4bbc237f9af3ab77481722c8b25e50c48e0fc351fe1468b93890d7a246edce08",
+      "Bytes": 565987
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/B-Pair3.json",
+      "Sha256": "f929dc72cd9cca0ec818e789385efe2aa6c292d1340a8805d6636faf75c650e7",
+      "Bytes": 566004
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/C-Pair1.json",
+      "Sha256": "f9417b059f1c20dc83bfc53261ed898f7cf131031779620b04a4cdcc62b98ba7",
+      "Bytes": 565988
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/C-Pair2.json",
+      "Sha256": "4f886737e02ed146d64be6a22a5517c5352824d89590062759cda980728f3ebc",
+      "Bytes": 566064
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/C-Pair3.json",
+      "Sha256": "8481c8165fa497e95d616184b47115c88da6b9ddb0f9ca936a14d68131c62f41",
+      "Bytes": 566069
+    },
+    {
+      "Path": "build/infrastructure/Admission/SDKV4/NativeAttribution/Commands.json",
+      "Sha256": "ba271c86cbba3930f7262687c8acf6a700691be8b9fc107633689cde9ea64aeb",
+      "Bytes": 9737
+    }
+  ],
+  "ControllerTransport": {
+    "NativeRemoteCommandsCompleted": true,
+    "NativeCohortExit": 0,
+    "OwnedRemoteProcessCensusEmpty": true,
+    "OwnedPostgreSQLStopped": true,
+    "LocalSshController": "Lingered after verified remote completion; only the idle local command session was interrupted",
+    "LocalControllerExit": 1,
+    "NativeRuntimeHangClaim": false
+  }
+}
