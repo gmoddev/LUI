@@ -2,6 +2,8 @@
 
 Development campaign, December 7, 2026 (America/New_York). Native worker paths use the December 8 UTC job date. This report distinguishes implementation, transport preflight, capability qualification, SDK admission, downstream integration and production readiness. [ADR 0096](decisions/0096-appearance-contract.md) and [presentation Stage 2/3 gates](PRESENTATION-STAGE3.md) remain in force.
 
+The subsequent [foundation qualification continuation](INFRASTRUCTURE-FOUNDATION-QUALIFICATION.md) records the expanded faults/TLS, service-resource measurements, commit-uncertainty correction and isolated PSAP-CAD experiment. The evidence and artifact pins below remain the original milestone record.
+
 ## Implemented scope
 
 The isolated `infrastructure-service` checkout starts from `eb84ed8` (captured Stage 2/planning baseline), preserving the original dirty checkout and unrelated examples. The campaign integration owner coordinates shared State/network/ABI/tooling changes. Appearance/layout/backend source is unchanged by this infrastructure slice.

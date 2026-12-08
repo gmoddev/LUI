@@ -121,6 +121,8 @@ def Main():
     for Name in ("SERVICE-RUNTIME.md", "INFRASTRUCTURE-IMPLEMENTATION.md", "NATIVE-SERVICES.md", "BUILD.md"):
         shutil.copy2(Root / "docs" / Name, Sdk / "docs" / Name)
     shutil.copy2(Root / "docs/decisions/0097-service-host-resources-and-postgresql.md", Sdk / "docs/decisions/0097-service-host-resources-and-postgresql.md")
+    for Name in ("INFRASTRUCTURE-FOUNDATION-QUALIFICATION.md", "CREDENTIALS-AND-DURABILITY-PLAN.md"):
+        shutil.copy2(Root / "docs" / Name, Sdk / "docs" / Name)
     for File in Root.glob("LICENSE*"):
         if File.is_file():
             shutil.copy2(File, Sdk / File.name)
