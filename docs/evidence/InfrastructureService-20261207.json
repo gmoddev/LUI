@@ -1,0 +1,2171 @@
+{
+  "SchemaVersion": 1,
+  "Profile": "LUIServiceMilestoneV1",
+  "LocalDate": "2026-12-07",
+  "Timezone": "America/New_York",
+  "ArtifactSourceRevision": "d4b75c3e0a25429244823b10ef68eb233ecef99b",
+  "BaselineSourceRevision": "eb84ed8",
+  "Scope": "Independent native development capability and bounded synthetic S1; no S0/CAD integration/platform/production admission",
+  "PreflightSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+  "SdkArtifacts": [
+    {
+      "Name": "SdkServiceLinux.tar.gz",
+      "LocalPath": "build/infrastructure/FinalEvidence/Linux/SdkServiceLinux.tar.gz",
+      "ArchiveSha256": "998c7065ea1df63d503d7c2482babff83243816d475ff7abc12080ad5a2e0606",
+      "ManifestSha256": "82c91f03a3c7b630cc5657bd502d09463b021674c9d8cb1eddcb69b19542500f",
+      "SourceRevision": "d4b75c3e0a25429244823b10ef68eb233ecef99b",
+      "SourceInputCount": 668,
+      "Files": 42,
+      "Target": "LinuxX64",
+      "Flavor": "Service",
+      "NativeFiles": {
+        "Native/LinuxX64/LuiHeadlessHost": "508fdbc8a66fa53254b8f7e119a5619979e97c5bf1cf2f342e63ab9b851fdda1",
+        "Native/LinuxX64/LuiProjectTool": "6d754e4e39e78136b14dc61a2d95e0dc316c855890442c913843af56c03b61e1",
+        "Native/LinuxX64/LuiTypeCheck": "e772ab3bcb45957356db8ffd2725b49a9221c4ce5365247d63b548dc5ff20288",
+        "Native/LinuxX64/libLuiRuntime.so": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe"
+      }
+    },
+    {
+      "Name": "SdkPostgreSQLLinux.tar.gz",
+      "LocalPath": "build/infrastructure/FinalEvidence/Linux/SdkPostgreSQLLinux.tar.gz",
+      "ArchiveSha256": "37984c61ddc91cd3bece91462e9128029aba9460d027baa155cf0d5f039527a9",
+      "ManifestSha256": "b5592d0fee0c918b449aa1ac0416fb520a177f30a34e1294effda921479f77cd",
+      "SourceRevision": "d4b75c3e0a25429244823b10ef68eb233ecef99b",
+      "SourceInputCount": 668,
+      "Files": 50,
+      "Target": "LinuxX64",
+      "Flavor": "PostgreSQL",
+      "NativeFiles": {
+        "Native/LinuxX64/LuiHeadlessHost": "e7250bb29de98f1f1fe7505a8cf58ace81311c2fd33a0085ece666c86ea73b4e",
+        "Native/LinuxX64/LuiProjectTool": "6d754e4e39e78136b14dc61a2d95e0dc316c855890442c913843af56c03b61e1",
+        "Native/LinuxX64/LuiTypeCheck": "e772ab3bcb45957356db8ffd2725b49a9221c4ce5365247d63b548dc5ff20288",
+        "Native/LinuxX64/libLuiRuntime.so": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+        "Native/LinuxX64/libpq.so.5": "c223559f65f0b94f5d16740a3ff567041bd98fc8e61291513fa4833166644eac"
+      }
+    },
+    {
+      "Name": "SdkServiceWindows.tar.gz",
+      "LocalPath": "build/infrastructure/FinalEvidence/Windows/SdkServiceWindows.tar.gz",
+      "ArchiveSha256": "eb950f2a419161004f5e9d11dc0f7406c978165358fe9a7f6815515d9f92fa54",
+      "ManifestSha256": "9661a4c9182a6cdc5ee4fe2455711930520a6370baaed58fa2bd724cfff73366",
+      "SourceRevision": "d4b75c3e0a25429244823b10ef68eb233ecef99b",
+      "SourceInputCount": 668,
+      "Files": 42,
+      "Target": "WindowsX64",
+      "Flavor": "Service",
+      "NativeFiles": {
+        "Native/abi/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Native/abi/LuiApplicationServices.h": "3ebadcc258629bdb9c4b314a8f7f17fb5099516e80024a55ef03aec397a6ce69",
+        "Native/abi/LuiExecution.h": "54f6a2a5eadf5e1b85ed885c374ab68d1bbd5996d5267291181eb471b56dacf5",
+        "Native/abi/LuiExtension.h": "32d0688ecea4888f122a551a31b55a0ddec6fd96c27d1e90cc2b92a7db26675e",
+        "Native/abi/LuiFiles.h": "031f7b64b3278a7e1474408c96ebcdd7820333b9219920eaf7d5510198e83786",
+        "Native/abi/LuiHttp.h": "6f9c27babfb4856ae430ff12c7c46c5e1e7110b987269a229bb23e16c17f3854",
+        "Native/abi/LuiNativeServices.h": "d8991de1ebc612f0d2df9583076dab2136b44e4f36f2d8ce00e330fed24f8c00",
+        "Native/abi/LuiNetworkResources.h": "16072f4e049210db08d2cb84f1e6d1811095274595a125455dab07cac2380cb6",
+        "Native/abi/LuiOwnerWake.h": "938f9b0efd790b51483020af974d965929a4b8c247ec12579433ae8c6fc15311",
+        "Native/abi/LuiProject.h": "7839d3629bc0706122b2730fe8db9471223b2e6b3a0674f18f3c9f3947c0a34f",
+        "Native/abi/LuiRuntime.h": "28005a98fda1a2486d45dfcab695018f71ea377e49ffada843e6b3aff184b472",
+        "Native/abi/LuiWebSocket.h": "5e2f286038c5e4ff3ea239c73903580262f99f7da6972c0e7a732a86dfb04d77",
+        "Native/WindowsX64/LuiHeadlessHost.exe": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+        "Native/WindowsX64/LuiProjectTool.exe": "fdbe924a11b1713f666a4d499f76f62043d76c8cf479e5a4f91d0f8a7f649465",
+        "Native/WindowsX64/LuiRuntime.dll": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "Native/WindowsX64/LuiTypeCheck.exe": "d40fd428864ec3fbd86ae23a146840db764505e9a8bb9ed53ff3b95783d6c42e"
+      }
+    },
+    {
+      "Name": "SdkPostgreSQLWindows.tar.gz",
+      "LocalPath": "build/infrastructure/FinalEvidence/Windows/SdkPostgreSQLWindows.tar.gz",
+      "ArchiveSha256": "3994d36958aeff97033c3a0593aeb4e1a44778ab197b1c45be35e782857d2404",
+      "ManifestSha256": "7f870b089a5277c6d8766d7c5c7e9aa71f3332f70ce87feca153e3a2a749cae6",
+      "SourceRevision": "d4b75c3e0a25429244823b10ef68eb233ecef99b",
+      "SourceInputCount": 668,
+      "Files": 78,
+      "Target": "WindowsX64",
+      "Flavor": "PostgreSQL",
+      "NativeFiles": {
+        "Native/abi/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "Native/abi/LuiApplicationServices.h": "3ebadcc258629bdb9c4b314a8f7f17fb5099516e80024a55ef03aec397a6ce69",
+        "Native/abi/LuiExecution.h": "54f6a2a5eadf5e1b85ed885c374ab68d1bbd5996d5267291181eb471b56dacf5",
+        "Native/abi/LuiExtension.h": "32d0688ecea4888f122a551a31b55a0ddec6fd96c27d1e90cc2b92a7db26675e",
+        "Native/abi/LuiFiles.h": "031f7b64b3278a7e1474408c96ebcdd7820333b9219920eaf7d5510198e83786",
+        "Native/abi/LuiHttp.h": "6f9c27babfb4856ae430ff12c7c46c5e1e7110b987269a229bb23e16c17f3854",
+        "Native/abi/LuiNativeServices.h": "d8991de1ebc612f0d2df9583076dab2136b44e4f36f2d8ce00e330fed24f8c00",
+        "Native/abi/LuiNetworkResources.h": "16072f4e049210db08d2cb84f1e6d1811095274595a125455dab07cac2380cb6",
+        "Native/abi/LuiOwnerWake.h": "938f9b0efd790b51483020af974d965929a4b8c247ec12579433ae8c6fc15311",
+        "Native/abi/LuiProject.h": "7839d3629bc0706122b2730fe8db9471223b2e6b3a0674f18f3c9f3947c0a34f",
+        "Native/abi/LuiRuntime.h": "28005a98fda1a2486d45dfcab695018f71ea377e49ffada843e6b3aff184b472",
+        "Native/abi/LuiWebSocket.h": "5e2f286038c5e4ff3ea239c73903580262f99f7da6972c0e7a732a86dfb04d77",
+        "Native/WindowsX64/icudt77.dll": "b8ee4defb71bcb5013476423868d3c10ca35e548e142158bb0169933f142f190",
+        "Native/WindowsX64/icuin77.dll": "dd7210cf62b30d074f333afbfa27eff2f2d7e61080027b0160179c426bcad6d2",
+        "Native/WindowsX64/icuio77.dll": "45ea3e526b72da6800b9da34e2782969b7c4dd90495e8a21650f1ea7a1569e83",
+        "Native/WindowsX64/icutu77.dll": "01401ccd1b396214f93d8788ba62776fceca08dd19a51d27a671fd51f404884c",
+        "Native/WindowsX64/icuuc77.dll": "004868a47777cde7b9ef250453cad10bb77ca3eac2d25f878bf0cbf17f9c6621",
+        "Native/WindowsX64/libcrypto-3-x64.dll": "10a04bdabb96b855af945d651c0320495e0a6c654966b8525fd5a3153a4748dd",
+        "Native/WindowsX64/libcurl.dll": "a0138c7b4fafa807b2666543499521d3b666d0652929d39be53a26d67d55b5fa",
+        "Native/WindowsX64/libecpg.dll": "770879bd33c2a87949a0f9baf011b64203d4a9c2ee8c21bb04d38c542c047fff",
+        "Native/WindowsX64/libecpg_compat.dll": "ae1a97e97f6f9eb56bae44890f43b6e7b8af52f9b4739f87a78d61c2d65ea58d",
+        "Native/WindowsX64/libiconv-2.dll": "7045b6e556c91ac557d09e380ebd1b5816409cc7f565a0465afc7ed2a05caafb",
+        "Native/WindowsX64/libintl-9.dll": "419f27fff340b6346bf20174764e9635e0f0a2a0ac1d6e0d1392dbf05ea9351a",
+        "Native/WindowsX64/liblz4.dll": "2a508c9f1c9e65617b2c78002057118b5b8b61bdeac030128a1282d7bf798e20",
+        "Native/WindowsX64/libpgtypes.dll": "f4bbf03a952bd787ff1332a0eca4785f94fa2e915363a80d2b0c6c8534865639",
+        "Native/WindowsX64/libpq.dll": "bc55be2d69cd88bb82531595e599240a04940478b5161954a68d7a6737155645",
+        "Native/WindowsX64/libssl-3-x64.dll": "4c5e5690073a1de8414a49243b8502580b2929748311381c19d9e02419e94804",
+        "Native/WindowsX64/libxml2.dll": "b7a517fd109d0c639131130208cffc9e6fb6370c619046a923bf632d2ca334a9",
+        "Native/WindowsX64/libxslt.dll": "fbec298c68edd4e5a9d9b494ef5874571601f454a51481f8527ba615e43991ae",
+        "Native/WindowsX64/libzstd.dll": "270302cf09a1ce50bebebeed0fe49baee99c4b9aa32a773dc8cbc1ddf9c5de30",
+        "Native/WindowsX64/LuiHeadlessHost.exe": "939de72c18f1ab94cf5b511e0d0477ecfbe587e3bef52e6bb36e8c3680afcd7b",
+        "Native/WindowsX64/LuiProjectTool.exe": "fdbe924a11b1713f666a4d499f76f62043d76c8cf479e5a4f91d0f8a7f649465",
+        "Native/WindowsX64/LuiRuntime.dll": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "Native/WindowsX64/LuiTypeCheck.exe": "d40fd428864ec3fbd86ae23a146840db764505e9a8bb9ed53ff3b95783d6c42e",
+        "Native/WindowsX64/testplug.dll": "ae97be38123f49e3795036eb73b4da88dcf94bc5e4389ca1d32420e96bee4454",
+        "Native/WindowsX64/wxbase3212u_net_vc_x64_custom.dll": "220b9282f3a73ddf76540cf08ad0d10b42bd861f58285d4e1c957a2a5a3221a5",
+        "Native/WindowsX64/wxbase3212u_vc_x64_custom.dll": "e0b46e175647dec4ae04598f3072d611c6c21fdbc34780921c106dca3aa8dadb",
+        "Native/WindowsX64/wxbase3212u_xml_vc_x64_custom.dll": "b127a6936e844da1e10429b49d8cd24e5c56c1f9e89bf614dc1b8cd045b7e656",
+        "Native/WindowsX64/wxmsw3212u_adv_vc_x64_custom.dll": "ceae1ffaa9e7d18b9e0c16babac425c1054cb8dfcbdceeeeef2382755932e79d",
+        "Native/WindowsX64/wxmsw3212u_aui_vc_x64_custom.dll": "0c0e49cbdfdc80e07568e172a47cefc53dfdd7af3e1801381cbf3be52f922537",
+        "Native/WindowsX64/wxmsw3212u_core_vc_x64_custom.dll": "9a43879682e7920ad88ecee2efe77e35da169c3281b807d8c5d48543627a164b",
+        "Native/WindowsX64/wxmsw3212u_html_vc_x64_custom.dll": "f111915980832663f517aa7d8044e7f3799896fdfac1f5bf4f76fb19431e9f7a",
+        "Native/WindowsX64/wxmsw3212u_xrc_vc_x64_custom.dll": "92337a44521de249011307dc3e098b748708e4f83911a966f4fe2f413b854f96",
+        "Native/WindowsX64/zlib1.dll": "efcb22aae17208dd5db2319e693d14226be9992b6fa79f9f244735388d54ea46"
+      }
+    }
+  ],
+  "NativeCapability": {
+    "Linux": {
+      "PostgreSQLCases": [
+        "host-registration-and-owned-pool",
+        "parameters-exact-int64-null-unicode-bytea",
+        "synthetic-schema",
+        "exclusive-transaction-rollback",
+        "exclusive-transaction-commit",
+        "sqlstate-without-server-message",
+        "server-notice-redacted",
+        "session-reset-before-reuse",
+        "failed-transaction-commit-reports-rollback",
+        "bounded-queue-overload",
+        "cancel-and-connection-retirement",
+        "queued-deadline-while-all-connections-leased",
+        "finite-operation-deadline",
+        "stats-and-deterministic-close",
+        "closed-pool-generation-can-reopen-after-retirement"
+      ],
+      "Exit": 0,
+      "StrictTypesExit": 0,
+      "HostSha256": "e7250bb29de98f1f1fe7505a8cf58ace81311c2fd33a0085ece666c86ea73b4e",
+      "RuntimeSha256": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+      "FixtureSha256": "656c609c0607dda13cdcf925e7fafc831f145f4bf926411d6062f93989973a8a",
+      "Generated": {
+        "Path": "PostgreSQL.generated.d.luau",
+        "Sha256": "b0db77faec9503e7cc49fba94b7d9007941004938afc065bca92b1ee5b50682e"
+      },
+      "ReportSha256": "b74fc312bad444d9245e13bd01690124b59dd58d8730ceeed7d133884df6279e"
+    },
+    "Windows": {
+      "PostgreSQLCases": [
+        "host-registration-and-owned-pool",
+        "parameters-exact-int64-null-unicode-bytea",
+        "synthetic-schema",
+        "exclusive-transaction-rollback",
+        "exclusive-transaction-commit",
+        "sqlstate-without-server-message",
+        "server-notice-redacted",
+        "session-reset-before-reuse",
+        "failed-transaction-commit-reports-rollback",
+        "bounded-queue-overload",
+        "cancel-and-connection-retirement",
+        "queued-deadline-while-all-connections-leased",
+        "finite-operation-deadline",
+        "stats-and-deterministic-close",
+        "closed-pool-generation-can-reopen-after-retirement"
+      ],
+      "Exit": 0,
+      "StrictTypesExit": 0,
+      "HostSha256": "939de72c18f1ab94cf5b511e0d0477ecfbe587e3bef52e6bb36e8c3680afcd7b",
+      "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+      "FixtureSha256": "656c609c0607dda13cdcf925e7fafc831f145f4bf926411d6062f93989973a8a",
+      "Generated": {
+        "Path": "PostgreSQL.generated.d.luau",
+        "Sha256": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881"
+      },
+      "ReportSha256": "2714e7a232e80eb9c81236ed0a05320157946eb05ec275d36f8a6896fff766b8",
+      "FocusedCTest": {
+        "Passed": 15,
+        "Failed": 0,
+        "Seconds": 17.04,
+        "ReportSha256": "6b2fad95fed29cd286c4b27c20200a5c729536ab4b7bcff51cf0cb8b665d6edf"
+      }
+    }
+  },
+  "Recipient": {
+    "SdkServiceLinux": {
+      "ManifestFileHashesVerified": true,
+      "Exit": 0,
+      "NativeResourcesAtExit": 0,
+      "Scope": "Fresh Ubuntu 24.04 container, runtime libraries only, no source/build mounts, LD_LIBRARY_PATH unset",
+      "PublicWrapper": true,
+      "StrictTypesExit": 0,
+      "GeneratedTypesSha256": "707868cec056e2292e3b6dfadda153d5fdb426dc838e1e963d3e2af894ca82f3",
+      "Cases": [
+        "Starting/Ready/Requested drain/StoppedClean"
+      ]
+    },
+    "SdkPostgreSQLLinux": {
+      "ManifestFileHashesVerified": true,
+      "Exit": 0,
+      "NativeResourcesAtExit": 0,
+      "Scope": "Fresh Ubuntu 24.04 container, runtime libraries only, no source/build mounts, LD_LIBRARY_PATH unset",
+      "PublicWrapper": true,
+      "StrictTypesExit": 0,
+      "GeneratedTypesSha256": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881",
+      "Cases": [
+        "host-registration-and-owned-pool",
+        "parameters-exact-int64-null-unicode-bytea",
+        "synthetic-schema",
+        "exclusive-transaction-rollback",
+        "exclusive-transaction-commit",
+        "sqlstate-without-server-message",
+        "server-notice-redacted",
+        "session-reset-before-reuse",
+        "failed-transaction-commit-reports-rollback",
+        "bounded-queue-overload",
+        "cancel-and-connection-retirement",
+        "queued-deadline-while-all-connections-leased",
+        "finite-operation-deadline",
+        "stats-and-deterministic-close",
+        "closed-pool-generation-can-reopen-after-retirement"
+      ]
+    },
+    "SdkServiceWindows": {
+      "ManifestFileHashesVerified": true,
+      "Exit": 0,
+      "NativeResourcesAtExit": 0,
+      "Scope": "Relocated isolated folder, existing Windows host, PATH=Windows/System32 only; not fresh OS",
+      "PublicWrapper": true,
+      "StrictTypesExit": 0,
+      "GeneratedTypesSha256": "707868cec056e2292e3b6dfadda153d5fdb426dc838e1e963d3e2af894ca82f3",
+      "Cases": [
+        "Starting/Ready/Requested drain/StoppedClean"
+      ]
+    },
+    "SdkPostgreSQLWindows": {
+      "ManifestFileHashesVerified": true,
+      "Exit": 0,
+      "NativeResourcesAtExit": 0,
+      "Scope": "Relocated isolated folder, existing Windows host, PATH=Windows/System32 only; not fresh OS",
+      "PublicWrapper": true,
+      "StrictTypesExit": 0,
+      "GeneratedTypesSha256": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881",
+      "Cases": [
+        "host-registration-and-owned-pool",
+        "parameters-exact-int64-null-unicode-bytea",
+        "synthetic-schema",
+        "exclusive-transaction-rollback",
+        "exclusive-transaction-commit",
+        "sqlstate-without-server-message",
+        "server-notice-redacted",
+        "session-reset-before-reuse",
+        "failed-transaction-commit-reports-rollback",
+        "bounded-queue-overload",
+        "cancel-and-connection-retirement",
+        "queued-deadline-while-all-connections-leased",
+        "finite-operation-deadline",
+        "stats-and-deterministic-close",
+        "closed-pool-generation-can-reopen-after-retirement"
+      ]
+    },
+    "LinuxRuntimeLibraries": [
+      "libgssapi-krb5-2:amd64\t1.20.1-6ubuntu2.12",
+      "libldap2:amd64\t2.6.10+dfsg-0ubuntu0.24.04.1",
+      "libssl3t64:amd64\t3.0.13-0ubuntu3.18",
+      "libstdc++6:amd64\t14.2.0-4ubuntu2~24.04.1"
+    ],
+    "CommandReportSha256": "3987c8adf4a4f59d5ee89e9f9b9dbd4738c45324109dbd7bf22a08724e47f0a8"
+  },
+  "Attribution": [
+    {
+      "Platform": "Linux",
+      "PollMs": 16,
+      "Variants": {
+        "Baseline": {
+          "MedianMs": [
+            0.4653455107472837,
+            0.4508494967012666,
+            0.5017695148126222
+          ],
+          "P95Ms": [
+            0.542003006557934,
+            0.5269499961286783,
+            0.5730830016545951
+          ],
+          "P99Ms": [
+            0.6454020040109754,
+            0.6190040003275499,
+            0.6385500164469704
+          ],
+          "ConnectP95Ms": [
+            0.09342300472781062,
+            0.08636100392322987,
+            0.09814499935600907
+          ],
+          "SendToBodyP95Ms": [
+            0.4130320012336597,
+            0.420229000155814,
+            0.4918689955957234
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        },
+        "Candidate": {
+          "MedianMs": [
+            0.4443400030140765,
+            0.43976950109936297,
+            0.4507650010054931
+          ],
+          "P95Ms": [
+            0.5260040052235126,
+            0.5051330081187189,
+            0.5255249852780253
+          ],
+          "P99Ms": [
+            0.584000998060219,
+            0.5956760141998529,
+            0.5862789985258132
+          ],
+          "ConnectP95Ms": [
+            0.09225899702869356,
+            0.08727000385988504,
+            0.0881120067788288
+          ],
+          "SendToBodyP95Ms": [
+            0.4157980001764372,
+            0.4039269988425076,
+            0.4000300104962662
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        }
+      }
+    },
+    {
+      "Platform": "Linux",
+      "PollMs": 1,
+      "Variants": {
+        "Baseline": {
+          "MedianMs": [
+            0.4274044913472608,
+            0.4234809966874309,
+            0.42033849604194984
+          ],
+          "P95Ms": [
+            0.5071149935247377,
+            0.5123580049257725,
+            0.49301898980047554
+          ],
+          "P99Ms": [
+            0.6225349934538826,
+            0.5674849962815642,
+            0.5927580059505999
+          ],
+          "ConnectP95Ms": [
+            0.08362199878320098,
+            0.08620700100436807,
+            0.08457301009912044
+          ],
+          "SendToBodyP95Ms": [
+            0.3924019983969629,
+            0.3978120075771585,
+            0.3911300009349361
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        },
+        "Candidate": {
+          "MedianMs": [
+            0.4703794984379783,
+            0.4295064936741255,
+            0.42312650475651026
+          ],
+          "P95Ms": [
+            0.5713329883292317,
+            0.4913180018775165,
+            0.5180930020287633
+          ],
+          "P99Ms": [
+            0.6243259995244443,
+            0.5968229961581528,
+            0.6033460085745901
+          ],
+          "ConnectP95Ms": [
+            0.10042999929282814,
+            0.08633499965071678,
+            0.08895999053493142
+          ],
+          "SendToBodyP95Ms": [
+            0.45509399205911905,
+            0.40009299118537456,
+            0.39676598680671304
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        }
+      }
+    },
+    {
+      "Platform": "Windows",
+      "PollMs": 16,
+      "Variants": {
+        "Baseline": {
+          "MedianMs": [
+            0.8084999935817905,
+            0.8462500045425259,
+            0.8592500016675331
+          ],
+          "P95Ms": [
+            16.272199995000847,
+            18.08010000968352,
+            16.308799997204915
+          ],
+          "P99Ms": [
+            23.980199985089712,
+            24.244300002465025,
+            23.870199991506524
+          ],
+          "ConnectP95Ms": [
+            15.669500004150905,
+            17.693700006930158,
+            15.967499988619238
+          ],
+          "SendToBodyP95Ms": [
+            15.91770000231918,
+            17.554100006236695,
+            15.69990000280086
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        },
+        "Candidate": {
+          "MedianMs": [
+            0.7660999981453642,
+            0.799149987869896,
+            0.8096999954432249
+          ],
+          "P95Ms": [
+            19.31950000289362,
+            15.518799991696142,
+            18.811499990988523
+          ],
+          "P99Ms": [
+            25.51560000574682,
+            24.324300000444055,
+            24.880299999495037
+          ],
+          "ConnectP95Ms": [
+            19.577400002162904,
+            15.106000006198883,
+            18.216700002085418
+          ],
+          "SendToBodyP95Ms": [
+            19.0848000056576,
+            15.320300008170307,
+            18.45250000769738
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        }
+      }
+    },
+    {
+      "Platform": "Windows",
+      "PollMs": 1,
+      "Variants": {
+        "Baseline": {
+          "MedianMs": [
+            0.8498499955749139,
+            0.9046499981195666,
+            0.8564499948988669
+          ],
+          "P95Ms": [
+            17.72049999271985,
+            15.75839999713935,
+            18.00579999689944
+          ],
+          "P99Ms": [
+            25.19369999936316,
+            24.89449999120552,
+            25.796500005526468
+          ],
+          "ConnectP95Ms": [
+            17.682799996691756,
+            15.620899997884408,
+            17.930799993337132
+          ],
+          "SendToBodyP95Ms": [
+            17.189299993333407,
+            15.392799992696382,
+            17.943999991985038
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        },
+        "Candidate": {
+          "MedianMs": [
+            0.8069000032264739,
+            0.8896999934222549,
+            0.8301499983645044
+          ],
+          "P95Ms": [
+            15.650800007279031,
+            17.045500004314817,
+            16.54189999680966
+          ],
+          "P99Ms": [
+            22.694800005410798,
+            24.489000003086403,
+            22.456100006820634
+          ],
+          "ConnectP95Ms": [
+            15.161800009082071,
+            16.698499995982274,
+            17.187900011776946
+          ],
+          "SendToBodyP95Ms": [
+            15.40720000048168,
+            16.462700004922226,
+            15.715499990619719
+          ],
+          "Failed": 0,
+          "Rejected": 0
+        }
+      }
+    }
+  ],
+  "RawEvidence": {
+    "build/infrastructure/FinalEvidence/AttributionSummary.json": "8c69bbe27ce62fe65d8954511742a669d1d485fa07fb31b28ad1532e930ff434",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Baseline30.json": "4bf2425f932ea369401ba610af7ce361cf824b5f2f94c78d6d13ddcc510f56f7",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Candidate30.json": "2206ef6e6ab8ab409dd81b45ff8c1b45943767590ebf576f4e7ec4c28dba2ddd",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Baseline-Poll1-Pair1.json": "1d8d7790c7cd31f7e5aa5ff645e5ea017cd94106d73012f7bad78c7775d5fbcf",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Baseline-Poll1-Pair2.json": "aedb2eb71f675bbbbc724d30495aa5515dc6703d0cf48949ca82e8e94f44b9fe",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Baseline-Poll1-Pair3.json": "3068885a7f6be348075cb5f354f2c3b594b8c4d575f7c51cf35c6a96338d86e8",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Baseline-Poll16-Pair1.json": "25cf2d41d599414938090332cbbb97578a4c53be4189dc55dfb4f11caaf9e684",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Baseline-Poll16-Pair2.json": "5a5f3de2e4457a3aab2f8a4dae7e215d951f60f00db17ac84074b95ebe3b5869",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Baseline-Poll16-Pair3.json": "48551012d346c847b3b8882f38ee184b542d580ed33311ae6622a6985728bdb7",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Candidate-Poll1-Pair1.json": "b4e9a1d8168f49b69764ead49a13c51750a1e542eeb8b940fe776e924931964e",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Candidate-Poll1-Pair2.json": "3aeb684db36ad1b81000a65034800efbb2d60fa082ecf40b9b94e7d2f8cafbc5",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Candidate-Poll1-Pair3.json": "b558ea564331793804ffb1a6b1d77ed690b8e9acc957865a06c01db6bd37a371",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Candidate-Poll16-Pair1.json": "ecae88b74dcb109c6780487ff57ba50f8e6e59f84803c29aff3b551be96cd74c",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Candidate-Poll16-Pair2.json": "74af7dcfa4b6e7fa7caae8ddc788e15ecd09601283bd1b1a84856b627286ff20",
+    "build/infrastructure/FinalEvidence/Linux/Matched/Linux-Candidate-Poll16-Pair3.json": "41f06c3c8a93ba45fb2d69321b941ab202b99517f7f260c7fdde156ca10b2cc8",
+    "build/infrastructure/FinalEvidence/Linux/PackagePostgreSQLLinux.log": "1f5d3b5e3e3eb6907f9014ab3964cd49b36a62052770df265b52ec024bd5a556",
+    "build/infrastructure/FinalEvidence/Linux/PackageServiceLinux.log": "516a5a1d2483b00295074db33ffd3dd549c5ff5aef4cb3587a22fba481b2faa7",
+    "build/infrastructure/FinalEvidence/Linux/PostgreSQL.generated.d.luau": "b0db77faec9503e7cc49fba94b7d9007941004938afc065bca92b1ee5b50682e",
+    "build/infrastructure/FinalEvidence/Linux/PostgreSQL971.json": "b74fc312bad444d9245e13bd01690124b59dd58d8730ceeed7d133884df6279e",
+    "build/infrastructure/FinalEvidence/Linux/PostgreSQL971.log": "064a856c0f94a0e122e38bff7fe68d5a5bd17d7838a75d22f8642020cfd09453",
+    "build/infrastructure/FinalEvidence/Linux/Resources971.log": "a461cb4ecb3d611d25c60b98d976c15ccfeb9e17384c1106d9650375743cbb5a",
+    "build/infrastructure/FinalEvidence/Linux/WebSocket971.log": "03a4d8aebeeddda85aa9a7486103b1c3dc30f31a30d33552ef1f5ae268d06f83",
+    "build/infrastructure/FinalEvidence/Windows/AttributionCommands.json": "ba9172f44879c5a1594433a624e0f168e8bc2273e7b4953585f133c297d6b520",
+    "build/infrastructure/FinalEvidence/Windows/Initial-RecipientCommands.json": "e0e295829f088bebaa36305d44695d68de75e3c8f071294f59f33e5ff69a592e",
+    "build/infrastructure/FinalEvidence/Windows/Initial-WindowsPostgreSQL.json": "dbf4a5df56c7ec51f5aa7dd6c0813fa2ad9a824cbc60276237e41d329bc92c13",
+    "build/infrastructure/FinalEvidence/Windows/Initial-WindowsPostgreSQL.log": "697fa9310ae66cfc499c18c6f1826ec4bffab22d1ff8903127f931c12a44283e",
+    "build/infrastructure/FinalEvidence/Windows/PostgreSQL.generated.d.luau": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881",
+    "build/infrastructure/FinalEvidence/Windows/RecipientCommands.json": "3987c8adf4a4f59d5ee89e9f9b9dbd4738c45324109dbd7bf22a08724e47f0a8",
+    "build/infrastructure/FinalEvidence/Windows/SdkPostgreSQLLinux.generated.d.luau": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881",
+    "build/infrastructure/FinalEvidence/Windows/SdkPostgreSQLWindows.generated.d.luau": "06fc017cf418d668a71fdac46443308aabe8057affa1f76f7a6dfb755d830881",
+    "build/infrastructure/FinalEvidence/Windows/SdkServiceLinux.generated.d.luau": "707868cec056e2292e3b6dfadda153d5fdb426dc838e1e963d3e2af894ca82f3",
+    "build/infrastructure/FinalEvidence/Windows/SdkServiceWindows.generated.d.luau": "707868cec056e2292e3b6dfadda153d5fdb426dc838e1e963d3e2af894ca82f3",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Baseline-Poll1-Pair1.json": "bfb5c60b25db03723ec48a0d9df5c409d6d82dae36d80dd92c9b1ff0a4f2c061",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Baseline-Poll1-Pair2.json": "fa5fa9099e7276e07471a49d4a38ed0df5de278d71b66e8a73b2468da572f515",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Baseline-Poll1-Pair3.json": "95869ec71a8d8a50a6e9a191f2126ec75634afe4a6c2adecf117180a71e7543c",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Baseline-Poll16-Pair1.json": "a06c35fcd35024f3d0b7e6bc719700bcd5b6e7e7870a4602932db8714fc0be48",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Baseline-Poll16-Pair2.json": "2f960b4c7e5c80c5b077a5996f04469c8e0df693d905ad62562adafd3d47884f",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Baseline-Poll16-Pair3.json": "1ecdf8e7abdde26466e28da27b8a3fd9bcfcd27702a5cea6462fd4fa4440e04c",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Candidate-Poll1-Pair1.json": "911017ccece2338d0a1310c63b43a6326d3bd9e89dd117ee180fa78c7efcac2d",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Candidate-Poll1-Pair2.json": "ed721263dfd545a4f651deae90f4b66bb9f67235f9768d9ce493dfc0e1d88afe",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Candidate-Poll1-Pair3.json": "c8abf023053cd3de2c069c9974cbf09a06c5eff0f247f11cbb3ba6f771e2e2a4",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Candidate-Poll16-Pair1.json": "5ca1cf953be748ef4c622d34ce39dda4f8c4a91059ebccfd9990ab18601d2941",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Candidate-Poll16-Pair2.json": "9b59141bad5e34bc5b1723259d212921c3ae04c59132ce1a7d6db393c18a54ce",
+    "build/infrastructure/FinalEvidence/Windows/Windows-Candidate-Poll16-Pair3.json": "c5a745edafff6e0a473cb68f4d9568a7bfb67bdf293cbae1b140430bec352a44",
+    "build/infrastructure/FinalEvidence/Windows/WindowsBaseline30.json": "944d8402a33b4d82405f8d3040681a0aec872b70b71aac2f22b2dd6eeb2d2505",
+    "build/infrastructure/FinalEvidence/Windows/WindowsBaseline30.log": "03df71417af94e9fc2200b7d87abf759a0e19b14c84270a6b97e74e77f1e6fa2",
+    "build/infrastructure/FinalEvidence/Windows/WindowsBaselineBuild.log": "c79014b2cda2e39dd86b3ec0262fd69c4d03b63053f7060a5e81f72c8ce1f4ee",
+    "build/infrastructure/FinalEvidence/Windows/WindowsBaselineCommands.json": "2b893f4802443037b7226ccc5ac0620937be473f218df46c8e6476f303469c95",
+    "build/infrastructure/FinalEvidence/Windows/WindowsBaselineConfigure.log": "60a88f6996efd394751b87328fbb7f2ce951a5d35347acde9bb2c7bcf63d43b9",
+    "build/infrastructure/FinalEvidence/Windows/WindowsBuild.log": "1f438b68ad6a83d5061c9b03b7fb4889e79ce73b52cd1e373f911efacf68b97f",
+    "build/infrastructure/FinalEvidence/Windows/WindowsCandidate30.json": "fc76e87a474e6f39d065370116d24790c14b013860cb305d22abafe8c60c0414",
+    "build/infrastructure/FinalEvidence/Windows/WindowsCandidate30.log": "03df71417af94e9fc2200b7d87abf759a0e19b14c84270a6b97e74e77f1e6fa2",
+    "build/infrastructure/FinalEvidence/Windows/WindowsCommands.json": "a8794f23e33a0351716a972f1d32a6b38ec79cf2025fac80faf68e052a02a698",
+    "build/infrastructure/FinalEvidence/Windows/WindowsConfigure.log": "daa0b711f24c0586b9c57ac8197e5e0059f76e9f96d0af81e16fe61a9584f28b",
+    "build/infrastructure/FinalEvidence/Windows/WindowsFocused.log": "6b2fad95fed29cd286c4b27c20200a5c729536ab4b7bcff51cf0cb8b665d6edf",
+    "build/infrastructure/FinalEvidence/Windows/WindowsPostgreSQL.json": "2714e7a232e80eb9c81236ed0a05320157946eb05ec275d36f8a6896fff766b8",
+    "build/infrastructure/FinalEvidence/Windows/WindowsPostgreSQL.log": "092523ae9297528f4d80bb210f63405afb97848b79f8bd4ad7b16a52b984f414",
+    "build/infrastructure/FinalEvidence/Windows/WindowsPostgreSQLFixture.json": "4dc816a59c2686f9529efec5b437ea0e2324cd109322bad16dc02dcd84eb784d",
+    "build/infrastructure/FinalEvidence/Windows/WindowsServiceBuild.log": "e1a5511bdad7e37d9f52a0af4b0b0b1d3a7614c4a52b06721864d5a4487548ee",
+    "build/infrastructure/FinalEvidence/Windows/WindowsServiceConfigure.log": "ffc2aba185e4951431f214d6c6ea4ff6868563dbb70d4d7de4e09a812d2a581b",
+    "build/infrastructure/FinalEvidence/Windows/WorkerCleanup.json": "0d05b9d81999dbd421e2af6149cacc6c6b5a535d1ec05f351750856b630f27f0"
+  },
+  "WorkerCloseout": {
+    "LeaseGeneration": 972,
+    "ReleasedUtc": "2026-12-08T04:47:50.356904+00:00",
+    "NativeJobsRemaining": 0,
+    "OwnedContainersStopped": 5,
+    "ToolchainsInstalled": false,
+    "MachineSettingsChanged": false
+  },
+  "AttributionReports": [
+    {
+      "HostSha256": "84129307dba277fc0d09a7580a28194c70150f76c037a8c059d670dbb3b56103",
+      "RuntimeSha256": "45f9f2b9abf45161d7d8dd1229ff8e982696395119b2dd7935254745b9a911e6",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4274044913472608,
+        "P95Ms": 0.5071149935247377,
+        "P99Ms": 0.6225349934538826,
+        "MaxMs": 1.1307069944450632
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.10130799637408927,
+        "P95Ms": 0.12774700007867068,
+        "P99Ms": 0.14417499187402427,
+        "MaxMs": 0.4065669927513227
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07615549839101732,
+          "P95Ms": 0.08362199878320098,
+          "P99Ms": 0.10678599937818944,
+          "MaxMs": 0.7835419964976609
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.33437849924666807,
+          "P95Ms": 0.3924019983969629,
+          "P99Ms": 0.4647169989766553,
+          "MaxMs": 1.0798970033647493
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Baseline-Poll1-Pair1.json",
+      "Sha256": "1d8d7790c7cd31f7e5aa5ff645e5ea017cd94106d73012f7bad78c7775d5fbcf"
+    },
+    {
+      "HostSha256": "84129307dba277fc0d09a7580a28194c70150f76c037a8c059d670dbb3b56103",
+      "RuntimeSha256": "45f9f2b9abf45161d7d8dd1229ff8e982696395119b2dd7935254745b9a911e6",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4234809966874309,
+        "P95Ms": 0.5123580049257725,
+        "P99Ms": 0.5674849962815642,
+        "MaxMs": 1.251266003237106
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.1019234987325035,
+        "P95Ms": 0.12149399844929576,
+        "P99Ms": 0.1304079924011603,
+        "MaxMs": 0.3983779897680506
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.06886250776005909,
+          "P95Ms": 0.08620700100436807,
+          "P99Ms": 0.10563500109128654,
+          "MaxMs": 0.7380840106634423
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.32748250669101253,
+          "P95Ms": 0.3978120075771585,
+          "P99Ms": 0.4467639955691993,
+          "MaxMs": 1.1280500038992614
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Baseline-Poll1-Pair2.json",
+      "Sha256": "aedb2eb71f675bbbbc724d30495aa5515dc6703d0cf48949ca82e8e94f44b9fe"
+    },
+    {
+      "HostSha256": "84129307dba277fc0d09a7580a28194c70150f76c037a8c059d670dbb3b56103",
+      "RuntimeSha256": "45f9f2b9abf45161d7d8dd1229ff8e982696395119b2dd7935254745b9a911e6",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.42033849604194984,
+        "P95Ms": 0.49301898980047554,
+        "P99Ms": 0.5927580059505999,
+        "MaxMs": 1.1431440070737153
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.10076749458676204,
+        "P95Ms": 0.12132398842368275,
+        "P99Ms": 0.14272799307946116,
+        "MaxMs": 0.43634399480652064
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07276650285348296,
+          "P95Ms": 0.08457301009912044,
+          "P99Ms": 0.11829899449367076,
+          "MaxMs": 0.711043001501821
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.321292995067779,
+          "P95Ms": 0.3911300009349361,
+          "P99Ms": 0.46485599887091666,
+          "MaxMs": 1.0681390122044832
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Baseline-Poll1-Pair3.json",
+      "Sha256": "3068885a7f6be348075cb5f354f2c3b594b8c4d575f7c51cf35c6a96338d86e8"
+    },
+    {
+      "HostSha256": "84129307dba277fc0d09a7580a28194c70150f76c037a8c059d670dbb3b56103",
+      "RuntimeSha256": "45f9f2b9abf45161d7d8dd1229ff8e982696395119b2dd7935254745b9a911e6",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4653455107472837,
+        "P95Ms": 0.542003006557934,
+        "P99Ms": 0.6454020040109754,
+        "MaxMs": 1.271429006010294
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.11376250040484592,
+        "P95Ms": 0.13157501234672964,
+        "P99Ms": 0.1489629939896986,
+        "MaxMs": 0.4468060069484636
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07704899326199666,
+          "P95Ms": 0.09342300472781062,
+          "P99Ms": 0.12532099208328873,
+          "MaxMs": 1.4134719967842102
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.35777500306721777,
+          "P95Ms": 0.4130320012336597,
+          "P99Ms": 0.48541699652560055,
+          "MaxMs": 1.1465569987194613
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Baseline-Poll16-Pair1.json",
+      "Sha256": "25cf2d41d599414938090332cbbb97578a4c53be4189dc55dfb4f11caaf9e684"
+    },
+    {
+      "HostSha256": "84129307dba277fc0d09a7580a28194c70150f76c037a8c059d670dbb3b56103",
+      "RuntimeSha256": "45f9f2b9abf45161d7d8dd1229ff8e982696395119b2dd7935254745b9a911e6",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4508494967012666,
+        "P95Ms": 0.5269499961286783,
+        "P99Ms": 0.6190040003275499,
+        "MaxMs": 1.0210120090050623
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.07867551175877452,
+        "P95Ms": 0.1230080088134855,
+        "P99Ms": 0.13369100634008646,
+        "MaxMs": 0.3551190020516515
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07805899804225191,
+          "P95Ms": 0.08636100392322987,
+          "P99Ms": 0.10993699834216386,
+          "MaxMs": 0.8853339968482032
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.3715980055858381,
+          "P95Ms": 0.420229000155814,
+          "P99Ms": 0.49123600183520466,
+          "MaxMs": 0.9423900046385825
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Baseline-Poll16-Pair2.json",
+      "Sha256": "5a5f3de2e4457a3aab2f8a4dae7e215d951f60f00db17ac84074b95ebe3b5869"
+    },
+    {
+      "HostSha256": "84129307dba277fc0d09a7580a28194c70150f76c037a8c059d670dbb3b56103",
+      "RuntimeSha256": "45f9f2b9abf45161d7d8dd1229ff8e982696395119b2dd7935254745b9a911e6",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.5017695148126222,
+        "P95Ms": 0.5730830016545951,
+        "P99Ms": 0.6385500164469704,
+        "MaxMs": 1.2474950053729117
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.08077401435002685,
+        "P95Ms": 0.12789001630153507,
+        "P99Ms": 0.16705099551472813,
+        "MaxMs": 0.4045569949084893
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07987699063960463,
+          "P95Ms": 0.09814499935600907,
+          "P99Ms": 0.13925100211054087,
+          "MaxMs": 0.850251002702862
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.3861445002257824,
+          "P95Ms": 0.4918689955957234,
+          "P99Ms": 0.5307539977366105,
+          "MaxMs": 1.1219139996683225
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Baseline-Poll16-Pair3.json",
+      "Sha256": "48551012d346c847b3b8882f38ee184b542d580ed33311ae6622a6985728bdb7"
+    },
+    {
+      "HostSha256": "508fdbc8a66fa53254b8f7e119a5619979e97c5bf1cf2f342e63ab9b851fdda1",
+      "RuntimeSha256": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4703794984379783,
+        "P95Ms": 0.5713329883292317,
+        "P99Ms": 0.6243259995244443,
+        "MaxMs": 1.0742259910330176
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.1090869918698445,
+        "P95Ms": 0.13025099178776145,
+        "P99Ms": 0.1434479927411303,
+        "MaxMs": 0.43884698243346065
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07801750325597823,
+          "P95Ms": 0.10042999929282814,
+          "P99Ms": 0.13371900422498584,
+          "MaxMs": 0.7258160039782524
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.3634805034380406,
+          "P95Ms": 0.45509399205911905,
+          "P99Ms": 0.4902439977740869,
+          "MaxMs": 0.9713439940242097
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Candidate-Poll1-Pair1.json",
+      "Sha256": "b4e9a1d8168f49b69764ead49a13c51750a1e542eeb8b940fe776e924931964e"
+    },
+    {
+      "HostSha256": "508fdbc8a66fa53254b8f7e119a5619979e97c5bf1cf2f342e63ab9b851fdda1",
+      "RuntimeSha256": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4295064936741255,
+        "P95Ms": 0.4913180018775165,
+        "P99Ms": 0.5968229961581528,
+        "MaxMs": 1.163427994470112
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.0811194913694635,
+        "P95Ms": 0.11836999328806996,
+        "P99Ms": 0.13207999290898442,
+        "MaxMs": 0.4825819924008101
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07571450260002166,
+          "P95Ms": 0.08633499965071678,
+          "P99Ms": 0.10320098954252899,
+          "MaxMs": 0.8271830010926351
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.3321844997117296,
+          "P95Ms": 0.40009299118537456,
+          "P99Ms": 0.46044601185712963,
+          "MaxMs": 1.0892889986280352
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Candidate-Poll1-Pair2.json",
+      "Sha256": "3aeb684db36ad1b81000a65034800efbb2d60fa082ecf40b9b94e7d2f8cafbc5"
+    },
+    {
+      "HostSha256": "508fdbc8a66fa53254b8f7e119a5619979e97c5bf1cf2f342e63ab9b851fdda1",
+      "RuntimeSha256": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.42312650475651026,
+        "P95Ms": 0.5180930020287633,
+        "P99Ms": 0.6033460085745901,
+        "MaxMs": 1.0642480046954006
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.1070910002454184,
+        "P95Ms": 0.1260249991901219,
+        "P99Ms": 0.1565510028740391,
+        "MaxMs": 0.3984810027759522
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07230099436128512,
+          "P95Ms": 0.08895999053493142,
+          "P99Ms": 0.152861000970006,
+          "MaxMs": 0.9339679963886738
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.3185360037605278,
+          "P95Ms": 0.39676598680671304,
+          "P99Ms": 0.46264998672995716,
+          "MaxMs": 0.9394869994139299
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Candidate-Poll1-Pair3.json",
+      "Sha256": "b558ea564331793804ffb1a6b1d77ed690b8e9acc957865a06c01db6bd37a371"
+    },
+    {
+      "HostSha256": "508fdbc8a66fa53254b8f7e119a5619979e97c5bf1cf2f342e63ab9b851fdda1",
+      "RuntimeSha256": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4443400030140765,
+        "P95Ms": 0.5260040052235126,
+        "P99Ms": 0.584000998060219,
+        "MaxMs": 1.1488820164231583
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.10123250831384212,
+        "P95Ms": 0.12666199472732842,
+        "P99Ms": 0.1449550036340952,
+        "MaxMs": 0.3990760014858097
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.0777154928073287,
+          "P95Ms": 0.09225899702869356,
+          "P99Ms": 0.1174100034404546,
+          "MaxMs": 0.8551849896321073
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.3636940018623136,
+          "P95Ms": 0.4157980001764372,
+          "P99Ms": 0.47295400872826576,
+          "MaxMs": 1.028270009555854
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Candidate-Poll16-Pair1.json",
+      "Sha256": "ecae88b74dcb109c6780487ff57ba50f8e6e59f84803c29aff3b551be96cd74c"
+    },
+    {
+      "HostSha256": "508fdbc8a66fa53254b8f7e119a5619979e97c5bf1cf2f342e63ab9b851fdda1",
+      "RuntimeSha256": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.43976950109936297,
+        "P95Ms": 0.5051330081187189,
+        "P99Ms": 0.5956760141998529,
+        "MaxMs": 1.0981360101141036
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.09858551493380219,
+        "P95Ms": 0.12458000855986029,
+        "P99Ms": 0.14254300913307816,
+        "MaxMs": 0.4071660077897832
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07829449168639258,
+          "P95Ms": 0.08727000385988504,
+          "P99Ms": 0.11247101065237075,
+          "MaxMs": 0.9355260117445141
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.35851150460075587,
+          "P95Ms": 0.4039269988425076,
+          "P99Ms": 0.4572440084302798,
+          "MaxMs": 0.9890799992717803
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Candidate-Poll16-Pair2.json",
+      "Sha256": "74af7dcfa4b6e7fa7caae8ddc788e15ecd09601283bd1b1a84856b627286ff20"
+    },
+    {
+      "HostSha256": "508fdbc8a66fa53254b8f7e119a5619979e97c5bf1cf2f342e63ab9b851fdda1",
+      "RuntimeSha256": "d7222b6524443617d0ea63b81dffb83c74b1255c2cf103ec1eafb006cc8a6fbe",
+      "Clock": {
+        "Implementation": "clock_gettime(CLOCK_MONOTONIC)",
+        "ResolutionSeconds": 1e-9
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.4507650010054931,
+        "P95Ms": 0.5255249852780253,
+        "P99Ms": 0.5862789985258132,
+        "MaxMs": 1.2173940049251541
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.11342798825353384,
+        "P95Ms": 0.12756098294630647,
+        "P99Ms": 0.15521400200668722,
+        "MaxMs": 0.3982179914601147
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "uname",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          },
+          {
+            "Executable": "LuiHeadlessHost",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 504,
+          "MedianMs": 0.07669250044273213,
+          "P95Ms": 0.0881120067788288,
+          "P99Ms": 0.12612700811587274,
+          "MaxMs": 0.8338189945789054
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.34997799957636744,
+          "P95Ms": 0.4000300104962662,
+          "P99Ms": 0.43599901255220175,
+          "MaxMs": 1.1152689985465258
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Linux-Candidate-Poll16-Pair3.json",
+      "Sha256": "41f06c3c8a93ba45fb2d69321b941ab202b99517f7f260c7fdde156ca10b2cc8"
+    },
+    {
+      "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+      "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8498499955749139,
+        "P95Ms": 17.72049999271985,
+        "P99Ms": 25.19369999936316,
+        "MaxMs": 25.845500000286847
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.3031999949598685,
+        "P95Ms": 0.5725000082748011,
+        "P99Ms": 0.5999999993946403,
+        "MaxMs": 0.8077999955276027
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.26220000290777534,
+          "P95Ms": 17.682799996691756,
+          "P99Ms": 24.838900004397146,
+          "MaxMs": 529.2563999973936
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.5122999937157147,
+          "P95Ms": 17.189299993333407,
+          "P99Ms": 25.120399994193576,
+          "MaxMs": 25.572200000169687
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Baseline-Poll1-Pair1.json",
+      "Sha256": "bfb5c60b25db03723ec48a0d9df5c409d6d82dae36d80dd92c9b1ff0a4f2c061"
+    },
+    {
+      "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+      "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.9046499981195666,
+        "P95Ms": 15.75839999713935,
+        "P99Ms": 24.89449999120552,
+        "MaxMs": 26.641800010111183
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.3260500088799745,
+        "P95Ms": 0.566399990930222,
+        "P99Ms": 0.6468000065069646,
+        "MaxMs": 0.8214999979827553
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.2874999918276444,
+          "P95Ms": 15.620899997884408,
+          "P99Ms": 24.768199989921413,
+          "MaxMs": 526.4133000018774
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.5319999982020818,
+          "P95Ms": 15.392799992696382,
+          "P99Ms": 24.55079999344889,
+          "MaxMs": 26.173599995672703
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Baseline-Poll1-Pair2.json",
+      "Sha256": "fa5fa9099e7276e07471a49d4a38ed0df5de278d71b66e8a73b2468da572f515"
+    },
+    {
+      "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+      "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8564499948988669,
+        "P95Ms": 18.00579999689944,
+        "P99Ms": 25.796500005526468,
+        "MaxMs": 26.705399999627843
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.3161999993608333,
+        "P95Ms": 0.557100007426925,
+        "P99Ms": 0.5861000099685043,
+        "MaxMs": 0.8099999977275729
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.2815999905578792,
+          "P95Ms": 17.930799993337132,
+          "P99Ms": 25.30369999294635,
+          "MaxMs": 523.6373999941861
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.5244999993010424,
+          "P95Ms": 17.943999991985038,
+          "P99Ms": 25.51980000862386,
+          "MaxMs": 26.150799996685237
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Baseline-Poll1-Pair3.json",
+      "Sha256": "95869ec71a8d8a50a6e9a191f2126ec75634afe4a6c2adecf117180a71e7543c"
+    },
+    {
+      "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+      "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8084999935817905,
+        "P95Ms": 16.272199995000847,
+        "P99Ms": 23.980199985089712,
+        "MaxMs": 25.828499987255782
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.35239999124314636,
+        "P95Ms": 0.5517999961739406,
+        "P99Ms": 0.5841999955009669,
+        "MaxMs": 0.712199995177798
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.21370001195464283,
+          "P95Ms": 15.669500004150905,
+          "P99Ms": 23.351199997705407,
+          "MaxMs": 521.7308999999659
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.4532000020844862,
+          "P95Ms": 15.91770000231918,
+          "P99Ms": 23.419499993906356,
+          "MaxMs": 25.587999989511445
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Baseline-Poll16-Pair1.json",
+      "Sha256": "a06c35fcd35024f3d0b7e6bc719700bcd5b6e7e7870a4602932db8714fc0be48"
+    },
+    {
+      "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+      "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8462500045425259,
+        "P95Ms": 18.08010000968352,
+        "P99Ms": 24.244300002465025,
+        "MaxMs": 25.802100004511885
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.3351499981363304,
+        "P95Ms": 0.5710000114049762,
+        "P99Ms": 0.6132000125944614,
+        "MaxMs": 0.8680000028107315
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.23910000163596123,
+          "P95Ms": 17.693700006930158,
+          "P99Ms": 23.81910000985954,
+          "MaxMs": 521.8262000125833
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.4823500057682395,
+          "P95Ms": 17.554100006236695,
+          "P99Ms": 24.061699994490482,
+          "MaxMs": 25.55989999382291
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Baseline-Poll16-Pair2.json",
+      "Sha256": "2f960b4c7e5c80c5b077a5996f04469c8e0df693d905ad62562adafd3d47884f"
+    },
+    {
+      "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+      "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8592500016675331,
+        "P95Ms": 16.308799997204915,
+        "P99Ms": 23.870199991506524,
+        "MaxMs": 25.876299987430684
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.3560499972081743,
+        "P95Ms": 0.5606999911833555,
+        "P99Ms": 0.6070999952498823,
+        "MaxMs": 0.7194000063464046
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.2403999969828874,
+          "P95Ms": 15.967499988619238,
+          "P99Ms": 23.649099995964207,
+          "MaxMs": 505.00319999991916
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.48424999840790406,
+          "P95Ms": 15.69990000280086,
+          "P99Ms": 23.301299996091984,
+          "MaxMs": 25.731099987751804
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Baseline-Poll16-Pair3.json",
+      "Sha256": "1ecdf8e7abdde26466e28da27b8a3fd9bcfcd27702a5cea6462fd4fa4440e04c"
+    },
+    {
+      "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+      "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8069000032264739,
+        "P95Ms": 15.650800007279031,
+        "P99Ms": 22.694800005410798,
+        "MaxMs": 26.29720000550151
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.2635000055306591,
+        "P95Ms": 0.5585000035353005,
+        "P99Ms": 0.5915000074310228,
+        "MaxMs": 0.9116000001085922
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.2663000050233677,
+          "P95Ms": 15.161800009082071,
+          "P99Ms": 23.29460000328254,
+          "MaxMs": 518.6232999985805
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.5108500045025721,
+          "P95Ms": 15.40720000048168,
+          "P99Ms": 22.508899986860342,
+          "MaxMs": 26.117999994312413
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Candidate-Poll1-Pair1.json",
+      "Sha256": "911017ccece2338d0a1310c63b43a6326d3bd9e89dd117ee180fa78c7efcac2d"
+    },
+    {
+      "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+      "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8896999934222549,
+        "P95Ms": 17.045500004314817,
+        "P99Ms": 24.489000003086403,
+        "MaxMs": 25.79019998665899
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.3310999964014627,
+        "P95Ms": 0.5643999902531505,
+        "P99Ms": 0.6068000075174496,
+        "MaxMs": 0.8662999898660928
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.2753000007942319,
+          "P95Ms": 16.698499995982274,
+          "P99Ms": 24.273100003483705,
+          "MaxMs": 518.3864999999059
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.5207000067457557,
+          "P95Ms": 16.462700004922226,
+          "P99Ms": 24.108199999318458,
+          "MaxMs": 25.396699988050386
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Candidate-Poll1-Pair2.json",
+      "Sha256": "ed721263dfd545a4f651deae90f4b66bb9f67235f9768d9ce493dfc0e1d88afe"
+    },
+    {
+      "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+      "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8301499983645044,
+        "P95Ms": 16.54189999680966,
+        "P99Ms": 22.456100006820634,
+        "MaxMs": 25.414199990336783
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.35600000410340726,
+        "P95Ms": 0.5477999948197976,
+        "P99Ms": 0.5933999927947298,
+        "MaxMs": 1.181600004201755
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "1"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.2195999986724928,
+          "P95Ms": 17.187900011776946,
+          "P99Ms": 21.900399995502084,
+          "MaxMs": 524.6615999931237
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.4641999985324219,
+          "P95Ms": 15.715499990619719,
+          "P99Ms": 22.05600000161212,
+          "MaxMs": 25.20859999640379
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Candidate-Poll1-Pair3.json",
+      "Sha256": "c8abf023053cd3de2c069c9974cbf09a06c5eff0f247f11cbb3ba6f771e2e2a4"
+    },
+    {
+      "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+      "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.7660999981453642,
+        "P95Ms": 19.31950000289362,
+        "P99Ms": 25.51560000574682,
+        "MaxMs": 26.94909999263473
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.2574499958427623,
+        "P95Ms": 0.5437000072561204,
+        "P99Ms": 0.5795999895781279,
+        "MaxMs": 0.916499993763864
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.21779999951831996,
+          "P95Ms": 19.577400002162904,
+          "P99Ms": 25.052600001799874,
+          "MaxMs": 522.418699998525
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.45685000077355653,
+          "P95Ms": 19.0848000056576,
+          "P99Ms": 25.200900010531768,
+          "MaxMs": 26.427000004332513
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Candidate-Poll16-Pair1.json",
+      "Sha256": "5ca1cf953be748ef4c622d34ce39dda4f8c4a91059ebccfd9990ab18601d2941"
+    },
+    {
+      "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+      "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.799149987869896,
+        "P95Ms": 15.518799991696142,
+        "P99Ms": 24.324300000444055,
+        "MaxMs": 26.02489998389501
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.3004000027431175,
+        "P95Ms": 0.5532999930437654,
+        "P99Ms": 0.5866999999852851,
+        "MaxMs": 1.0111999872606248
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.23130000045057386,
+          "P95Ms": 15.106000006198883,
+          "P99Ms": 24.31000000797212,
+          "MaxMs": 518.3599999872968
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.47759999870322645,
+          "P95Ms": 15.320300008170307,
+          "P99Ms": 24.133999992045574,
+          "MaxMs": 25.63049999298528
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Candidate-Poll16-Pair2.json",
+      "Sha256": "9b59141bad5e34bc5b1723259d212921c3ae04c59132ce1a7d6db393c18a54ce"
+    },
+    {
+      "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+      "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+      "Clock": {
+        "Implementation": "QueryPerformanceCounter()",
+        "ResolutionSeconds": 1e-7
+      },
+      "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+      "Seconds": 5,
+      "Planned": 500,
+      "Admitted": 500,
+      "Rejected": 0,
+      "Failed": 0,
+      "EndToEnd": {
+        "Samples": 500,
+        "MedianMs": 0.8096999954432249,
+        "P95Ms": 18.811499990988523,
+        "P99Ms": 24.880299999495037,
+        "MaxMs": 26.184999995166436
+      },
+      "Queue": {
+        "Samples": 500,
+        "MedianMs": 0.2773999949567951,
+        "P95Ms": 0.5482999986270443,
+        "P99Ms": 0.585400004638359,
+        "MaxMs": 0.7624999998370185
+      },
+      "Attribution": {
+        "DriverSha256": "826ec21405b696e8fe66268aa1a62a1278b1ac3249dcd0474c39efde95f7b0f1",
+        "Invocations": [
+          {
+            "Executable": "LuiHeadlessHost.exe",
+            "AdditionalArguments": [
+              "--poll-ms",
+              "16"
+            ]
+          }
+        ],
+        "ClientTcpConnect": {
+          "Samples": 503,
+          "MedianMs": 0.25159999495372176,
+          "P95Ms": 18.216700002085418,
+          "P99Ms": 24.803399996017106,
+          "MaxMs": 528.8751000043703
+        },
+        "ClientSendToBody": {
+          "Samples": 500,
+          "MedianMs": 0.49664999824017286,
+          "P95Ms": 18.45250000769738,
+          "P99Ms": 24.37159999681171,
+          "MaxMs": 25.758900010259822
+        },
+        "Limitations": [
+          "Identical instrumentation on baseline/candidate is required.",
+          "Client connection time is one component; send-to-body still includes transport, parsing, projection and owner delivery.",
+          "No database, TLS, physical presentation, process-memory or sustained-service qualification."
+        ]
+      },
+      "File": "Windows-Candidate-Poll16-Pair3.json",
+      "Sha256": "c5a745edafff6e0a473cb68f4d9568a7bfb67bdf293cbae1b140430bec352a44"
+    }
+  ],
+  "Caveats": [
+    "Original Windows host executable not recovered; exact baseline source rebuilt against frozen original runtime DLL.",
+    "Initial 30-second Windows p95 +22.8% remains open; short controls do not erase it.",
+    "Measured attribution wrapper also added poll argument to Linux uname metadata before workload; host invocation unchanged by subsequent driver-only correction.",
+    "Fresh Windows OS recipient not available; relocation check does not substitute.",
+    "TLS/secret rotation/lost commit/server restart/large field/RSS and sustained CAD qualification remain open.",
+    "Native Windows/GTK presentation, AT, DPI/text-scale, memory and GTK tail gates unchanged."
+  ]
+}

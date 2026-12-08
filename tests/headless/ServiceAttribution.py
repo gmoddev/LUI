@@ -24,6 +24,7 @@ def Main():
     assert 1 <= Poll <= 1000
     del Arguments[Index:Index + 2]
     Output = pathlib.Path(Arguments[Arguments.index("--output") + 1])
+    HostName = pathlib.Path(Arguments[Arguments.index("--host") + 1]).name
     Path = pathlib.Path(__file__).with_name("ServicePreflight.py")
     Spec = importlib.util.spec_from_file_location("PreservedServicePreflight", Path)
     Probe = importlib.util.module_from_spec(Spec)
@@ -43,8 +44,9 @@ def Main():
                 Durations.append((time.perf_counter() - Started) * 1000)
 
     def Launch(Command, *Positional, **Keywords):
-        Command = [*Command, "--poll-ms", str(Poll)]
-        Invocations.append({"Executable": pathlib.Path(Command[0]).name, "AdditionalArguments": ["--poll-ms", str(Poll)]})
+        if pathlib.Path(Command[0]).name == HostName:
+            Command = [*Command, "--poll-ms", str(Poll)]
+            Invocations.append({"Executable": HostName, "AdditionalArguments": ["--poll-ms", str(Poll)]})
         return Popen(Command, *Positional, **Keywords)
 
     def Collect(Values):
