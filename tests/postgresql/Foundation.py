@@ -40,11 +40,16 @@ def Main():
     def Save(): Options.output.write_text(json.dumps(Report, indent=2))
     def SQL(Text):
         return Oracle.SQL(Text)
-    def Case(Name, Body, Config=None, Check=None, **Arguments):
-        Value = Bundle.Run(Program(Body), Config or Profile, Configure=Configure, **Arguments)
+    def Case(Name, Body, Config=None, Check=None, VmBudget=None, **Arguments):
+        def ConfigureCase(Project):
+            Configure(Project)
+            if VmBudget:
+                File=Project/'lui.json';Manifest=json.loads(File.read_text());Manifest['Sandbox']=VmBudget;File.write_text(json.dumps(Manifest))
+        Value = Bundle.Run(Program(Body), Config or Profile, Configure=ConfigureCase, **Arguments)
         Passed = Value['Exit'] == 0 and Value['TypesExit'] == 0 and 'NativeResources=0' in Value['Stdout'] and bool(Value['Records'])
         if Check: Passed = Passed and Check(Value)
         Value.update(Name=Name, Passed=Passed)
+        if VmBudget:Value['VmBudget']=VmBudget
         Value['Profile']={K:V for K,V in (Config or Profile).items() if K!='PasswordFile'}
         Report['Cases'].append(Value)
         Save()
@@ -58,7 +63,7 @@ Record({Ok=true});Pool:Close() end)""")
     for Name, Statement in [('row-limit', 'SELECT generate_series(1,100)'), ('field-limit', "SELECT repeat('x',1048576)")]:
         Config = copy.deepcopy(Profile); Config.update(MaxRows=4, MaxResultBytes=4096)
         Case(Name, "Pool:Query(" + json.dumps(Statement) + ",{},function(R,E) assert(not E and not R.Ok and R.Code=='ResultLimit'); Pool:Query('SELECT 8',{},function(V,F) assert(not F and V.Ok and V.Rows[1][1]=='8');Record({Ok=true,Code=R.Code});Pool:Close() end) end)", Config)
-    Case('large-ascii-bounded-result', "Pool:Query(\"SELECT repeat('x',262144)\",{},function(R,E) assert(not E and R.Ok and #R.Rows[1][1]==262144);Record({Ok=true,Bytes=#R.Rows[1][1]});Pool:Close() end)")
+    Case('large-ascii-bounded-result', "Pool:Query(\"SELECT repeat('x',262144)\",{},function(R,E) assert(not E and R.Ok and #R.Rows[1][1]==262144);Record({Ok=true,Bytes=#R.Rows[1][1]});Pool:Close() end)",VmBudget={'MaxMemoryBytes':16777216,'MaxInterrupts':10000000})
     Config=copy.deepcopy(Profile);Config['MaxResultBytes']=4096
     Case('escaped-result-still-bounded', "Pool:Query('SELECT repeat(chr(1),1024)',{},function(R,E) assert(not E and not R.Ok and R.Code=='ResultLimit');Pool:Query('SELECT 8',{},function(V,F) assert(not F and V.Ok);Record({Ok=true,Code=R.Code});Pool:Close() end) end)",Config)
     with socket.socket() as Reservation:
