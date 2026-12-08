@@ -9,23 +9,31 @@ int Failures = 0;
 void Check(bool Condition, const char* Message) {
     if (!Condition) { ++Failures; std::fprintf(stderr, "[LUI:NativeRuntimeTest] %s\n", Message); }
 }
-struct Context { LuiNativeHostV2 Host{sizeof(LuiNativeHostV2), 2}; int Starts = 0, Stops = 0, Destroyed = 0; LuiNativeIdV2 LastRequest{}; };
+struct Context { LuiNativeHostV2 Host{sizeof(LuiNativeHostV2), 2}; int Starts = 0, Stops = 0, Destroyed = 0, Closed = 0; LuiNativeIdV2 LastRequest{}; };
 void LUI_CALL Start(void* Pointer, LuiNativeIdV2 Request, uint32_t Method, LuiNativeIdV2 Input, LuiNativeIdV2) {
     auto& Value = *static_cast<Context*>(Pointer); ++Value.Starts; Value.LastRequest = Request;
     if (Method == 1) return;
+    if (Method == 2) {
+        LuiNativeIdV2 Handle{};
+        const auto Status=Value.Host.CreateHandle(Value.Host.Session,1,&Handle);
+        Value.Host.Complete(Value.Host.Session,Request,Status,{},Handle);
+        if(Handle.Value)Value.Host.ReleaseHandle(Value.Host.Session,Handle);
+        return;
+    }
     Value.Host.Emit(Value.Host.Session, Request, Input);
     Value.Host.Complete(Value.Host.Session, Request, 0, Input, {});
 }
 void LUI_CALL Cancel(void*, LuiNativeIdV2) {}
-void LUI_CALL Close(void*, LuiNativeIdV2, uint32_t) {}
+void LUI_CALL Close(void* Pointer, LuiNativeIdV2, uint32_t) {++static_cast<Context*>(Pointer)->Closed;}
 void LUI_CALL Stop(void* Pointer) { ++static_cast<Context*>(Pointer)->Stops; }
 uint32_t LUI_CALL Poll(void*) { return 1; }
 void LUI_CALL Destroy(void* Pointer) { ++static_cast<Context*>(Pointer)->Destroyed; }
 const LuiNativeMethodV2 Methods[] = {
     {sizeof(LuiNativeMethodV2), 2, "Echo", 1024, 1024, 0, 0, 30000, 0},
-    {sizeof(LuiNativeMethodV2), 2, "Hold", 1024, 1024, 0, 0, 30000, 0}
+    {sizeof(LuiNativeMethodV2), 2, "Hold", 1024, 1024, 0, 0, 30000, 0},
+    {sizeof(LuiNativeMethodV2), 2, "Make", 1, 1, 0, 1, 30000, 0}
 };
-const LuiNativeServiceV2 Service{sizeof(LuiNativeServiceV2), 2, "OwnerProof", Methods, 2, 0, LUI_CAPABILITY_HOST_SERVICES, 1, 0};
+const LuiNativeServiceV2 Service{sizeof(LuiNativeServiceV2), 2, "OwnerProof", Methods, 3, 1, LUI_CAPABILITY_HOST_SERVICES, 1, 0};
 const LuiNativeProviderV2 Provider{sizeof(LuiNativeProviderV2), 2, Start, Cancel, Close, Stop, Poll, Destroy};
 LuiRuntime* Create(LuiNativeDomainV2* Domain) {
     LuiDiagnosticPolicyV1 Policy{sizeof(Policy), 1, LUI_DIAGNOSTICS_DEVELOPMENT, 0};
@@ -80,6 +88,25 @@ void OwnerProof() {
     Runtime = Create(Domain); Context Replacement;
     Check(Lui_RegisterNativeServiceV2(Runtime, &Service, &Provider, &Replacement, &Replacement.Host) == 0, "replacement generation admission");
     Lui_Destroy(Runtime); Lui_ReleaseNativeDomainV2(Domain);
+}
+void ClosedHandleCredits() {
+    auto* Domain=Lui_CreateNativeDomainV2();auto* Runtime=Create(Domain);Context Value;
+    Check(Lui_RegisterNativeServiceV2(Runtime,&Service,&Provider,&Value,&Value.Host)==0,"closed-handle fixture registration");
+    Run(Runtime,"ClosedHandles={}; MadeHandles=0");
+    for(int Index=0;Index<256;++Index) {
+        Run(Runtime,"app:GetService('OwnerProof'):Make(buffer.create(0),nil,function(_,Handle,Failure)\n"
+            " if Failure then return end; assert(Handle); assert(Handle:Close() and Handle:Close());\n"
+            " assert(Handle==Handle); if #ClosedHandles>0 then assert(Handle~=ClosedHandles[#ClosedHandles]) end;\n"
+            " table.insert(ClosedHandles,Handle); MadeHandles+=1\nend)");
+        Lui_Pump(Runtime);Lui_Pump(Runtime);
+    }
+    // Keep every closed userdata reachable. Native cleanup must not depend on GC.
+    Run(Runtime,"assert(MadeHandles==256 and #ClosedHandles==256); for _,Handle in ClosedHandles do assert(Handle:Close()) end");
+    LuiNativeStatsV2 Stats{sizeof(Stats),2};Lui_GetNativeStatsV2(Domain,&Stats);
+    Check(Stats.Handles==0 && Value.Closed==256,"explicit close releases owned credits before userdata GC");
+    Lui_Destroy(Runtime);Lui_PumpNativeDomainV2(Domain);Lui_GetNativeStatsV2(Domain,&Stats);
+    Check(!Stats.Handles && !Stats.Sessions && !Stats.Requests,"closed handle tombstones retire without double release");
+    Lui_ReleaseNativeDomainV2(Domain);
 }
 void CrossProviderOrdering(bool WorkerSettlement) {
     auto* Domain = Lui_CreateNativeDomainV2(); auto* Runtime = Create(Domain); Context A,B;
@@ -196,8 +223,9 @@ void RustQuarantine(const char* Path) {
 }
 }
 int main(int Count, char** Arguments) {
-    if (Count == 3 && std::string(Arguments[1]) == "--quarantine") RustQuarantine(Arguments[2]);
-    else { OwnerProof(); HostRetirement(); CrossProviderOrdering(false); CrossProviderOrdering(true); if (Count == 2) RustProof(Arguments[1]); }
+    if (Count == 2 && std::string(Arguments[1]) == "--closed-handles-only") ClosedHandleCredits();
+    else if (Count == 3 && std::string(Arguments[1]) == "--quarantine") RustQuarantine(Arguments[2]);
+    else { OwnerProof(); ClosedHandleCredits(); HostRetirement(); CrossProviderOrdering(false); CrossProviderOrdering(true); if (Count == 2) RustProof(Arguments[1]); }
     if (!Failures) std::puts("[LUI:NativeRuntimeTest] owner delivery, managed handles, redaction and generation cleanup passed");
     return Failures ? 1 : 0;
 }

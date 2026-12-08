@@ -43,6 +43,11 @@ Module evaluation cannot call these effectful methods.
 `NativeRequest:Cancel()` returns whether cancellation won and a fixed status.
 It does not undo side effects or stop a worker. First settlement wins. Managed
 handles offer idempotent `Close()` while owned; closing invalidates future use.
+Explicit close releases the Luau userdata's owned native reference without waiting
+for garbage collection. Closed userdata retain their identity and repeated-close
+behavior. Provider/in-flight references still retire through the existing owner
+pump; close does not force-unload work. Raw ABI clients continue to balance their
+own RetainHandle/ReleaseHandle calls separately from CloseNativeHandle.
 They expose no IDs, native pointers or toolkit objects to ordinary Luau. Cross-
 provider, forged, closed and stale handles fail validation.
 

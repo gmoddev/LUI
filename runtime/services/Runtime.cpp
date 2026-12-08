@@ -30,7 +30,7 @@ const char* ErrorName(uint32_t Code) {
 int Raise(lua_State* State, uint32_t Code) {
     luaL_error(State, "[LUI:NativeService] %s", ErrorName(Code)); return 0;
 }
-struct NativeValue { LuiNativeHostV2 Host; LuiNativeIdV2 Id; };
+struct NativeValue { LuiNativeHostV2 Host; LuiNativeIdV2 Id; bool HandleReference=false, Closed=false; };
 NativeValue* CheckValue(lua_State* State, int Index, int Tag) {
     auto* Value = static_cast<NativeValue*>(lua_touserdatatagged(State, Index, Tag));
     if (!Value) luaL_error(State, "[LUI:NativeService] InvalidArgument");
@@ -38,7 +38,17 @@ NativeValue* CheckValue(lua_State* State, int Index, int Tag) {
 }
 int Close(lua_State* State) {
     CheckModuleEffect(State); auto* Value = CheckValue(State, 1, HandleTag);
-    const auto Status = Lui_CloseNativeHandleV2(Value->Host.Session, Value->Id);
+    const auto Status = Value->Closed ? LUI_NATIVE_OK : Lui_CloseNativeHandleV2(Value->Host.Session, Value->Id);
+    if (!Status) {
+        Value->Closed=true;
+        // Closing releases this userdata's owned reference deterministically.
+        // Preserve the ID as an identity tombstone, and let admitted native work
+        // retain its own references until the existing owner retirement path.
+        if (Value->HandleReference) {
+            Value->HandleReference=false;
+            Value->Host.ReleaseHandle(Value->Host.Session,Value->Id);
+        }
+    }
     lua_pushboolean(State, Status == 0); return 1;
 }
 int Cancel(lua_State* State) {
@@ -73,11 +83,11 @@ int ValueEqual(lua_State* State) {
 }
 void DestroyHandle(lua_State*, void* Pointer) {
     auto* Value = static_cast<NativeValue*>(Pointer);
-    if (Value->Id.Value) Value->Host.ReleaseHandle(Value->Host.Session, Value->Id);
+    if (Value->HandleReference && Value->Id.Value) Value->Host.ReleaseHandle(Value->Host.Session, Value->Id);
 }
 NativeValue* PushValue(lua_State* State, int Tag, const char* Meta, const LuiNativeHostV2& Host, LuiNativeIdV2 Id) {
     auto* Value = static_cast<NativeValue*>(lua_newuserdatatagged(State, sizeof(NativeValue), Tag));
-    *Value = {Host, Id}; lua_getfield(State, LUA_REGISTRYINDEX, Meta); lua_setmetatable(State, -2); return Value;
+    *Value = {Host, Id, Tag==HandleTag && Id.Value!=0, false}; lua_getfield(State, LUA_REGISTRYINDEX, Meta); lua_setmetatable(State, -2); return Value;
 }
 int Call(lua_State* State) {
     CheckModuleEffect(State);
