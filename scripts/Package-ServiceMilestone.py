@@ -92,7 +92,7 @@ def Main():
                 Parser.error("Private dependency tree lacks libpq.dll")
             for File in Dlls:
                 shutil.copy2(File, Native / File.name)
-            Notice = Dependency / "doc" / "license"
+            Notice = Dependency / "server_license.txt"
             DependencyRecord = {"Source": "EDB PostgreSQL 18.7-1 binary archive", "PrivateDlls": sorted(File.name for File in Dlls)}
         else:
             Library = (Dependency / "usr/lib/x86_64-linux-gnu/libpq.so.5").resolve()
@@ -106,6 +106,8 @@ def Main():
         Destination = Sdk / "THIRD-PARTY-LICENSES"
         Destination.mkdir(exist_ok=True)
         shutil.copy2(Notice, Destination / "PostgreSQL.txt")
+        if Windows:
+            shutil.copy2(Dependency / "commandlinetools_3rd_party_licenses.txt", Destination / "PostgreSQLClientDependencies.txt")
     for Name in ("Service", "Json", *(('PostgreSQL',) if Enabled else ())):
         Source = Root / "libraries" / Name
         _, Modules = Libraries.GetFiles(Source)

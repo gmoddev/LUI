@@ -67,7 +67,7 @@ def Main():
              "Scope": "Private library/headers/notices only; no installer or archived executable was run"}
     Record.write_text(json.dumps(Value, indent=2))
     print(json.dumps({Key: Value[Key] for Key in ("ArchiveSha256", "ArchiveBytes", "ExtractedBytes", "Scope")}))
-    print(json.dumps([Item["Path"] for Item in Files if any(Word in Item["Path"].lower() for Word in ("license", "copyright", "licence"))]))
+    print(json.dumps([Item["Path"] for Item in Files if Item["Path"].count("/")==1 and any(Word in Item["Path"].lower() for Word in ("license", "copyright", "licence"))]))
 
 
 if __name__ == "__main__":

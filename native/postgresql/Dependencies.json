@@ -16,6 +16,7 @@
   },
   "WindowsX64": {
     "Url": "https://get.enterprisedb.com/postgresql/postgresql-18.7-1-windows-x64-binaries.zip",
-    "Admission": "Await exact archive digest and private DLL dependency inventory; never run the installer"
+    "Sha256": "ead0bbc27fb678fa24dcf86b738981323042abd073c744103bf7f3aed23f9a33",
+    "Admission": "Exact archive captured; private DLL inventory and native/recipient qualification remain required; never run the installer"
   }
 }
