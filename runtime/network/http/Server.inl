@@ -24,18 +24,25 @@ struct HostedSession {
     HostedSession(NetworkContext* Network, std::shared_ptr<HostedServer> Server,
         std::shared_ptr<NetworkConnection> Connection)
         : Network(Network), Server(std::move(Server)), Connection(std::move(Connection)), Deadline(Network->Io),
-          Slots(Network->HostedSlots) {
+          Slots(Network->HostedSlots), ActiveCounter(Network->HttpActiveSlots), ReservationCounter(Network->HttpReservedBytes) {
         LocalAddress=this->Connection->LocalAddress;RemoteAddress=this->Connection->RemoteAddress;
         LocalPort=this->Connection->LocalPort;RemotePort=this->Connection->RemotePort;
-        ++*Slots; ++this->Server->Slots;
+        if(Network->Runtime->NetworkResourcesConfigured)
+            ReservedBytes=2ull*this->Server->MaxBody+2ull*this->Server->MaxResponse+2*1024*1024;
+        *ReservationCounter+=ReservedBytes;
+        ++*Slots; ++*ActiveCounter; ++this->Server->Slots;
     }
-    ~HostedSession() { --*Slots; --Server->Slots; }
+    void RetireHttp() noexcept {if(Open.exchange(false)) --*ActiveCounter;}
+    ~HostedSession() { RetireHttp();*ReservationCounter-=ReservedBytes;--*Slots; --Server->Slots; }
+    uint64_t ReservedBytes=0;
     NetworkContext* Network;
     std::shared_ptr<HostedServer> Server;
     std::shared_ptr<NetworkConnection> Connection;
     std::shared_ptr<Lui::Tls::Stream> Tls;
     asio::steady_timer Deadline;
     std::shared_ptr<std::atomic<size_t>> Slots;
+    std::shared_ptr<std::atomic<size_t>> ActiveCounter;
+    std::shared_ptr<std::atomic<uint64_t>> ReservationCounter;
     uint64_t Id = 0;
     std::atomic<bool> Open{true};
     std::unique_ptr<Lui::Http::Parser> Parser;
@@ -59,6 +66,7 @@ static void CloseHosted(const std::shared_ptr<HostedSession>& Session) noexcept 
         Session->State=HostedSession::Phase::Closed;Session->Network->Sessions.erase(Session->Id);return;
     }
     if (!Session->Open.exchange(false)) return;
+    --*Session->ActiveCounter;
     Session->State=HostedSession::Phase::Closed;
     try { Session->Deadline.cancel(); } catch(...) {}
     ErrorCode Error;
@@ -176,7 +184,7 @@ static void ReadHosted(const std::shared_ptr<HostedSession>& Session) {
     else Session->Connection->Socket.async_read_some(asio::buffer(Session->Buffer), std::move(Handler));
 }
 static void BeginHostedRequest(const std::shared_ptr<HostedSession>& Session) {
-    if (!Session->Open || !Session->Server->Open) { CloseHosted(Session); return; }
+    if (!Session->Open || !Session->Server->Open || Session->Network->Draining) { CloseHosted(Session); return; }
     Lui::Http::Limits Bounds;
     Bounds.BodyBytes = Session->Server->MaxBody;
     Session->Parser = std::make_unique<Lui::Http::Parser>(Lui::Http::MessageKind::Request, Bounds, "GET", bool(Session->Server->WebSocketPolicies));
@@ -191,17 +199,23 @@ static void BeginHostedRequest(const std::shared_ptr<HostedSession>& Session) {
     else ReadHosted(Session);
 }
 static void AcceptHosted(const std::shared_ptr<HostedServer>& Server, size_t Index) {
-    if (!Server->Open || !Server->Started) return;
+    if (!Server->Open || !Server->Started || Server->Network->Draining) return;
     auto Connection = std::make_shared<NetworkConnection>(Server->Network->Io);
     Server->Listener->Acceptors[Index]->async_accept(Connection->Socket,
         HostedServerGuard(Server,[Server, Connection, Index](const ErrorCode& Error) {
-            if (!Server->Open) return;
+            if (!Server->Open || Server->Network->Draining) {ErrorCode CloseError;Connection->Socket.close(CloseError);return;}
             if (Error) {
                 // Terminal accept failure closes the listener rather than spinning on an error.
                 AbortHostedServer(Server);
                 return;
             }
-            if (Server->Slots >= Server->MaxConnections || *Server->Network->HostedSlots >= 32) {
+            const auto& Resources=Server->Network->Runtime->NetworkResources;
+            const uint64_t Reservation=2ull*Server->MaxBody+2ull*Server->MaxResponse+2*1024*1024;
+            const uint64_t Reserved=*Server->Network->HttpReservedBytes;
+            const bool Full=Server->Network->Runtime->NetworkResourcesConfigured &&
+                (Reservation>Resources.MaxHttpReservedBytes || Reserved>Resources.MaxHttpReservedBytes-Reservation);
+            if (Server->Slots >= Server->MaxConnections || *Server->Network->HostedSlots >= Resources.MaxHttpConnections || Full) {
+                ++Server->Network->RejectedHttp;
                 // No request/response was admitted. Abort rather than leaving a graceful
                 // disconnect in the background while an excess peer is still writing.
                 ErrorCode CloseError;
@@ -246,7 +260,8 @@ static int CreateServer(lua_State* State) {
     auto Server = std::make_shared<HostedServer>();
     Server->Network = Network;
     Server->TimeoutMs = static_cast<unsigned>(HttpNumber(State, 2, "TimeoutMs", 10000, 1, 60000));
-    Server->MaxConnections = HttpNumber(State, 2, "MaxConnections", 16, 1, 32);
+    const auto PerServer=Runtime->NetworkResources.MaxHttpConnectionsPerServer;
+    Server->MaxConnections = HttpNumber(State, 2, "MaxConnections", Runtime->NetworkResourcesConfigured?PerServer:std::min<uint32_t>(16,PerServer), 1, PerServer);
     Server->MaxBody = HttpNumber(State, 2, "MaxRequestBytes", 1024 * 1024, 0, 8 * 1024 * 1024);
     Server->MaxResponse = HttpNumber(State, 2, "MaxResponseBytes", 1024 * 1024, 0, 8 * 1024 * 1024);
     lua_getfield(State, 2, "TLS");
@@ -534,20 +549,20 @@ static void PrepareHostedWebSocket(LuiRuntime* Runtime,const std::shared_ptr<Hos
     std::shared_ptr<WebSocketConnection> Socket;
     try {
         auto Limits=GetWebSocketState(Runtime);const auto& Policy=*Session->UpgradePolicy;
-        const uint64_t Reserved=3ull*Policy.MaxQueue+2ull*Policy.MaxMessage+512*1024;
+        const uint64_t Reserved=3ull*Policy.MaxQueue+2ull*Policy.MaxMessage+512*1024+256ull*(Policy.MaxMessages>16?Policy.MaxMessages-16:0);
         if(Limits->LiveConnections>=Limits->MaxConnections || Reserved>Limits->MaxReservedBytes || Limits->ReservedBytes>Limits->MaxReservedBytes-Reserved ||
             Session->Network->NextId<=0 || Session->Network->NextId==2147483647) {
         ++Limits->Rejected;asio::post(Session->Network->Io,HostedGuard(Session,[Session]{HostedStatus(Session,503,"Service Unavailable");}));return;
         }
         CheckWebSocketFault(Limits,8);
-        Socket=std::make_shared<WebSocketConnection>(Session->Network);Socket->Id=Session->Network->NextId++;
+        Socket=std::make_shared<WebSocketConnection>(Session->Network,Policy.MaxMessages);Socket->Id=Session->Network->NextId++;
         Socket->Reservation=std::make_shared<WebSocketReservation>(Limits,Reserved);Socket->ServerRole=true;
         Socket->HostedLease=Session;
         std::weak_ptr<HostedSession> Weak=Session;
         Socket->HostedClosed=[Weak]() noexcept {
             if(auto Session=Weak.lock()) {
                 try{Session->Deadline.cancel();}catch(...){}
-                Session->Open=false;
+                Session->RetireHttp();
                 ErrorCode Error;if(Session->Connection)Session->Connection->Socket.close(Error);
                 if(Session->State!=HostedSession::Phase::Upgraded)Session->State=HostedSession::Phase::Closed;
                 Session->Network->Sessions.erase(Session->Id);
@@ -574,7 +589,7 @@ static void PrepareHostedWebSocket(LuiRuntime* Runtime,const std::shared_ptr<Hos
             CheckWebSocketFault(Socket->Reservation->State,9);
             auto Complete=WebSocketGuard(Socket,[Session,Socket](const ErrorCode& Error,size_t) {
                 if(Error || !Session->Open || !Session->Server->Open || Socket->Phase==3){FinishWebSocket(Socket,"[LUI:WebSocket] Canceled");return;}
-                Session->Deadline.cancel();Session->Open=false;Session->State=HostedSession::Phase::Upgraded;
+                Session->Deadline.cancel();Session->RetireHttp();Session->State=HostedSession::Phase::Upgraded;
                 Socket->ServerReady=true;Socket->Phase=1;Socket->LastActivity=std::chrono::steady_clock::now();
                 NetworkCompletion Completion;Completion.Type=NetworkCompletion::Kind::HostedWebSocket;Completion.Session=Session;Completion.WebSocket=Socket;
                 Queue(Session->Network->Runtime,std::move(Completion));

@@ -59,6 +59,24 @@ or a 12-hour service/operational acceptance pass. See [service foundations](SERV
 
 ## Owned native services
 
+The service/resource slice adds `LuiNetworkResourceTests`, `LuiServiceHostTests`
+and `LuiServiceWebSocketTests`. Build `LuiTypeCheck` alongside the host for the
+public-wrapper check. The original ServicePreflight.py remains unchanged;
+ServiceAttribution.py accepts the same arguments plus `--poll-ms` and records
+the override/instrumentation separately. Repeat baseline/candidate controls on
+the same worker before attributing a small latency difference.
+
+The optional PostgreSQL adapter is built with `-DLUI_POSTGRESQL=ON` and a trusted
+libpq 17+ development dependency. Exact development pins are recorded in
+`native/postgresql/Dependencies.json`. Qualify it against a task-owned disposable
+loopback server with `tests/postgresql/Qualification.py <host> <port> <report>
+[checker] [project-tool]`; the fixture uses a synthetic credential and creates
+and drops its own `qualification` table. Never aim it at an existing database.
+The project tool's `--types <lui.json> <LUI.d.luau>` emits the existing merger's
+effective project declarations without executing code or loading a provider.
+Provider conformance is independent from CAD integration, TLS/secret/operations
+and native presentation qualification. See [the evidence report](INFRASTRUCTURE-IMPLEMENTATION.md).
+
 Enable the Rust proof as described in [BUILD.md](BUILD.md). Native service tests
 cover ownership, quotas, cancellation/settlement races, redaction and retirement.
 Storage suites exercise actual scoped-file behavior on Windows/Linux. Linux's

@@ -10,7 +10,9 @@ The first executable work package is [PostgreSQL and service execution](POSTGRES
 storage, rendering, authentication and configuration. [Presentation Stage 3](PRESENTATION-STAGE3.md)
 continues the existing campaign. These are implementation plans, not new supported
 APIs or release announcements. The focused executable preflight added here is
-`tests/headless/ServicePreflight.py`; no PostgreSQL provider is implemented yet.
+`tests/headless/ServicePreflight.py` and remains immutable. The first implementation
+now has [its own evidence/admission record](INFRASTRUCTURE-IMPLEMENTATION.md),
+[service contract](SERVICE-RUNTIME.md) and [ADR 0097](decisions/0097-service-host-resources-and-postgresql.md).
 
 ## Assessment authority and admission
 
@@ -149,7 +151,8 @@ infrastructure-service-host, infrastructure-secrets-storage. Create under
 `C:\Users\aiden\.codex\worktrees\<name>\LUI` and attach each checkout to its
 chat. No new worktree was created from the dirty baseline: first capture/review
 only the authorized Stage 2 paths and preserve unrelated examples/together.
-Each branch then starts from an explicit integration commit and separate build,
+The infrastructure implementation checkout now starts at `eb84ed8` on
+`infrastructure-service`, preserving the original dirty checkout. Each branch starts from an explicit integration commit and separate build,
 dependency-cache configuration and evidence directory. Isolated worktrees do not
 eliminate semantic conflicts in shared runtime contracts.
 

@@ -3,6 +3,7 @@
 #include <nlohmann/json.hpp>
 #include <cstdio>
 #include <iostream>
+#include <fstream>
 #include <vector>
 #ifdef _WIN32
 #define NOMINMAX
@@ -32,6 +33,18 @@ int main(int Count, char** Arguments) {
         using namespace Lui::Project;
         std::shared_ptr<const PackageSnapshot> Package; std::string Error;
         for (const auto& Arg:Args) if (Arg.size()>4096 || !Internal::Utf8(Arg)) throw std::runtime_error("InvalidInput");
+        if(Args.size()==4 && Args[1]=="--types") {
+            const auto Sources=Prepare(std::filesystem::u8path(Args[2]),{},Error);
+            if(!Sources) {std::cerr<<Error<<'\n';return 1;}
+            std::ifstream Input(std::filesystem::u8path(Args[3]),std::ios::binary);
+            if(!Input) throw std::runtime_error("InvalidInput");
+            Input.seekg(0,std::ios::end);const auto Size=Input.tellg();
+            if(Size<=0 || Size>8*1024*1024) throw std::runtime_error("InvalidInput");
+            Input.seekg(0);std::string Definitions(static_cast<size_t>(Size),'\0');
+            if(!Input.read(Definitions.data(),Definitions.size())) throw std::runtime_error("InvalidInput");
+            // Reuse the exact project-checker merger; never duplicate declared type generation.
+            std::cout<<MergeDefinitions(Sources->GetDeclarations(),Definitions);return 0;
+        }
         if (Args.size()==4 && Args[1]=="--stage") {
             Package=CapturePackage(std::filesystem::u8path(Args[2]),{},Error);
             if (Package && !StagePackage(*Package,std::filesystem::u8path(Args[3]),{},Error)) Package.reset();

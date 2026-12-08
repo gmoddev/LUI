@@ -1,0 +1,21 @@
+{
+  "SchemaVersion": 1,
+  "ClientVersion": "18.7",
+  "MinimumApiVersion": "17",
+  "Owner": "LUI infrastructure integration campaign",
+  "Admission": "Development qualification inputs; each shipping platform and transitive dependency requires its own admission",
+  "Upstream": "https://www.postgresql.org/",
+  "License": "https://www.postgresql.org/about/licence/",
+  "LinuxX64": {
+    "Distribution": "Ubuntu 24.04",
+    "BaseUrl": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/",
+    "Packages": {
+      "libpq-dev_18.7-1.pgdg24.04%2B2_amd64.deb": "b7eb4f3bb86ef9362febe8fabe0167f521fd603a0ce0b2e65f3b5e8885a51631",
+      "libpq5_18.7-1.pgdg24.04%2B2_amd64.deb": "c982d16d81c3dacba5b85797af37c5e6b34a73e20ddbbf41a61098276db53a3d"
+    }
+  },
+  "WindowsX64": {
+    "Url": "https://get.enterprisedb.com/postgresql/postgresql-18.7-1-windows-x64-binaries.zip",
+    "Admission": "Await exact archive digest and private DLL dependency inventory; never run the installer"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "SchemaVersion": 1, "Name": "PostgreSQL", "TargetSdk": "0.1.0-preview.3", "Status": "Development", "Requires": ["Json"],
+  "Modules": [{"Name": "PostgreSQL", "Summary": "Optional owned PostgreSQL pools, parameterized queries and exclusive transaction leases.", "Types": ["Parameter", "Completion", "Transaction", "Pool"], "Functions": ["Open"]}]
+}

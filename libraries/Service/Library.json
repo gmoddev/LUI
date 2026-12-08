@@ -1,0 +1,4 @@
+{
+  "SchemaVersion": 1, "Name": "Service", "TargetSdk": "0.1.0-preview.3", "Status": "Development", "Requires": [],
+  "Modules": [{"Name": "Service", "Summary": "Explicit readiness, stop requests and graceful drain notification in supervised headless hosts.", "Types": [], "Functions": ["Ready", "Stop", "GetState", "OnStopping"]}]
+}

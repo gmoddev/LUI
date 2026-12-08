@@ -32,6 +32,11 @@ typedef struct LuiHttpStatsV1 {
     uint64_t LiveCancellationTokens;
 } LuiHttpStatsV1;
 LUI_API int LUI_CALL Lui_SetHttpOptionsV1(LuiRuntime* Runtime, const LuiHttpOptionsV1* Options);
+/* Same data layout, AbiVersion=2. Explicit opt-in to the preconfigured network
+   resource budget for client concurrency/reservations; URL policy and payload
+   ceilings remain unchanged. V1's narrowing-only contract is preserved. */
+typedef LuiHttpOptionsV1 LuiHttpOptionsV2;
+LUI_API int LUI_CALL Lui_SetHttpOptionsV2(LuiRuntime* Runtime, const LuiHttpOptionsV2* Options);
 /* Owner-only numerical snapshot. Does not start workers or allocate a domain. */
 LUI_API int LUI_CALL Lui_GetHttpStatsV1(LuiRuntime* Runtime, LuiHttpStatsV1* Stats);
 #ifdef __cplusplus

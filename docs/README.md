@@ -21,6 +21,7 @@ feature in this checkout exists in an older downloaded SDK.
 | Work on presentation quality | [Appearance guide](APPEARANCE.md), [Stage 2 evidence and open gates](PRESENTATION-STAGE2.md), [Gallery](../examples/gallery/README.md), and [appearance decision](decisions/0096-appearance-contract.md) |
 | Plan infrastructure and downstream integration | [Concurrent roadmap and requirement matrix](INFRASTRUCTURE-CAMPAIGN.md), [PostgreSQL campaign](POSTGRESQL-CAMPAIGN.md), [service foundations](SERVICE-FOUNDATIONS.md) and [presentation Stage 3](PRESENTATION-STAGE3.md) |
 | Implement a custom native provider or embedding host | [Owned native services](NATIVE-SERVICES.md) and ABI headers — advanced integration contracts |
+| Build a supervised headless service or use PostgreSQL | [Service runtime](SERVICE-RUNTIME.md), [implementation evidence](INFRASTRUCTURE-IMPLEMENTATION.md), [Service](../libraries/Service/README.md) and [PostgreSQL](../libraries/PostgreSQL/README.md) |
 
 Public Luau APIs and public integration interfaces serve different audiences.
 An opaque NativeHandle is an app-visible resource with a defined lifetime; it is

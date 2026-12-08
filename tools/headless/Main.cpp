@@ -4,10 +4,15 @@
 #include "LuiHttp.h"
 #include "LuiOwnerWake.h"
 #include "LuiProject.h"
+#include "LuiNetworkResources.h"
 #include "Stdio.h"
 #include "ProcessHost.h"
 #include "Environment.h"
+#include "ServiceHost.h"
 #include "StandardProviders.h"
+#if defined(LUI_POSTGRESQL)
+#include "PostgreSQL.h"
+#endif
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <atomic>
@@ -18,6 +23,8 @@
 #include <cstring>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -38,7 +45,11 @@ void Interrupt(int) { Interrupted = 1; }
 struct Options {
     std::string Project;
     uint64_t Grants = 0;
-    uint32_t TimeoutMs = 30000, PollMs = 16;
+    uint64_t TimeoutMs = 30000, ShutdownTimeoutMs = 30000;
+    uint32_t PollMs = 16;
+    bool Service = false;
+    std::string NetworkBudgets;
+    std::string PostgreSQLProfile;
     bool Development = false, PublicOnly = false, Help = false, Streams = false, TrustedFfiWorkers = false;
     std::vector<std::string> Arguments;
     std::string ReadFile, WriteFile, ReadDirectory, WriteDirectory, StorageRoot, DatabaseRoot;
@@ -58,6 +69,21 @@ uint32_t Number(const std::string& Value, uint32_t Maximum) {
     if (!Result) throw std::runtime_error("InvalidArguments");
     return static_cast<uint32_t>(Result);
 }
+uint64_t Duration(const std::string& Value) {
+    if (Value.empty()) throw std::runtime_error("InvalidArguments");
+    uint64_t Result=0;
+    for (const unsigned char Byte:Value) {
+        if (Byte<'0' || Byte>'9' || Result>(std::numeric_limits<uint64_t>::max()-(Byte-'0'))/10)
+            throw std::runtime_error("InvalidArguments");
+        Result=Result*10+Byte-'0';
+    }
+    return Result;
+}
+Clock::time_point After(uint64_t Milliseconds) {
+    const auto Now=Clock::now();
+    const auto Available=std::chrono::duration_cast<std::chrono::milliseconds>(Clock::time_point::max()-Now).count();
+    return Milliseconds>=static_cast<uint64_t>(Available)?Clock::time_point::max():Now+std::chrono::milliseconds(Milliseconds);
+}
 uint64_t Capability(const std::string& Name) {
     if (Name == "network.client") return LUI_CAPABILITY_NETWORK_CLIENT;
     if (Name == "network.server") return LUI_CAPABILITY_NETWORK_SERVER;
@@ -70,6 +96,7 @@ Options Parse(int Count, char** Arguments) {
     bool Project = false, Timeout = false, Poll = false, Diagnostics = false;
     for (int Index = 1; Index < Count; ++Index) {
         const std::string Key = Arguments[Index];
+        if (Key == "--service" && !Result.Service) {Result.Service=true;continue;}
         if (Key == "--trusted-ffi") {
             if (!Result.Providers.insert("Ffi").second) throw std::runtime_error("InvalidArguments");
             continue;
@@ -123,13 +150,18 @@ Options Parse(int Count, char** Arguments) {
         } else if (Key == "--http-origin") {
             if (Result.Origins.size() >= 32 || Value.size() > 2048) throw std::runtime_error("InvalidArguments");
             Result.Origins.push_back(Value);
-        } else if (Key == "--timeout-ms" && !Timeout) { Result.TimeoutMs = Number(Value, 3600000); Timeout = true; }
+        } else if (Key == "--timeout-ms" && !Timeout) { Result.TimeoutMs = Duration(Value); Timeout = true; }
+        else if (Key == "--shutdown-timeout-ms") {Result.ShutdownTimeoutMs=Duration(Value);if(!Result.ShutdownTimeoutMs) throw std::runtime_error("InvalidArguments");}
+        else if (Key == "--network-budgets" && Result.NetworkBudgets.empty() && !Value.empty()) {Result.NetworkBudgets=Value;}
+        else if (Key == "--postgresql-profile" && Result.PostgreSQLProfile.empty() && !Value.empty()) {Result.PostgreSQLProfile=Value;}
         else if (Key == "--poll-ms" && !Poll) { Result.PollMs = Number(Value, 1000); Poll = true; }
         else if (Key == "--diagnostics" && !Diagnostics) {
             if (Value != "development" && Value != "restricted") throw std::runtime_error("InvalidArguments");
             Result.Development = Value == "development"; Diagnostics = true;
         } else throw std::runtime_error("InvalidArguments");
     }
+    if (Result.Service && !Timeout) Result.TimeoutMs=0;
+    if ((!Result.Service && !Result.TimeoutMs) || (Result.Service && Result.Streams)) throw std::runtime_error("InvalidArguments");
     if (Result.Tool.empty()!=Result.ToolDirectory.empty() || (!Result.ChildKeys.empty() && Result.Tool.empty()) ||
         (!Result.EnvironmentKeys.empty() && !Result.Context)) throw std::runtime_error("InvalidArguments");
 #if defined(_WIN32)
@@ -168,6 +200,7 @@ struct Host {
     uint64_t Registration = 0;
     std::unique_ptr<Lui::Headless::Stdio> Streams;
     std::unique_ptr<Lui::Headless::Environment> Context;
+    std::unique_ptr<Lui::Headless::ServiceHost> Service;
     std::unique_ptr<Lui::Headless::ProcessHost> Processes;
     bool StreamMode = false;
     std::string ReadFile, WriteFile, ReadDirectory, WriteDirectory;
@@ -185,11 +218,26 @@ struct Host {
     }
     static void LUI_CALL CancelPicker(void*,uint64_t) {}
     bool Failed = false, Clean = false, Development = false;
+    void Report(const char* Code) {
+        if (ServiceMode) {std::fprintf(stderr,"{\"System\":\"LUI:Service\",\"Code\":\"%s\"}\n",Code);std::fflush(stderr);}
+    }
+    void ReportResources(int Status) {
+        if(!ServiceMode) return;
+        LuiNetworkResourceStatsV1 Stats{sizeof(Stats),1};
+        if(!Lui_GetNetworkResourceStatsV1(Runtime,&Stats)) {Report("ResourceSnapshotUnavailable");return;}
+        std::fprintf(stderr,"{\"System\":\"LUI:Service\",\"Code\":\"ResourceSnapshot\",\"Exit\":%d,\"TcpRetained\":%llu,\"TcpAdmitted\":%llu,\"HttpRetained\":%llu,\"HttpReservedBytes\":%llu,\"RejectedTcp\":%llu,\"RejectedHttp\":%llu,\"PendingOperations\":%llu}\n",Status,
+            static_cast<unsigned long long>(Stats.TcpRetained),static_cast<unsigned long long>(Stats.TcpAdmitted),
+            static_cast<unsigned long long>(Stats.HttpRetained),static_cast<unsigned long long>(Stats.HttpReservedBytes),
+            static_cast<unsigned long long>(Stats.RejectedTcp),static_cast<unsigned long long>(Stats.RejectedHttp),
+            static_cast<unsigned long long>(Stats.PendingOperations));
+    }
+    bool ServiceMode=false;
     static void LUI_CALL Log(void* Context, const char* Level, const char* Message) {
         auto& Value = *static_cast<Host*>(Context);
         if (std::strcmp(Level, "Error") == 0) {
             Value.Failed = true;
-            if (!Value.StreamMode) std::fprintf(stderr, "[LUI:Headless] RuntimeFailed\n");
+            if(Value.ServiceMode) Value.Report("RuntimeFailed");
+            else if (!Value.StreamMode) std::fprintf(stderr, "[LUI:Headless] RuntimeFailed\n");
         } else if (Value.Development && std::strcmp(Level, "Print") == 0) {
             // Explicit development prints are application disclosure. The runtime
             // already bounds each record; framework failures never echo payloads.
@@ -233,7 +281,8 @@ struct Host {
 void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiProject* Project) {
     Value.Development = Settings.Development && !Settings.Streams;
     Value.StreamMode = Settings.Streams;
-    const bool HasHost=Settings.Streams || Settings.Context || !Settings.Tool.empty();
+    Value.ServiceMode=Settings.Service;
+    const bool HasHost=Settings.Service || !Settings.PostgreSQLProfile.empty() || Settings.Streams || Settings.Context || !Settings.Tool.empty();
     const bool Declared = !Manifest.at("ExtensionDeclarations").empty();
     if ((!Manifest.at("Extensions").empty() || (Declared && !HasHost)) && Settings.Providers.empty())
         throw std::runtime_error("NativeProvidersUnsupported");
@@ -256,6 +305,70 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
     Lui_SetBackend(Value.Runtime, Backend);
     LuiCapabilityDeclarationV1 Grants{sizeof(Grants), 1, Authorized};
     if (!Lui_DeclareCapabilities(Value.Runtime, &Grants)) throw std::runtime_error("CapabilityDenied");
+    if (!Settings.PostgreSQLProfile.empty()) {
+#if defined(LUI_POSTGRESQL)
+        Lui::PostgreSQL::Install(Value.Runtime,Settings.PostgreSQLProfile);
+#else
+        throw std::runtime_error("PostgreSQLUnavailable");
+#endif
+    }
+    if (Settings.Service || !Settings.NetworkBudgets.empty()) {
+        LuiNetworkResourcesV1 Budgets{sizeof(Budgets),1};
+        if (!Lui_GetNetworkResourcesV1(Value.Runtime,&Budgets)) throw std::runtime_error("InvalidNetworkBudgets");
+        Budgets.MaxHttpReservedBytes=512ull*1024*1024;
+        Budgets.MaxHttpClientRequests=8;Budgets.MaxHttpClientReservedBytes=64ull*1024*1024;
+        if (Settings.Service) {
+            Budgets.MaxTcpConnections=256;Budgets.MaxHttpConnections=256;Budgets.MaxHttpConnectionsPerServer=256;
+            Budgets.MaxPendingOperations=2048;Budgets.MaxWebSocketConnections=256;
+            Budgets.MaxWebSocketMessageBytes=65536;Budgets.MaxWebSocketFrameBytes=65536;
+            Budgets.MaxWebSocketQueuedBytes=262144;Budgets.MaxWebSocketQueuedMessages=32;
+            Budgets.MaxWebSocketReservedBytes=512ull*1024*1024;Budgets.MaxHttpReservedBytes=2ull*1024*1024*1024;
+            Budgets.MaxHttpClientRequests=128;Budgets.MaxHttpClientReservedBytes=1024ull*1024*1024;
+        }
+        if (!Settings.NetworkBudgets.empty()) {
+            std::ifstream Input(std::filesystem::u8path(Settings.NetworkBudgets),std::ios::binary);
+            if (!Input) throw std::runtime_error("InvalidNetworkBudgets");
+            Input.seekg(0,std::ios::end);const auto Size=Input.tellg();
+            if (Size<=0 || Size>16384) throw std::runtime_error("InvalidNetworkBudgets");
+            std::set<std::string> Keys;
+            Input.seekg(0);
+            Json Config;
+            try {Config=Json::parse(Input,[&](int Depth,Json::parse_event_t Event,Json& Item) {
+                    if(Depth>2 || (Event==Json::parse_event_t::key && !Keys.insert(Item.get<std::string>()).second))
+                        throw std::runtime_error("InvalidNetworkBudgets");
+                    return true;
+                });
+            } catch(const Json::exception&) {throw std::runtime_error("InvalidNetworkBudgets");}
+            if (!Config.is_object() || !Config.contains("SchemaVersion") || !Config.at("SchemaVersion").is_number_unsigned() || Config.at("SchemaVersion")!=1)
+                throw std::runtime_error("InvalidNetworkBudgets");
+            size_t ReadKeys=1;
+            auto Read=[&](const char* Key,uint64_t Default,uint64_t Maximum) {
+                if (!Config.contains(Key)) return Default;
+                ++ReadKeys;const auto& Item=Config.at(Key);
+                if (!Item.is_number_unsigned()) throw std::runtime_error("InvalidNetworkBudgets");
+                const auto Result=Item.get<uint64_t>();
+                if (!Result || Result>Maximum) throw std::runtime_error("InvalidNetworkBudgets");return Result;
+            };
+#define LUI_BUDGET32(Name) Budgets.Name=static_cast<uint32_t>(Read(#Name,Budgets.Name,UINT32_MAX))
+            LUI_BUDGET32(MaxTcpConnections);LUI_BUDGET32(MaxHttpConnections);LUI_BUDGET32(MaxHttpConnectionsPerServer);
+            LUI_BUDGET32(MaxPendingOperations);LUI_BUDGET32(MaxTcpQueuedBytes);LUI_BUDGET32(MaxWebSocketConnections);
+            LUI_BUDGET32(MaxWebSocketMessageBytes);LUI_BUDGET32(MaxWebSocketFrameBytes);LUI_BUDGET32(MaxWebSocketQueuedBytes);
+            LUI_BUDGET32(MaxWebSocketQueuedMessages);
+            LUI_BUDGET32(MaxHttpClientRequests);
+#undef LUI_BUDGET32
+            Budgets.MaxWebSocketReservedBytes=Read("MaxWebSocketReservedBytes",Budgets.MaxWebSocketReservedBytes,UINT64_MAX);
+            Budgets.MaxHttpReservedBytes=Read("MaxHttpReservedBytes",Budgets.MaxHttpReservedBytes,UINT64_MAX);
+            Budgets.MaxHttpClientReservedBytes=Read("MaxHttpClientReservedBytes",Budgets.MaxHttpClientReservedBytes,UINT64_MAX);
+            if(!Config.contains("MaxHttpConnectionsPerServer")) Budgets.MaxHttpConnectionsPerServer=std::min(Budgets.MaxHttpConnectionsPerServer,Budgets.MaxHttpConnections);
+            if(!Config.contains("MaxWebSocketFrameBytes")) Budgets.MaxWebSocketFrameBytes=std::min(Budgets.MaxWebSocketFrameBytes,Budgets.MaxWebSocketMessageBytes);
+            if(ReadKeys!=Config.size()) throw std::runtime_error("InvalidNetworkBudgets");
+        }
+        if (!Lui_ConfigureNetworkResourcesV1(Value.Runtime,&Budgets)) throw std::runtime_error("InvalidNetworkBudgets");
+        if (Lui_GetNetworkResourceWarningsV1(Value.Runtime)) {
+            if (Settings.Service) Value.Report("ResourceBudgetsAboveCompatibilityDefaults");
+            else std::fprintf(stderr,"[LUI:Network] ResourceBudgetsAboveCompatibilityDefaults; monitor occupancy and memory before production use\n");
+        }
+    }
     if (Requested & LUI_CAPABILITY_DIALOGS) {
         Value.ReadFile = Settings.ReadFile;
         Value.WriteFile = Settings.WriteFile;
@@ -284,6 +397,7 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
     };
     if (Settings.Streams) Value.Streams=std::make_unique<Lui::Headless::Stdio>(Value.Runtime,Settings.Arguments,Notify);
     if (Settings.Context) Value.Context=std::make_unique<Lui::Headless::Environment>(Value.Runtime,Settings.EnvironmentKeys);
+    if (Settings.Service) Value.Service=std::make_unique<Lui::Headless::ServiceHost>(Value.Runtime,[&Value](const char* Code){Value.Report(Code);});
     if (!Settings.Tool.empty()) Value.Processes=std::make_unique<Lui::Headless::ProcessHost>(Value.Runtime,Settings.Tool,Settings.ToolDirectory,Settings.ChildKeys,Notify);
     for (const auto& Name : Manifest.at("Assets"))
         if (!Lui_RegisterAsset(Value.Runtime, Name.get_ref<const std::string&>().c_str())) throw std::runtime_error("InvalidAssets");
@@ -298,9 +412,13 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
     }
     std::vector<LuiHttpOriginV1> Origins;
     for (const auto& Origin : Settings.Origins) Origins.push_back({Origin.c_str(), static_cast<uint32_t>(Origin.size()), 0});
-    LuiHttpOptionsV1 Http{sizeof(Http), 1, Settings.PublicOnly ? LUI_HTTP_PUBLIC_ONLY : 0u,
-        1024 * 1024, 1024 * 1024, 8, 64ull * 1024 * 1024, Origins.data(), static_cast<uint32_t>(Origins.size()), 0};
-    if (!Lui_SetHttpOptionsV1(Value.Runtime, &Http)) throw std::runtime_error("InvalidHttpPolicy");
+    LuiNetworkResourcesV1 Resources{sizeof(Resources),1};
+    if(!Lui_GetNetworkResourcesV1(Value.Runtime,&Resources)) throw std::runtime_error("InvalidNetworkBudgets");
+    const bool ResourcePolicy=Settings.Service || !Settings.NetworkBudgets.empty();
+    LuiHttpOptionsV1 Http{sizeof(Http), ResourcePolicy?2u:1u, Settings.PublicOnly ? LUI_HTTP_PUBLIC_ONLY : 0u,
+        1024 * 1024, 1024 * 1024, ResourcePolicy?Resources.MaxHttpClientRequests:8,
+        ResourcePolicy?Resources.MaxHttpClientReservedBytes:64ull*1024*1024, Origins.data(), static_cast<uint32_t>(Origins.size()), 0};
+    if (!(ResourcePolicy?Lui_SetHttpOptionsV2(Value.Runtime,&Http):Lui_SetHttpOptionsV1(Value.Runtime,&Http))) throw std::runtime_error("InvalidHttpPolicy");
     Value.Domain = Lui_GetOwnerDomainV1(Value.Runtime);
     if (!Value.Domain) throw std::runtime_error("DomainUnavailable");
     auto Root = std::make_unique<std::shared_ptr<Inbox>>(Value.Wake);
@@ -338,12 +456,23 @@ int Run(const Options& Settings) {
     }
     if (!Settings.DatabaseRoot.empty() && (!Settings.Providers.count("SQLite") || Lui_GrantSQLiteDirectoryV1(Value.Runtime,Settings.DatabaseRoot.c_str())!=LUI_NATIVE_OK))
         throw std::runtime_error("DatabaseGrantUnavailable");
-    const auto Deadline = Clock::now() + std::chrono::milliseconds(Settings.TimeoutMs);
+    const auto Deadline = Settings.TimeoutMs?After(Settings.TimeoutMs):Clock::time_point::max();
+    auto DrainDeadline=Clock::time_point::max();
+    int StopStatus=0;
+    Value.Report("Starting");
     if (!Lui_RunProject(Value.Runtime, Project.get(), &Execute)) Value.Failed = true;
     int Status = Value.Failed ? 1 : 0;
     while (!Status) {
-        if (Interrupted) { Status = 130; break; }
-        if (Clock::now() >= Deadline) { Status = 124; break; }
+        if (Value.Service && !Value.Service->Draining && (Interrupted || Clock::now()>=Deadline || Value.Service->StopRequested)) {
+            StopStatus=Interrupted?130:Clock::now()>=Deadline?124:0;
+            const char* Reason=Interrupted?"Signal":StopStatus?"Deadline":"Requested";
+            if (!Lui_BeginNetworkDrainV1(Value.Runtime) || !Value.Service->BeginDrain(Reason)) {Status=1;break;}
+            DrainDeadline=After(Settings.ShutdownTimeoutMs);
+        } else if (!Value.Service) {
+            if (Interrupted) {Status=130;break;}
+            if (Clock::now()>=Deadline) {Status=124;break;}
+        }
+        if (Value.Service && Value.Service->Draining && Clock::now()>=DrainDeadline) {Value.Report("DrainTimedOut");Status=124;break;}
         {
             std::lock_guard<std::mutex> Lock(Value.Wake->Mutex);
             Value.Wake->Pending = false;
@@ -355,9 +484,11 @@ int Run(const Options& Settings) {
         if (Value.Failed || Lui_IsOwnerPumpReadyV1(Value.Runtime) < 0) { Status = 1; break; }
         const int Pending = Lui_HasPendingWorkV1(Value.Runtime);
         if (Pending < 0) { Status = 1; break; }
-        if (!Pending && !(Value.Streams && Value.Streams->Pending()) && !(Value.Processes && Value.Processes->Pending())) break;
+        if (!Pending && !(Value.Streams && Value.Streams->Pending()) && !(Value.Processes && Value.Processes->Pending()) &&
+            (!Value.Service || Value.Service->Draining)) {Status=StopStatus;break;}
         std::unique_lock<std::mutex> Lock(Value.Wake->Mutex);
-        Value.Wake->Changed.wait_until(Lock, std::min(Deadline, Clock::now() + std::chrono::milliseconds(Settings.PollMs)),
+        const auto Limit=Value.Service && Value.Service->Draining?DrainDeadline:Deadline;
+        Value.Wake->Changed.wait_until(Lock, std::min(Limit, Clock::now() + std::chrono::milliseconds(Settings.PollMs)),
             [&] { return Value.Wake->Pending || Value.Wake->Stopped; });
     }
     if (!Settings.Streams && Status == 124) std::fprintf(stderr, "[LUI:Headless] TimedOut\n");
@@ -366,8 +497,10 @@ int Run(const Options& Settings) {
     if (!Lui_GetHttpStatsV1(Value.Runtime, &Http)) Status = 1;
     if (!Status && Value.Streams) Status = Value.Streams->ExitStatus;
     if (Value.Streams && (Status == 124 || Status == 130)) Value.Streams->ShutdownStatus = Status;
+    Value.ReportResources(Status);
     Value.Close();
     if (!Value.Clean) Status = 1;
+    Value.Report(Value.Clean?"StoppedClean":"CleanupIncomplete");
     if (!Settings.Streams) std::printf("[LUI:Headless] Exit=%d NativeResources=%d HttpLiveBeforeShutdown=%llu HttpReservedBeforeShutdown=%llu HttpPeak=%llu HttpPeakReserved=%llu\n",
         Status, Value.Clean ? 0 : 1, static_cast<unsigned long long>(Http.LiveRequests),
         static_cast<unsigned long long>(Http.ReservedBytes), static_cast<unsigned long long>(Http.PeakRequests),
@@ -406,7 +539,9 @@ int main(int Count, char** Arguments) {
                 " [--read-file path] [--write-file path] [--read-directory path|--write-directory path] [--database-root directory] [--grant Storage --storage-root directory]"
                 " [--context [--env-key NAME]] [--tool executable --tool-cwd directory [--child-env-key NAME]]"
                 " [--provider Compression|Crypto|SQLite|Regex|Toml] [--trusted-ffi [--trusted-ffi-workers]]"
-                " [--timeout-ms 1..3600000] [--poll-ms 1..1000] [--stdio [-- application arguments]]");
+                " [--service [--shutdown-timeout-ms positive-integer]] [--network-budgets path]"
+                " [--postgresql-profile path (optional PostgreSQL host build)]"
+                " [--timeout-ms positive-uint64 (0 means indefinite with --service)] [--poll-ms 1..1000] [--stdio [-- application arguments]]");
             return 0;
         }
         std::signal(SIGINT, Interrupt); std::signal(SIGTERM, Interrupt);
@@ -416,7 +551,7 @@ int main(int Count, char** Arguments) {
         const std::string Code = Error.what();
         for (const char* Allowed : {"InvalidArguments", "UnsupportedCapability", "HttpPolicyRequired", "NativeProvidersUnsupported", "StdioUnavailable",
              "CapabilityDenied", "FfiTrustRequired", "FfiWorkerTrustRequired", "ProviderNotQualified", "ToolUnavailable", "ContextUnavailable", "DatabaseGrantUnavailable", "FileServiceUnavailable", "StorageUnavailable", "RuntimeUnavailable", "InvalidAssets", "InvalidNetworkPolicy", "InvalidHttpPolicy",
-             "DomainUnavailable", "WakeUnavailable", "ProjectUnavailable"}) {
+             "DomainUnavailable", "WakeUnavailable", "ProjectUnavailable", "InvalidNetworkBudgets", "ServiceUnavailable", "PostgreSQLUnavailable", "InvalidPostgreSQLProfile", "AmbientPostgreSQLEnvironmentDenied"}) {
             if (Code == Allowed) { std::fprintf(stderr, "[LUI:Headless] %s\n", Allowed); return 1; }
         }
         std::fprintf(stderr, "[LUI:Headless] Failed\n"); return 1;

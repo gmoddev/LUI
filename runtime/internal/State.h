@@ -3,6 +3,7 @@
 #include "LuiRuntime.h"
 #include "LuiNativeServices.h"
 #include "LuiApplicationServices.h"
+#include "LuiNetworkResources.h"
 #include "../../native/ffi/Scoped.h"
 #include "Diagnostics.h"
 
@@ -343,6 +344,11 @@ struct LuiRuntime {
     uint32_t ServerPortMin = 0;
     uint32_t ServerPortMax = 0;
     bool NetworkPolicyDeclared = false;
+    LuiNetworkResourcesV1 NetworkResources{sizeof(LuiNetworkResourcesV1),1,
+        64,32,32,128,256*1024,8,1024*1024,1024*1024,4*1024*1024,16,32,
+        128ull*1024*1024,0,608ull*1024*1024};
+    bool NetworkResourcesConfigured = false;
+    bool NetworkDraining = false;
     std::shared_ptr<HttpRuntimeState> HttpState;
     std::shared_ptr<WebSocketRuntimeState> WebSocketState;
     uint64_t VmBytes = 0;

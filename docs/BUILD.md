@@ -73,6 +73,28 @@ with locked offline inputs and two Cargo jobs. `LuiNativeRuntimeTests` and
 captured-project and isolated quarantine cases. Windows's full script enables
 this with `-NativeServiceProof`. No crate downloads are required.
 
+## Optional service/PostgreSQL host
+
+The ordinary headless target includes the opt-in service lifecycle and has no
+libpq dependency. Enable `LUI_POSTGRESQL=ON` only for its PostgreSQL host flavor;
+CMake uses `find_package(PostgreSQL 17 REQUIRED)`. To reproduce development
+qualification use the exact libpq 18.7 artifacts in
+`native/postgresql/Dependencies.json`, then set PostgreSQL_INCLUDE_DIR and
+PostgreSQL_LIBRARY_RELEASE (or the supported PostgreSQL_ROOT) to that private
+tree. No installer or machine-wide PATH change is required. On Windows,
+`LUI_POSTGRESQL_RUNTIME_DIRECTORY` names the extracted, trusted upstream DLL
+directory copied beside the host. Record and qualify its transitive DLLs.
+
+An existing Windows static OpenSSL install tree can be reused through
+`LUI_OPENSSL_INSTALL_ROOT`. Its header version and both libraries must match
+the repository pin; retain binary hashes and compiler/CRT provenance in the
+qualification record. This is a private dependency cache, not a global install.
+
+`Package-ServiceMilestone.py` stages a new source-pinned native capability
+bundle using existing catalogs/hashing. It is separate from the full desktop
+SDK manifest/CLI entry gate and requires exact-byte clean-recipient evidence.
+See [Service runtime](SERVICE-RUNTIME.md) and [implementation/admission state](INFRASTRUCTURE-IMPLEMENTATION.md).
+
 ## Experimental browser profile
 
 The [browser host guide](../backends/browser/README.md) describes captured

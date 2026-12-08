@@ -1,8 +1,11 @@
 # PostgreSQL and authoritative service execution
 
 Prepared first infrastructure campaign, independent of completion of the
-presentation roadmap. Status: architecture and executable preflight prepared;
-PostgreSQL implementation and qualification have not started. Reuse
+presentation roadmap. The optional provider and service lifecycle are now implemented; actual platform
+qualification and remaining gates are recorded in [the implementation report](INFRASTRUCTURE-IMPLEMENTATION.md).
+The proposed contract below is retained as planning history; the public
+[PostgreSQL package](../libraries/PostgreSQL/README.md) and [ADR 0097](decisions/0097-service-host-resources-and-postgresql.md)
+describe the implemented first milestone. Reuse
 [owned native services](NATIVE-SERVICES.md), captured project loading, existing
 headless networking and the [concurrent integration checkpoints](INFRASTRUCTURE-CAMPAIGN.md).
 

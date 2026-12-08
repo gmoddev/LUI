@@ -74,16 +74,25 @@ static bool HttpPublicAddress(const asio::ip::address& Address) {
         !(Bytes[0] == 203 && Bytes[1] == 0 && Bytes[2] == 113);
 }
 static std::shared_ptr<HttpRuntimeState> HttpState(LuiRuntime* Runtime) {
-    if (!Runtime->HttpState) Runtime->HttpState = std::make_shared<HttpRuntimeState>();
+    if (!Runtime->HttpState) {
+        Runtime->HttpState = std::make_shared<HttpRuntimeState>();
+        if(Runtime->NetworkResourcesConfigured) {
+            Runtime->HttpState->MaxConcurrent=Runtime->NetworkResources.MaxHttpClientRequests;
+            Runtime->HttpState->MaxReservedBytes=Runtime->NetworkResources.MaxHttpClientReservedBytes;
+        }
+    }
     return Runtime->HttpState;
 }
-extern "C" LUI_API int LUI_CALL Lui_SetHttpOptionsV1(LuiRuntime* Runtime, const LuiHttpOptionsV1* Options) {
+static int SetHttpOptions(LuiRuntime* Runtime, const LuiHttpOptionsV1* Options,uint32_t Version) {
     if (!Runtime || Runtime->Owner != std::this_thread::get_id()) return 0;
-    if (!Options || Options->StructSize != sizeof(*Options) || Options->AbiVersion != 1 ||
+    if(Version==2 && !Runtime->NetworkResourcesConfigured) return 0;
+    const auto MaxConcurrent=Version==2?Runtime->NetworkResources.MaxHttpClientRequests:32;
+    const auto MaxReserved=Version==2?Runtime->NetworkResources.MaxHttpClientReservedBytes:608ull*1024*1024;
+    if (!Options || Options->StructSize != sizeof(*Options) || Options->AbiVersion != Version ||
         Options->Reserved || (Options->Flags & ~LUI_HTTP_PUBLIC_ONLY) ||
         Options->MaxRequestBytes > 1024 * 1024 || Options->MaxResponseBytes > 8 * 1024 * 1024 ||
-        !Options->MaxConcurrent || Options->MaxConcurrent > 32 ||
-        Options->MaxReservedBytes < 256 * 1024 || Options->MaxReservedBytes > 608ull * 1024 * 1024 ||
+        !Options->MaxConcurrent || Options->MaxConcurrent > MaxConcurrent ||
+        Options->MaxReservedBytes < 256 * 1024 || Options->MaxReservedBytes > MaxReserved ||
         Options->OriginCount > 64 || (Options->OriginCount && !Options->Origins) ||
         Runtime->ShuttingDown || Runtime->ApplicationStarted || Runtime->Network ||
         (Runtime->HttpState && Runtime->HttpState->Configured)) return 0;
@@ -105,6 +114,8 @@ extern "C" LUI_API int LUI_CALL Lui_SetHttpOptionsV1(LuiRuntime* Runtime, const 
         Next->Configured = true; Runtime->HttpState = std::move(Next); return 1;
     } catch (...) { return 0; }
 }
+extern "C" LUI_API int LUI_CALL Lui_SetHttpOptionsV1(LuiRuntime* Runtime,const LuiHttpOptionsV1* Options) {return SetHttpOptions(Runtime,Options,1);}
+extern "C" LUI_API int LUI_CALL Lui_SetHttpOptionsV2(LuiRuntime* Runtime,const LuiHttpOptionsV2* Options) {return SetHttpOptions(Runtime,Options,2);}
 extern "C" LUI_API int LUI_CALL Lui_GetHttpStatsV1(LuiRuntime* Runtime, LuiHttpStatsV1* Stats) {
     if (!Runtime || Runtime->Owner != std::this_thread::get_id() || !Stats ||
         Stats->StructSize != sizeof(*Stats) || Stats->AbiVersion != 1 || Runtime->ShuttingDown) return 0;
@@ -170,6 +181,7 @@ struct NetworkListener {
 };
 
 struct NetworkConnection {
+    std::shared_ptr<void> TcpAdmission; // Last member destroyed, after socket/handler payload storage.
     explicit NetworkConnection(asio::io_context& Io) : Socket(Io) {}
     int Id = 0; // Scheduler owner only.
     bool GcPending = false; // Scheduler owner only.
@@ -213,6 +225,11 @@ struct NetworkContext {
     std::unordered_map<int, std::shared_ptr<HostedSession>> HandlerTasks; // Scheduler owner only.
     std::unordered_map<uint64_t, std::shared_ptr<HostedSession>> Sessions; // Network worker only.
     std::shared_ptr<std::atomic<size_t>> HostedSlots = std::make_shared<std::atomic<size_t>>(0);
+    std::shared_ptr<std::atomic<uint64_t>> HttpReservedBytes = std::make_shared<std::atomic<uint64_t>>(0);
+    std::atomic<uint64_t> RejectedTcp{0}, RejectedHttp{0};
+    std::atomic<bool> Draining{false};
+    std::shared_ptr<std::atomic<uint64_t>> TcpAdmitted=std::make_shared<std::atomic<uint64_t>>(0);
+    std::shared_ptr<std::atomic<size_t>> HttpActiveSlots=std::make_shared<std::atomic<size_t>>(0);
     uint64_t NextSession = 1; // Network worker only.
     std::shared_ptr<Lui::Tls::Settings> TlsSettings; // Network worker only; immutable after loading.
     std::thread Worker; // Start only after all worker-owned state is initialized.
@@ -261,6 +278,21 @@ static bool HasMeta(lua_State* State, int Index, const char* Name) {
 static NetworkContext* Context(LuiRuntime* Runtime) {
     if (!Runtime->Network) Runtime->Network = new NetworkContext(Runtime);
     return Runtime->Network;
+}
+struct TcpReservation {
+    std::shared_ptr<std::atomic<uint64_t>> Counter;
+    bool Charged=false;
+    ~TcpReservation(){if(Charged) --*Counter;}
+};
+static std::shared_ptr<TcpReservation> ReserveTcp(NetworkContext* Network) noexcept {
+    try {
+        auto Lease=std::make_shared<TcpReservation>();Lease->Counter=Network->TcpAdmitted;
+        uint64_t Current=Lease->Counter->load();
+        do {
+            if(Current>=Network->Runtime->NetworkResources.MaxTcpConnections) {++Network->RejectedTcp;return {};}
+        } while(!Lease->Counter->compare_exchange_weak(Current,Current+1));
+        Lease->Charged=true;return Lease;
+    } catch(...) {++Network->RejectedTcp;return {};}
 }
 
 static std::string NetworkError(const ErrorCode& Error) {
@@ -317,7 +349,7 @@ static void CheckAwait(lua_State* State) {
     auto* Runtime = GetRuntime(State);
     if (Runtime->ActiveTaskThread != State || !Runtime->ActiveTaskReference)
         luaL_error(State, "[LUI:Network] async methods require a task.spawn or task.defer coroutine");
-    if (Runtime->PendingAsyncReferences.size() + Runtime->PendingNativeRequests >= 128)
+    if (Runtime->PendingAsyncReferences.size() + Runtime->PendingNativeRequests >= Runtime->NetworkResources.MaxPendingOperations)
         luaL_error(State, "[LUI:Network] TooManyOperations");
 }
 
@@ -373,7 +405,8 @@ static std::shared_ptr<NetworkConnection> GetConnection(lua_State* State) {
 
 static void PushConnection(lua_State* State, const std::shared_ptr<NetworkConnection>& Connection) {
     auto* Network = Context(GetRuntime(State));
-    if (Network->Connections.size() >= 64) {
+    if (Network->NextId<=0 || Network->NextId==INT32_MAX || Network->Connections.size() >= Network->Runtime->NetworkResources.MaxTcpConnections) {
+        ++Network->RejectedTcp;
         Connection->Open = false;
         asio::post(Network->Io, [Connection] { ErrorCode Error; Connection->Socket.close(Error); });
         luaL_error(State, "[LUI:Network] TooManyConnections");
@@ -389,6 +422,7 @@ static void PushConnection(lua_State* State, const std::shared_ptr<NetworkConnec
 static int BindTcp(lua_State* State, bool Raw) {
     CheckModuleEffect(State);
     auto* Runtime = GetRuntime(State);
+    if (Runtime->NetworkDraining) return Raise(State,"[LUI:Network] Draining");
     if (!(Runtime->GrantedCapabilities & LUI_CAPABILITY_NETWORK_SERVER) ||
         (Raw && !(Runtime->GrantedCapabilities & LUI_CAPABILITY_NETWORK_RAW)))
         return Raise(State, !(Runtime->GrantedCapabilities & LUI_CAPABILITY_NETWORK_SERVER) ?
@@ -453,6 +487,7 @@ static int BindTcp(lua_State* State, bool Raw) {
         if (Error != asio::error::address_in_use || Attempt + 1 == Attempts) break;
     }
     if (Error) return Raise(State, "%s", NetworkError(Error).c_str());
+    if(Network->NextId<=0 || Network->NextId==INT32_MAX) return Raise(State,"[LUI:Network] ResourceExhausted");
     int Id = Network->NextId++;
     Network->Listeners.emplace(Id, std::move(Listener));
     *static_cast<int*>(lua_newuserdata(State, sizeof(int))) = Id;
@@ -515,6 +550,7 @@ static void FinishDial(const std::shared_ptr<DialOperation>& Operation,
         Completion(Winner, Error);
         return;
     }
+    if(Winner) Winner->TcpAdmission=Operation->RetentionLease;
     Queue(Operation->Runtime, {Winner ? NetworkCompletion::Kind::Connection : NetworkCompletion::Kind::None,
         Operation->Reference, {}, Error, Winner});
 }
@@ -607,6 +643,7 @@ static void BeginDial(const std::shared_ptr<DialOperation>& Operation, const std
 static int ConnectTcp(lua_State* State) {
     CheckModuleEffect(State);
     auto* Runtime = GetRuntime(State);
+    if (Runtime->NetworkDraining) return Raise(State,"[LUI:Network] Draining");
     if ((Runtime->GrantedCapabilities & (LUI_CAPABILITY_NETWORK_CLIENT | LUI_CAPABILITY_NETWORK_RAW)) !=
         (LUI_CAPABILITY_NETWORK_CLIENT | LUI_CAPABILITY_NETWORK_RAW))
         return Raise(State, !(Runtime->GrantedCapabilities & LUI_CAPABILITY_NETWORK_CLIENT) ?
@@ -630,10 +667,16 @@ static int ConnectTcp(lua_State* State) {
     }
     CheckAwait(State);
     auto* Network = Context(Runtime);
-    if (Network->Connections.size() >= 64) return Raise(State, "[LUI:Network] TooManyConnections");
-    int Reference = BeginAwait(State);
-    auto Operation = std::make_shared<DialOperation>(Network->Io, Runtime, Reference);
-    BeginDial(Operation, Host, Port, LoopbackOnly);
+    if (Network->Connections.size() >= Runtime->NetworkResources.MaxTcpConnections) {
+        ++Network->RejectedTcp;return Raise(State, "[LUI:Network] TooManyConnections");
+    }
+    auto Lease=ReserveTcp(Network);
+    if(!Lease) return Raise(State,"[LUI:Network] TooManyConnections");
+    auto Operation = std::make_shared<DialOperation>(Network->Io, Runtime, Runtime->ActiveTaskReference);
+    Operation->RetentionLease=Lease;
+    const int Reference = BeginAwait(State);
+    try {BeginDial(Operation, Host, Port, LoopbackOnly);}
+    catch(...) {Runtime->PendingAsyncReferences.erase(Reference);Runtime->ActiveTaskHasWaiter=false;return Raise(State,"[LUI:Network] ResourceExhausted");}
     return lua_yield(State, 0);
 }
 
@@ -1066,6 +1109,15 @@ static void StartAcceptWorker(LuiRuntime* Runtime, const std::shared_ptr<Network
                 return;
             }
             CaptureEndpoints(Connection.get());
+            Connection->TcpAdmission=ReserveTcp(Runtime->Network);
+            if(!Connection->TcpAdmission) {
+                ErrorCode CloseError;Connection->Socket.close(CloseError);
+                if(Listener->WaiterReference) {
+                    const int Reference=Listener->WaiterReference;Listener->WaiterReference=0;Listener->AcceptPending=false;
+                    Queue(Runtime,{NetworkCompletion::Kind::None,Reference,{},"[LUI:Network] TooManyConnections",{}});
+                }
+                return;
+            }
             if (Listener->WaiterReference) {
                 int Reference = Listener->WaiterReference;
                 Listener->WaiterReference = 0;
@@ -1190,12 +1242,13 @@ static int WriteAsync(lua_State* State) {
     if (lua_type(State, 2) == LUA_TSTRING) Source = lua_tolstring(State, 2, &Length);
     else if (lua_type(State, 2) == LUA_TBUFFER) Source = static_cast<const char*>(lua_tobuffer(State, 2, &Length));
     else return Raise(State, "[LUI:Network] WriteAsync expects a string or buffer");
-    if (Length > 256 * 1024) return Raise(State, "[LUI:Network] WriteTooLarge");
+    const size_t Budget = GetRuntime(State)->NetworkResources.MaxTcpQueuedBytes;
+    if (Length > Budget) return Raise(State, "[LUI:Network] WriteTooLarge");
     CheckAwait(State);
     auto Bytes = std::make_shared<std::string>(Source, Length);
     size_t Current = Connection->QueuedWriteBytes.load();
     do {
-        if (Current + Length > 256 * 1024) return Raise(State, "[LUI:Network] WriteQueueFull");
+        if (Current > Budget || Length > Budget-Current) return Raise(State, "[LUI:Network] WriteQueueFull");
     } while (!Connection->QueuedWriteBytes.compare_exchange_weak(Current, Current + Length));
     auto* Runtime = GetRuntime(State);
     int Reference = BeginAwait(State);
@@ -1482,6 +1535,7 @@ static void PushHttpFields(lua_State* State, const std::vector<Lui::Http::Field>
 
 // Shares the private worker and TCP binding path; no backend or raw API exposure.
 #include "http/Server.inl"
+#include "Resources.inl"
 
 static int MaterializeResult(lua_State* State) {
     auto* Completion = static_cast<NetworkCompletion*>(lua_touserdata(State, 1));
@@ -1573,7 +1627,7 @@ int DrainNetworkCompletions(LuiRuntime* Runtime) {
         lua_pop(Runtime->State, 1);
         if (Thread) {
             if (Completion.Type == NetworkCompletion::Kind::Connection &&
-                Runtime->Network->Connections.size() >= 64) {
+                Runtime->Network->Connections.size() >= Runtime->NetworkResources.MaxTcpConnections) {
                 auto Connection = std::move(Completion.Connection);
                 Connection->Open = false;
                 asio::post(Runtime->Network->Io,
@@ -1618,7 +1672,8 @@ bool NetworkHasPendingWork(LuiRuntime* Runtime) {
     for (const auto& Entry : Network->Listeners) if (Entry.second->Open) return true;
     for (const auto& Entry : Network->Connections) if (Entry.second->Open) return true;
     for (const auto& Entry : Network->Datagrams) if (Entry.second->Open) return true;
-    for (const auto& Entry : Network->Servers) if (Entry.second->Open || (Entry.second->StopRequested && !Entry.second->StopPosted)) return true;
+    for (const auto& Entry : Network->Servers) if ((!Network->Draining && Entry.second->Open) || (Entry.second->StopRequested && !Entry.second->StopPosted)) return true;
+    if (*Network->HttpActiveSlots) return true;
     for (const auto& Entry : Network->WebSockets) if (Entry.second->Phase != 3) return true;
     return false;
 }

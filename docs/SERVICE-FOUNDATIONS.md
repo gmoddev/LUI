@@ -9,6 +9,11 @@ and production readiness require their own review.
 
 ## Headless lifecycle and capacity
 
+This section records the pre-implementation baseline and proposed expansion.
+The implemented first slice is documented in [Service runtime](SERVICE-RUNTIME.md)
+and its [evidence/admission report](INFRASTRUCTURE-IMPLEMENTATION.md). Keep the
+original preflight and broader operational gates below as separate authorities.
+
 The current host already captures immutable projects, refuses presentation,
 applies explicit grants, wakes for native completion, pumps networking and
 retires native sessions. SIGINT/SIGTERM set an interrupt flag; shutdown destroys
