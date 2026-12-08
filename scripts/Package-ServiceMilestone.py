@@ -133,7 +133,8 @@ def Main():
     if not Asio or not (Path(Asio[1]) / "asio/LICENSE_1_0.txt").is_file():
         Parser.error("Exact Asio source/license cache is required")
     shutil.copy2(Path(Asio[1]) / "asio/LICENSE_1_0.txt", Sdk / "THIRD-PARTY-LICENSES/Asio.txt")
-    for Name in ("Service.py", "ServiceWebSocket.py", "ServicePreflight.py", "ServiceAttribution.py"):
+    for Name in ("Service.py", "ServiceWebSocket.py", "ServicePreflight.py", "ServiceAttribution.py", "ServiceRegression.py", "SdkRecipient.py",
+                 *(("ServiceSustained.py", "ServiceSustained.luau") if Enabled else ())):
         Destination = Sdk / "tests/headless" / Name
         Destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(Root / "tests/headless" / Name, Destination)
