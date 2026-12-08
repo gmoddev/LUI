@@ -51,6 +51,8 @@ private:
         GtkWidget* Slot=nullptr;
         GtkWidget* Container=nullptr;
         GtkCssProvider* Style=nullptr;
+        GtkCssProvider* AppearanceBase=nullptr;
+        std::string AppearanceMode;
         GdkFrameClock* Clock=nullptr;
         std::chrono::steady_clock::time_point PresentationAt;
         bool PresentationPending=false;
@@ -123,6 +125,9 @@ private:
     bool InWindow(int Id,int WindowId) const;
     static int Create(void*,int,const char*);
     static int Property(void*,int,const char*,const char*);
+    void ApplyAppearance(View&,const std::string&,bool Window);
+    void ApplyAppearanceMode(View&,const std::string&,bool Enabled);
+    void RefreshAppearanceChildren(View&);
     static int Parent(void*,int,int);
     static int Arrange(void*,int,double,double,double,double,int);
     static int Present(void*,int,int,double,double,double,double,int,int);

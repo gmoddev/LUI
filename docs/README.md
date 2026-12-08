@@ -5,6 +5,11 @@ For application development, start with the
 examples, required setup, expected results and a version selector. You do not
 need to build LUI, implement a provider or read the native ABI to make an app.
 
+The website links below describe their pinned Preview.2 SDK. This source checkout
+also contains [Preview.5 notes](SDK-PREVIEW-5.md); use current [reflection/API](API.md)
+and the [platform matrix](PLATFORMS.md) for source capabilities. Do not assume a
+feature in this checkout exists in an older downloaded SDK.
+
 | I want to… | Read |
 | --- | --- |
 | Create and run an app | [First project](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/learn/first-project/) and [SDK setup](SDK.md) |
@@ -13,6 +18,8 @@ need to build LUI, implement a provider or read the native ABI to make an app.
 | Inspect a generated API inventory | [API.md](API.md); this machine-derived inventory is precise, but the website adds usage explanations/examples |
 | Understand the framework’s design and invariants | [Architecture](ARCHITECTURE.md) and [application contract](SPEC.md) — deeper engineering reading |
 | Build or test LUI itself | [Build](BUILD.md) and [testing](TESTING.md) — framework-contributor workflows, not SDK app setup |
+| Work on presentation quality | [Appearance guide](APPEARANCE.md), [Stage 2 evidence and open gates](PRESENTATION-STAGE2.md), [Gallery](../examples/gallery/README.md), and [appearance decision](decisions/0096-appearance-contract.md) |
+| Plan infrastructure and downstream integration | [Concurrent roadmap and requirement matrix](INFRASTRUCTURE-CAMPAIGN.md), [PostgreSQL campaign](POSTGRESQL-CAMPAIGN.md), [service foundations](SERVICE-FOUNDATIONS.md) and [presentation Stage 3](PRESENTATION-STAGE3.md) |
 | Implement a custom native provider or embedding host | [Owned native services](NATIVE-SERVICES.md) and ABI headers — advanced integration contracts |
 
 Public Luau APIs and public integration interfaces serve different audiences.

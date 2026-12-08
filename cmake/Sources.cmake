@@ -3,7 +3,7 @@ set(LuiRuntimeSources
     runtime/LuiRuntime.cpp runtime/diagnostics/Diagnostics.cpp
     runtime/project/Host.cpp runtime/project/Modules.cpp runtime/services/Workers.cpp runtime/preview/Snapshot.cpp
     runtime/input/Input.cpp runtime/platform/Services.cpp runtime/assets/Images.cpp
-    ui/layout/Layout.cpp ui/style/Style.cpp)
+    ui/layout/Layout.cpp ui/style/Style.cpp ui/style/Appearance.cpp)
 set(LuiProjectSources
     runtime/project/Project.cpp runtime/project/Paths.cpp runtime/project/Captured.cpp
     runtime/project/Compile.cpp runtime/project/Imports.cpp runtime/project/Declarations.cpp)

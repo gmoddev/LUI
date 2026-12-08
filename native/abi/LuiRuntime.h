@@ -265,6 +265,9 @@ LUI_API int LUI_CALL Lui_CompletePlatformRequest(LuiRuntime* Runtime, uint64_t R
     const char* Result, const char* Error);
 LUI_API void LUI_CALL Lui_ReportBackendError(LuiRuntime* Runtime, const char* Message);
 LUI_API void LUI_CALL Lui_SetBackendName(LuiRuntime* Runtime, const char* Name);
+/* Private additive presentation admission. Version 1 supports ADR 0096; register
+   before application execution. No native objects or extension ABI changes. */
+LUI_API int LUI_CALL Lui_SetAppearanceSupportV1(LuiRuntime* Runtime, uint32_t Version);
 LUI_API void LUI_CALL Lui_SetLogCallback(LuiRuntime* Runtime, void* Context, LuiLogCallback Callback);
 LUI_API int LUI_CALL Lui_DeclareCapabilities(LuiRuntime* Runtime, const LuiCapabilityDeclarationV1* Declaration);
 LUI_API int LUI_CALL Lui_ConfigureSandbox(LuiRuntime* Runtime, const LuiSandboxLimitsV1* Limits);

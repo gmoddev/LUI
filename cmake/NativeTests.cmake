@@ -379,6 +379,12 @@ add_test(NAME LuiSandboxTests COMMAND LuiSandboxTests)
 add_executable(LuiThemeTests tests/theme/Theme.cpp)
 target_link_libraries(LuiThemeTests PRIVATE LuiRuntime)
 add_test(NAME LuiThemeTests COMMAND LuiThemeTests)
+add_executable(LuiAppearanceTests tests/presentation/Appearance.cpp)
+target_link_libraries(LuiAppearanceTests PRIVATE LuiRuntime nlohmann_json::nlohmann_json)
+add_test(NAME LuiAppearanceTests COMMAND LuiAppearanceTests)
+add_executable(LuiAppearanceDesignTests tests/presentation/DesignCases.cpp)
+target_link_libraries(LuiAppearanceDesignTests PRIVATE nlohmann_json::nlohmann_json)
+add_test(NAME LuiAppearanceDesignTests COMMAND LuiAppearanceDesignTests "${PROJECT_SOURCE_DIR}/tests/presentation/AppearanceCases.json")
 
 add_executable(LuiPlatformTests tests/platform/Services.cpp)
 target_link_libraries(LuiPlatformTests PRIVATE LuiRuntime)
@@ -448,6 +454,8 @@ add_custom_target(LuiNativeQualification DEPENDS
     LuiHostTests
     LuiSandboxTests
     LuiThemeTests
+    LuiAppearanceTests
+    LuiAppearanceDesignTests
     LuiPlatformTests
     LuiNetworkTests
     LuiHttpTests

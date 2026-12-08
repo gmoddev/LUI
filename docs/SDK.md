@@ -1,5 +1,10 @@
 # LUI preview SDK
 
+This page retains the Preview.2 download and tooling workflow. For the current
+source checkout see [Preview.5](SDK-PREVIEW-5.md), [current APIs](API.md) and the
+[platform matrix](PLATFORMS.md). Keep downloaded SDK documentation and project pins
+together; the source checkout's newer capabilities do not upgrade an older SDK.
+
 The Windows x64 preview SDK is a portable developer bundle. Its build pipeline is experimental; a publicly signed download and general clean-machine support are not yet qualified. Use only an artifact whose publisher and release identity you trust. The adjacent checksum and `lui doctor` verify consistency, not publisher authenticity.
 
 Download [preview.2](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.2)

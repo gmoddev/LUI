@@ -76,8 +76,9 @@ struct KeyboardInputValue {
     bool TextEditing = false;
 };
 
-// Disposable facts normalized from validated local style properties. Keep the
-// authoritative values in StyleProperties; ancestor composition stays in layout.
+// Disposable geometry facts. Legacy normalizes local properties; new profiles
+// normalize resolved appearance and conservatively refuse unknown native opacity.
+// Authored values remain in StyleProperties; layout remains authoritative.
 struct StyleGeometryValue {
     enum Fact : unsigned char {
         Background = 1u, NoTransparency = 2u, SquareCorners = 4u,
@@ -98,6 +99,7 @@ static_assert(sizeof(StyleGeometryValue) == 1, "Style geometry facts must stay c
 struct NodeHandle;
 struct ImageResourceHandle;
 struct ImageSourceDomain;
+struct LuiAppearanceContext;
 struct Node {
     NodeHandle* Handle = nullptr;
     bool Sensitive=false, EffectiveSensitive=false;
@@ -163,6 +165,9 @@ struct Node {
     int ZIndex = 0;
     std::unordered_map<std::string, std::string> StyleProperties;
     std::string StyleProjection;
+    uint64_t StyleResolvedRevision = 0;
+    std::string AppearanceTheme;
+    std::shared_ptr<LuiAppearanceContext> ResolvedAppearance;
     SizeValue CellSize{{0, 100}, {0, 100}};
     SizeValue CellPadding;
     VectorValue AnchorPoint;
@@ -329,6 +334,8 @@ struct LuiRuntime {
     void* LogContext = nullptr;
     LuiLogCallback LogCallback = nullptr;
     std::string BackendName = "headless";
+    bool AppearanceSupported = false;
+    uint64_t AppearanceRevision = 1;
     uint64_t GrantedCapabilities = 0;
     uint32_t NetworkPolicyFlags = 0;
     uint32_t ClientPortMin = 0;

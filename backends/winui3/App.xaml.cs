@@ -59,6 +59,15 @@ public partial class App : Application
         bool NativeTextVisualQualification=Arguments.Contains("--native-text-visual-qualification");
         try
         {
+            if(Arguments.Contains("--appearance-qualification") || Arguments.Contains("--appearance-baseline")) {
+                if(Arguments.Length!=5 || (Arguments[1]!="--appearance-qualification"&&Arguments[1]!="--appearance-baseline") || Arguments[3]!="--qualification-report")
+                    throw new ArgumentException("Appearance fixture requires a script and report destination");
+                Backend=new WinUIBackend();Backend.AllWindowsClosed+=ExitCleanly;
+                if(!Backend.RunFile(Path.GetFullPath(Arguments[2]))) throw new InvalidOperationException("Appearance fixture failed");
+                PumpTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(16)};PumpTimer.Tick+=(_,_)=>Backend.Pump();PumpTimer.Start();
+                Environment.ExitCode=await Backend.RunAppearanceQualificationAsync(Arguments[4],Arguments[1]=="--appearance-baseline")?0:1;
+                ExitCleanly();return;
+            }
             string? ManifestArgument = null;
             string? ProjectArgument=null;
             string? QualificationReport=null;

@@ -16,7 +16,7 @@ static const Json Defaults = {
     {"TextSize", nullptr}, {"FontFamily", nullptr}, {"FontWeight", nullptr},
     {"TextWrapped", true}, {"TextXAlignment", "Left"}, {"TextYAlignment", "Top"},
 };
-bool IsProperty(const std::string& Name) {return Defaults.contains(Name);}
+bool IsProperty(const std::string& Name) {return Defaults.contains(Name) || IsAppearanceProperty(Name);}
 static void PushColor(lua_State* State, const Json& Color) {
     lua_createtable(State, 0, 3);
     for (int Index = 0; Index < 3; ++Index) {
@@ -77,16 +77,26 @@ static Json Read(lua_State* State, const std::string& Name, int Index) {
             if (!((Character >= 'A' && Character <= 'Z') || (Character >= 'a' && Character <= 'z') ||
                 (Character >= '0' && Character <= '9') || Character == ' ' || Character == '-' || Character == '_'))
                 luaL_error(State, "[LUI:Style] Invalid font family");
-    } else if ((Name == "FontWeight" && Result != "Normal" && Result != "Bold") ||
+    } else if ((Name == "FontWeight" && Result != "Thin" && Result != "ExtraLight" && Result != "Light" && Result != "Normal" &&
+        Result != "Medium" && Result != "Semibold" && Result != "Bold" && Result != "ExtraBold" && Result != "Black") ||
         (Name == "TextXAlignment" && Result != "Left" && Result != "Center" && Result != "Right") ||
         (Name == "TextYAlignment" && Result != "Top" && Result != "Center" && Result != "Bottom"))
         luaL_error(State, "[LUI:Style] Invalid enum value");
     return Result;
 }
-bool Set(lua_State* State, Node* Value, const std::string& Name, int Index) {
+bool Set(lua_State* State, LuiRuntime* Runtime, Node* Value, const std::string& Name, int Index) {
+    if (SetAppearance(State, Runtime, Value, Name, Index)) return true;
     if (!Defaults.contains(Name)) return false;
     const Json Property = Read(State, Name, Index);
-    Value->StyleProperties[Name] = Property.dump();
+    if (Name == "FontWeight" && !Property.is_null() && Property != "Normal" && Property != "Bold" && !Supported(Runtime))
+        luaL_error(State, "[LUI:Style] Extended font weights unsupported by this backend");
+    const std::string Encoded = Property.dump();
+    const auto Found = Value->StyleProperties.find(Name);
+    bool Changed = Found == Value->StyleProperties.end() || Found->second != Encoded;
+    const char* Role = Name == "BackgroundColor3" ? "BackgroundRole" : Name == "TextColor3" ? "TextRole" : Name == "BorderColor3" ? "BorderRole" : nullptr;
+    if (Role) Changed |= Value->StyleProperties.erase(Role) != 0;
+    Value->StyleProperties[Name] = Encoded;
+    if (Changed) Invalidate(Runtime);
     // Publish facts only after validation and authoritative assignment succeed.
     auto& Geometry = Value->StyleGeometry;
     if (Name == "Opacity") {
@@ -100,6 +110,7 @@ bool Set(lua_State* State, Node* Value, const std::string& Name, int Index) {
     return true;
 }
 bool Push(lua_State* State, const Node* Value, const std::string& Name) {
+    if (PushAppearance(State, Value, Name)) return true;
     if (!Defaults.contains(Name)) return false;
     const auto Found = Value->StyleProperties.find(Name);
     const Json Property = Found == Value->StyleProperties.end() ? Defaults[Name] : Json::parse(Found->second);
@@ -111,28 +122,16 @@ bool Push(lua_State* State, const Node* Value, const std::string& Name) {
     return true;
 }
 void Project(LuiRuntime* Runtime, Node* Value) {
-    if (Runtime->BackendFailed || !LuiSchema::IsA(Value->ClassName, "GuiObject")) return;
-    Json Style = Defaults;
-    for (const auto& Property : Value->StyleProperties) Style[Property.first] = Json::parse(Property.second);
-    for (const char* Name : {"TextColor3", "TextSize", "FontFamily", "FontWeight"}) {
-        for (const Node* Ancestor = Value; Ancestor; Ancestor = Ancestor->ParentId ? Runtime->Nodes.at(Ancestor->ParentId).get() : nullptr) {
-            const auto Found = Ancestor->StyleProperties.find(Name);
-            if (Found != Ancestor->StyleProperties.end()) {
-                const Json Candidate = Json::parse(Found->second);
-                if (!Candidate.is_null()) {Style[Name] = Candidate; break;}
-            }
-        }
-    }
-    if (Style["TextSize"].is_null()) Style["TextSize"] = 14;
-    if (Style["FontFamily"].is_null()) Style["FontFamily"] = "System";
-    if (Style["FontWeight"].is_null()) Style["FontWeight"] = "Normal";
-    Style["HighContrast"] = Runtime->CurrentTheme == "HighContrast";
-    const std::string Projection = Style.dump();
-    if (Projection == Value->StyleProjection) return;
+    if (Runtime->BackendFailed || Value->StyleResolvedRevision == Runtime->AppearanceRevision) return;
+    if (Value->ClassName != "Window" && !LuiSchema::IsA(Value->ClassName, "GuiObject")) return;
+    const std::string Projection = Resolve(Runtime, Value);
+    Value->StyleResolvedRevision = Runtime->AppearanceRevision;
+    if (Projection.empty() || Projection == Value->StyleProjection) return;
     Value->StyleProjection = Projection;
     if (Runtime->Presentation.Present && Runtime->Backend.Property) {
         Runtime->BackendError.clear();
-        if (!Runtime->Backend.Property(Runtime->Backend.Context, Value->Id, "__Style", Projection.c_str())) FailBackend(Runtime, "Style", Value->Id);
+        if (!Runtime->Backend.Property(Runtime->Backend.Context, Value->Id, Value->ClassName == "Window" ? "__Appearance" : "__Style", Projection.c_str()))
+            FailBackend(Runtime, "Style", Value->Id);
     }
 }
 }

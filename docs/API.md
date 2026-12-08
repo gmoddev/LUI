@@ -40,6 +40,9 @@ Base: `Instance`. Creatable: `true`.
 | Property | Type | Default | Read only |
 | --- | --- | --- | --- |
 | `Title` | `string` |  | No |
+| `AppearanceProfile` | `string` | Legacy; Native or Portable require AppearanceProfiles | No |
+| `ColorMode` | `string` | System; Light or Dark, system high contrast takes precedence | No |
+| `Density` | `string` | Comfortable; or Compact | No |
 | `Visible` | `boolean` | false | No |
 | `IsClosed` | `boolean` | false; terminal native lifetime | Yes |
 | `Size` | `UDim2` | 800x600 | No |
@@ -77,9 +80,14 @@ Base: `Instance`. Creatable: `false`.
 | `CornerRadius` | `number` | 0 | No |
 | `Opacity` | `number` | 1 | No |
 | `TextColor3` | `Color3?` | nil (inherited/theme) | No |
+| `Variant` | `string` | Standard; TextButton supports Primary, Secondary, Destructive, Ghost, Outline | No |
+| `TypographyRole` | `string?` | nil; Display, Title, Subtitle, Body, Caption, Code | No |
+| `BackgroundRole` | `string?` | nil; semantic background color binding | No |
+| `TextRole` | `string?` | nil; semantic inherited foreground binding | No |
+| `BorderRole` | `string?` | nil; semantic border color binding | No |
 | `TextSize` | `number?` | nil (inherit; default 14 logical units) | No |
 | `FontFamily` | `string?` | nil (inherit; default System) | No |
-| `FontWeight` | `string?` | nil (inherit; Normal or Bold) | No |
+| `FontWeight` | `string?` | nil (inherit); Thin, ExtraLight, Light, Normal, Medium, Semibold, Bold, ExtraBold, Black | No |
 | `TextWrapped` | `boolean` | true | No |
 | `TextXAlignment` | `string` | Left | No |
 | `TextYAlignment` | `string` | Top | No |
@@ -92,6 +100,7 @@ Base: `Instance`. Creatable: `false`.
 | Method | Type |
 | --- | --- |
 | `Focus` | `(Self: GuiObject) -> boolean` |
+| `ResetStyle` | `(Self: GuiObject, PropertyName: string) -> ()` |
 
 | Signal | Type |
 | --- | --- |
@@ -318,7 +327,7 @@ Base: `Frame`. Creatable: `true`.
 - `PerformanceService`: GetStats, GetTime
 - `WindowService`: GetWindows
 - `PlatformService`: Supports
-- `ThemeService`: ThemeChanged
+- `ThemeService`: SetWindowTheme, GetWindowTheme, ThemeChanged
 - `ClipboardService`: WriteText, ReadText
 - `DialogService`: OpenFile
 - `AssetService`: Has, FromEncoded, FromPixels

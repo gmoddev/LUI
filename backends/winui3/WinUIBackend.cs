@@ -44,6 +44,7 @@ internal sealed partial class WinUIBackend : IDisposable
         public bool Multiline, Secret, Composing;
         public int SelectionStart, SelectionLength, MaxLength = 65534;
         public string Text = string.Empty, Placeholder = string.Empty, StyleJson = string.Empty;
+        public bool AppearanceApplied;
         public ulong ImageToken;
         public ImageEntry? ImageResource;
         public Canvas? ImageViewport;
@@ -113,6 +114,7 @@ internal sealed partial class WinUIBackend : IDisposable
         if (Runtime == IntPtr.Zero) throw new InvalidOperationException("Could not initialize Luau");
         Native.Lui_SetLogCallback(Runtime, IntPtr.Zero, LogCallback);
         Native.Lui_SetBackendName(Runtime, "winui3");
+        if (Native.Lui_SetAppearanceSupportV1(Runtime, 1) != 1) throw new InvalidOperationException("Appearance registration failed");
         Native.Lui_SetBackend(Runtime, new Native.BackendCallbacks
         {
             Create = CreateCallback,
@@ -982,6 +984,9 @@ internal sealed partial class WinUIBackend : IDisposable
                     (Name == "Enabled" && Target.Enabled != (Value == "true"))) MarkPresentation();
                 switch (Name)
                 {
+                    case "__Appearance":
+                        ApplyWindowAppearance(Target, Value);
+                        break;
                     case "__TextConfig":
                         if (Target.ClassName == "CodeEditor") ConfigureCodeEditor(Target, Value);
                         else Target = ConfigureText(Id, Target, Value);
@@ -1116,6 +1121,11 @@ internal sealed partial class WinUIBackend : IDisposable
     {
         Target.StyleJson = Value;
         using var Document = JsonDocument.Parse(Value); var Style = Document.RootElement;
+        if (Style.TryGetProperty("_Profile", out var Profile) && Profile.GetString() != "Legacy") {
+            ApplyAppearanceStyle(Target, Style); return;
+        }
+        if(Target.AppearanceApplied && (Target.Content??Target.Element) is Control PreviousControl) ClearAppearanceResources(PreviousControl);
+        Target.AppearanceApplied=false;
         bool Contrast = Style.GetProperty("HighContrast").GetBoolean();
         Brush? Color(string Name, double Alpha, Windows.UI.ViewManagement.UIColorType Role) {
             var Channels = Style.GetProperty(Name);
@@ -1129,7 +1139,7 @@ internal sealed partial class WinUIBackend : IDisposable
         var Border = Color("BorderColor3", 1, Windows.UI.ViewManagement.UIColorType.Foreground);
         double BorderSize = Style.GetProperty("BorderSizePixel").GetDouble(), Radius = Style.GetProperty("CornerRadius").GetDouble();
         var Family = new FontFamily(Style.GetProperty("FontFamily").GetString() is "System" ? "Segoe UI" : Style.GetProperty("FontFamily").GetString());
-        var Weight = new Windows.UI.Text.FontWeight { Weight = Style.GetProperty("FontWeight").GetString() is "Bold" ? (ushort)700 : (ushort)400 };
+        var Weight = new Windows.UI.Text.FontWeight { Weight = FontWeightNumber(Style.GetProperty("FontWeight").GetString()) };
         double Size = Style.GetProperty("TextSize").GetDouble();
         if (Target.Element is not null) Target.Element.Opacity = Style.GetProperty("Opacity").GetDouble();
         if (Target.Decoration is not null) {
@@ -1587,6 +1597,8 @@ internal sealed partial class WinUIBackend : IDisposable
         internal static extern void Lui_ReportBackendError(IntPtr Runtime, [MarshalAs(UnmanagedType.LPUTF8Str)] string Message);
         [DllImport("LuiRuntime.dll", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void Lui_SetBackendName(IntPtr Runtime, [MarshalAs(UnmanagedType.LPUTF8Str)] string Name);
+        [DllImport("LuiRuntime", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int Lui_SetAppearanceSupportV1(IntPtr Runtime, uint Version);
         [DllImport("LuiRuntime.dll", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void Lui_SetLogCallback(IntPtr Runtime, IntPtr Context, LogCallback Callback);
         [DllImport("LuiRuntime.dll", CallingConvention = CallingConvention.Cdecl)]
