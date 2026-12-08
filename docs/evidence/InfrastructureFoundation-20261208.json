@@ -1,0 +1,1680 @@
+{
+  "SchemaVersion": 1,
+  "Profile": "LUIInfrastructureFoundationQualificationV1",
+  "LocalDate": "2026-12-08",
+  "Timezone": "America/New_York",
+  "Scope": "Named bounded synthetic native capability candidate; Windows latency, full desktop/DX, CAD milestone admission and production remain independent",
+  "ArtifactSourceRevision": "1c2d470bde6e49b7abf5451cdcdd36caa0fd48bf",
+  "SourceInventory": {
+    "Path": "build/infrastructure/Foundation/SourceInventoryV3.json",
+    "Sha256": "3cc03f4ccaece75ee3460e4282056e99503a3c1a02fa7a8fb8425e88cb0b340f",
+    "Bytes": 72303
+  },
+  "Artifacts": [
+    {
+      "Path": "build/infrastructure/Foundation/SDKV3/SdkPostgreSQLLinuxV3.tar.gz",
+      "Sha256": "eacc9936bcb167d83a54b857565ea79e7ac53a585742b4a8c204e6116e7b32cb",
+      "Bytes": 5072862,
+      "ManifestSha256": "46de8095997c58fda4d7ae3e9658f45adde1f29d175c776a0f072969da72d23b",
+      "SourceRevision": "1c2d470bde6e49b7abf5451cdcdd36caa0fd48bf",
+      "Target": "LinuxX64",
+      "Flavor": "PostgreSQL",
+      "Files": 62,
+      "NativeFiles": {
+        "Native/LinuxX64/LuiHeadlessHost": "0ed603732b35927a5530d0a1fefe3f4f3c3a16e8002d0479ada385206fe5c678",
+        "Native/LinuxX64/LuiProjectTool": "6d754e4e39e78136b14dc61a2d95e0dc316c855890442c913843af56c03b61e1",
+        "Native/LinuxX64/LuiTypeCheck": "e772ab3bcb45957356db8ffd2725b49a9221c4ce5365247d63b548dc5ff20288",
+        "Native/LinuxX64/libLuiRuntime.so": "10be20ebe70d0f4b8c5c945e0a79174e57f3af3fa322282e125b61b90960edd6",
+        "Native/LinuxX64/libpq.so.5": "c223559f65f0b94f5d16740a3ff567041bd98fc8e61291513fa4833166644eac"
+      },
+      "SourceInputCount": 678,
+      "DependencyRecord": [
+        {
+          "Url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/libpq-dev_18.7-1.pgdg24.04%2B2_amd64.deb",
+          "Sha256": "b7eb4f3bb86ef9362febe8fabe0167f521fd603a0ce0b2e65f3b5e8885a51631",
+          "Bytes": 175288
+        },
+        {
+          "Url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/libpq5_18.7-1.pgdg24.04%2B2_amd64.deb",
+          "Sha256": "c982d16d81c3dacba5b85797af37c5e6b34a73e20ddbbf41a61098276db53a3d",
+          "Bytes": 265004
+        }
+      ]
+    },
+    {
+      "Path": "build/infrastructure/Foundation/SDKV3/SdkPostgreSQLWindowsV3.tar.gz",
+      "Sha256": "e60a9a31687bcefd046b4652ac2cc40ce06c2de7005545ff72efb4e149a693a7",
+      "Bytes": 32481643,
+      "ManifestSha256": "f098016f43233d17f9ccb0a32f87133d44327f03a2b400e1bb258cff69120e71",
+      "SourceRevision": "1c2d470bde6e49b7abf5451cdcdd36caa0fd48bf",
+      "Target": "WindowsX64",
+      "Flavor": "PostgreSQL",
+      "Files": 90,
+      "NativeFiles": {
+        "Native/WindowsX64/icudt77.dll": "b8ee4defb71bcb5013476423868d3c10ca35e548e142158bb0169933f142f190",
+        "Native/WindowsX64/icuin77.dll": "dd7210cf62b30d074f333afbfa27eff2f2d7e61080027b0160179c426bcad6d2",
+        "Native/WindowsX64/icuio77.dll": "45ea3e526b72da6800b9da34e2782969b7c4dd90495e8a21650f1ea7a1569e83",
+        "Native/WindowsX64/icutu77.dll": "01401ccd1b396214f93d8788ba62776fceca08dd19a51d27a671fd51f404884c",
+        "Native/WindowsX64/icuuc77.dll": "004868a47777cde7b9ef250453cad10bb77ca3eac2d25f878bf0cbf17f9c6621",
+        "Native/WindowsX64/libcrypto-3-x64.dll": "10a04bdabb96b855af945d651c0320495e0a6c654966b8525fd5a3153a4748dd",
+        "Native/WindowsX64/libcurl.dll": "a0138c7b4fafa807b2666543499521d3b666d0652929d39be53a26d67d55b5fa",
+        "Native/WindowsX64/libecpg.dll": "770879bd33c2a87949a0f9baf011b64203d4a9c2ee8c21bb04d38c542c047fff",
+        "Native/WindowsX64/libecpg_compat.dll": "ae1a97e97f6f9eb56bae44890f43b6e7b8af52f9b4739f87a78d61c2d65ea58d",
+        "Native/WindowsX64/libiconv-2.dll": "7045b6e556c91ac557d09e380ebd1b5816409cc7f565a0465afc7ed2a05caafb",
+        "Native/WindowsX64/libintl-9.dll": "419f27fff340b6346bf20174764e9635e0f0a2a0ac1d6e0d1392dbf05ea9351a",
+        "Native/WindowsX64/liblz4.dll": "2a508c9f1c9e65617b2c78002057118b5b8b61bdeac030128a1282d7bf798e20",
+        "Native/WindowsX64/libpgtypes.dll": "f4bbf03a952bd787ff1332a0eca4785f94fa2e915363a80d2b0c6c8534865639",
+        "Native/WindowsX64/libpq.dll": "bc55be2d69cd88bb82531595e599240a04940478b5161954a68d7a6737155645",
+        "Native/WindowsX64/libssl-3-x64.dll": "4c5e5690073a1de8414a49243b8502580b2929748311381c19d9e02419e94804",
+        "Native/WindowsX64/libxml2.dll": "b7a517fd109d0c639131130208cffc9e6fb6370c619046a923bf632d2ca334a9",
+        "Native/WindowsX64/libxslt.dll": "fbec298c68edd4e5a9d9b494ef5874571601f454a51481f8527ba615e43991ae",
+        "Native/WindowsX64/libzstd.dll": "270302cf09a1ce50bebebeed0fe49baee99c4b9aa32a773dc8cbc1ddf9c5de30",
+        "Native/WindowsX64/LuiHeadlessHost.exe": "f678a81c5086190d3226fcd42970c80f80bdd19ed7802e513dcc8bd4b3b01820",
+        "Native/WindowsX64/LuiProjectTool.exe": "fdbe924a11b1713f666a4d499f76f62043d76c8cf479e5a4f91d0f8a7f649465",
+        "Native/WindowsX64/LuiRuntime.dll": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "Native/WindowsX64/LuiTypeCheck.exe": "d40fd428864ec3fbd86ae23a146840db764505e9a8bb9ed53ff3b95783d6c42e",
+        "Native/WindowsX64/testplug.dll": "ae97be38123f49e3795036eb73b4da88dcf94bc5e4389ca1d32420e96bee4454",
+        "Native/WindowsX64/wxbase3212u_net_vc_x64_custom.dll": "220b9282f3a73ddf76540cf08ad0d10b42bd861f58285d4e1c957a2a5a3221a5",
+        "Native/WindowsX64/wxbase3212u_vc_x64_custom.dll": "e0b46e175647dec4ae04598f3072d611c6c21fdbc34780921c106dca3aa8dadb",
+        "Native/WindowsX64/wxbase3212u_xml_vc_x64_custom.dll": "b127a6936e844da1e10429b49d8cd24e5c56c1f9e89bf614dc1b8cd045b7e656",
+        "Native/WindowsX64/wxmsw3212u_adv_vc_x64_custom.dll": "ceae1ffaa9e7d18b9e0c16babac425c1054cb8dfcbdceeeeef2382755932e79d",
+        "Native/WindowsX64/wxmsw3212u_aui_vc_x64_custom.dll": "0c0e49cbdfdc80e07568e172a47cefc53dfdd7af3e1801381cbf3be52f922537",
+        "Native/WindowsX64/wxmsw3212u_core_vc_x64_custom.dll": "9a43879682e7920ad88ecee2efe77e35da169c3281b807d8c5d48543627a164b",
+        "Native/WindowsX64/wxmsw3212u_html_vc_x64_custom.dll": "f111915980832663f517aa7d8044e7f3799896fdfac1f5bf4f76fb19431e9f7a",
+        "Native/WindowsX64/wxmsw3212u_xrc_vc_x64_custom.dll": "92337a44521de249011307dc3e098b748708e4f83911a966f4fe2f413b854f96",
+        "Native/WindowsX64/zlib1.dll": "efcb22aae17208dd5db2319e693d14226be9992b6fa79f9f244735388d54ea46"
+      },
+      "SourceInputCount": 678,
+      "DependencyRecord": {
+        "Source": "EDB PostgreSQL 18.7-1 binary archive",
+        "PrivateDlls": [
+          "icudt77.dll",
+          "icuin77.dll",
+          "icuio77.dll",
+          "icutu77.dll",
+          "icuuc77.dll",
+          "libcrypto-3-x64.dll",
+          "libcurl.dll",
+          "libecpg.dll",
+          "libecpg_compat.dll",
+          "libiconv-2.dll",
+          "libintl-9.dll",
+          "liblz4.dll",
+          "libpgtypes.dll",
+          "libpq.dll",
+          "libssl-3-x64.dll",
+          "libxml2.dll",
+          "libxslt.dll",
+          "libzstd.dll",
+          "testplug.dll",
+          "wxbase3212u_net_vc_x64_custom.dll",
+          "wxbase3212u_vc_x64_custom.dll",
+          "wxbase3212u_xml_vc_x64_custom.dll",
+          "wxmsw3212u_adv_vc_x64_custom.dll",
+          "wxmsw3212u_aui_vc_x64_custom.dll",
+          "wxmsw3212u_core_vc_x64_custom.dll",
+          "wxmsw3212u_html_vc_x64_custom.dll",
+          "wxmsw3212u_xrc_vc_x64_custom.dll",
+          "zlib1.dll"
+        ]
+      }
+    },
+    {
+      "Path": "build/infrastructure/Foundation/SDKV3/SdkServiceLinuxV3.tar.gz",
+      "Sha256": "af39d7bcf43554e7ee5a4216395137eaf8d362403235229522e3020f376b9d16",
+      "Bytes": 4824435,
+      "ManifestSha256": "fc1a26e6de826f9acbbfa3f48df7e728d054c668e38f1096de3e5c5dd33984cb",
+      "SourceRevision": "1c2d470bde6e49b7abf5451cdcdd36caa0fd48bf",
+      "Target": "LinuxX64",
+      "Flavor": "Service",
+      "Files": 46,
+      "NativeFiles": {
+        "Native/LinuxX64/LuiHeadlessHost": "c0a7397f0e3f506609e3b6548dc6e4d564f9812b2e5d0d2906439cd2eae59a8e",
+        "Native/LinuxX64/LuiProjectTool": "6d754e4e39e78136b14dc61a2d95e0dc316c855890442c913843af56c03b61e1",
+        "Native/LinuxX64/LuiTypeCheck": "e772ab3bcb45957356db8ffd2725b49a9221c4ce5365247d63b548dc5ff20288",
+        "Native/LinuxX64/libLuiRuntime.so": "10be20ebe70d0f4b8c5c945e0a79174e57f3af3fa322282e125b61b90960edd6"
+      },
+      "SourceInputCount": 678,
+      "DependencyRecord": null
+    },
+    {
+      "Path": "build/infrastructure/Foundation/SDKV3/SdkServiceWindowsV3.tar.gz",
+      "Sha256": "555706f2fc9123a72b4b11c13fdc4a16f2ae8f30e633fed2db98d7b6dcafd1b0",
+      "Bytes": 7230241,
+      "ManifestSha256": "e049d329a8ab19bbf1c7a2875b0a15124ea37f55fd0988a06579fb9d526079bd",
+      "SourceRevision": "1c2d470bde6e49b7abf5451cdcdd36caa0fd48bf",
+      "Target": "WindowsX64",
+      "Flavor": "Service",
+      "Files": 46,
+      "NativeFiles": {
+        "Native/WindowsX64/LuiHeadlessHost.exe": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "Native/WindowsX64/LuiProjectTool.exe": "fdbe924a11b1713f666a4d499f76f62043d76c8cf479e5a4f91d0f8a7f649465",
+        "Native/WindowsX64/LuiRuntime.dll": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "Native/WindowsX64/LuiTypeCheck.exe": "d40fd428864ec3fbd86ae23a146840db764505e9a8bb9ed53ff3b95783d6c42e"
+      },
+      "SourceInputCount": 678,
+      "DependencyRecord": null
+    }
+  ],
+  "PreflightSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+  "BuildCommands": {
+    "Path": "build/infrastructure/Foundation/SDKV3/BuildCommandsV3.json",
+    "Sha256": "fcfb6ae1a23ddfddf59eb664ab1fb3ff18a46efcd3861f27635451aeafedbda0",
+    "Bytes": 5904
+  },
+  "PackageCommands": {
+    "Path": "build/infrastructure/Foundation/SDKV3/PackageCommandsV3.json",
+    "Sha256": "b8c4d571d3219c3345906d856d3ef24c2c48e7ff986b269c641b27700f7d8f5d",
+    "Bytes": 6340
+  },
+  "NativeFocused": {
+    "Windows": {
+      "Count": 21,
+      "Seconds": 18.06103899999289,
+      "Report": {
+        "Path": "build/infrastructure/Foundation/SDKV3/WindowsCandidateFocused.log",
+        "Sha256": "0f8163cee3aff853256b93e9bcecb96dfbf58b199e3d249b74cd795cd31f6a62",
+        "Bytes": 2512
+      }
+    },
+    "Linux": {
+      "Count": 21,
+      "Seconds": 8.556018300005235,
+      "Report": {
+        "Path": "build/infrastructure/Foundation/SDKV3/LinuxCandidateFocused.log",
+        "Sha256": "f643adfa9dcecd43390cb15aad0997662e3c38ce8870e06053284725d94e5cc9",
+        "Bytes": 2418
+      }
+    }
+  },
+  "TaskEnvironmentRegression": {
+    "OldRuntimeRed": {
+      "Path": "build/infrastructure/Foundation/SDKV3/TaskEnvironmentRedWindows.log",
+      "Sha256": "654544cf19dcdb31a7f8df3093a9c1bf5c604298308cc766039472200b3054e7",
+      "Bytes": 233
+    },
+    "OldProbe": {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TaskEnvironmentBaselineFast.json",
+      "Sha256": "ec39cc7ddf365e448a9fe99a662e769b7c9aff9ce2da0ad3bbe08a0ef445ba34",
+      "Bytes": 1554
+    },
+    "NewProbe": {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TaskEnvironmentV3.json",
+      "Sha256": "7d16d7fdd226b01781888dcc37945e11821da767237dc0e1a65cb3ab10ed3cf8",
+      "Bytes": 1546
+    },
+    "OldDepthAt5000": 5001,
+    "NewDepthAt5000": 2,
+    "OldHeapAt5000": 1614744,
+    "NewHeapAt100And5000": 452968,
+    "Behavior": "Sandboxed child fallback globals use the canonical owner root; authored function/module environments and closures stay attached. Unsandboxed execution unchanged. Parent mutable thread-global shadow inheritance is no longer implicit."
+  },
+  "Provider": {
+    "Windows": {
+      "Expanded": {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3Foundation.json",
+        "Sha256": "8d0aeb2fcd52042a8a6914f8468416f49daee9c75873ac41cbc2074477897f66",
+        "Bytes": 42230,
+        "Passed": true,
+        "Cases": 15,
+        "AllTypesPassed": true
+      },
+      "Original": {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3Original.json",
+        "Sha256": "906b9d0d6377ed30a9bedeb34d69c0eaabfd153fbef8c01d1ca5545ae131d2d6",
+        "Bytes": 2815
+      },
+      "Tls": {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3Tls.json",
+        "Sha256": "0dc912341ad3d4464861358fbf83b40b3f5f1903e3bd6d4f0d000c68363eea3a",
+        "Bytes": 11932,
+        "Passed": true,
+        "Cases": 6,
+        "AllTypesPassed": true
+      },
+      "ExpiredTls": {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3TlsExpired.json",
+        "Sha256": "e6c58ac3cfb4f6a03dbadfeb7bccb544bb33d06f70174a7b10ebd9b7dbbc1420",
+        "Bytes": 2766,
+        "Passed": true,
+        "Cases": 1,
+        "AllTypesPassed": true
+      },
+      "Declarations": {
+        "Path": "build/infrastructure/Foundation/WindowsV3/PostgreSQL.generated.d.luau",
+        "Sha256": "160a30a3b8015d170ceb2d9a40899b6f031fb575ebbf3523e04d2a4023dd8593",
+        "Bytes": 37362
+      }
+    },
+    "Linux": {
+      "Expanded": {
+        "Path": "build/infrastructure/Foundation/NativeLinux/FoundationV3.json",
+        "Sha256": "c0da90a57b58a5149f93b466e5cd19f7387c5c020efbb5a98bc7b30bf35dfc0d",
+        "Bytes": 41151,
+        "Passed": true,
+        "Cases": 15,
+        "AllTypesPassed": true
+      },
+      "Original": {
+        "Path": "build/infrastructure/Foundation/NativeLinux/OriginalV3.json",
+        "Sha256": "e4d2d955dff5d52ae721241eaa9d2369e788daf61cbfc101516f2746078e7fe5",
+        "Bytes": 2799
+      },
+      "Tls": {
+        "Path": "build/infrastructure/Foundation/NativeLinux/TlsV3.json",
+        "Sha256": "c0435fbf80e30c7b3153d02d75069b0b7912cf734333a421d1bc7b03b529f240",
+        "Bytes": 11776,
+        "Passed": true,
+        "Cases": 6,
+        "AllTypesPassed": true
+      },
+      "ExpiredTls": {
+        "Path": "build/infrastructure/Foundation/NativeLinux/TlsExpiredV3.json",
+        "Sha256": "63ea505c16eb434d14e8944b19a308337002373e60dabd4fec65993658903085",
+        "Bytes": 2725,
+        "Passed": true,
+        "Cases": 1,
+        "AllTypesPassed": true
+      }
+    }
+  },
+  "Recipients": {
+    "AllFour": {
+      "Path": "build/infrastructure/Foundation/WindowsV3/V3RecipientCommands.json",
+      "Sha256": "c9ab1ea7e78fcc5b33a091ffd9cae990ec484bd0c21bd348131fbe14b8168559",
+      "Bytes": 170615
+    },
+    "SecondWindowsService": {
+      "Path": "build/infrastructure/Foundation/SecondWindowsServiceV3-Recipient.json",
+      "Sha256": "bab503ee8505537686eff398359f93bac34f7097f77b978cb34b77ae3770d338",
+      "Bytes": 40281
+    },
+    "SecondWindowsPostgreSQL": {
+      "Path": "build/infrastructure/Foundation/SecondWindowsPostgreSQLV3-Recipient.json",
+      "Sha256": "9518e3f45881d8fe9f31248b2633f2e0796439cff89f2905541ad7a86d506533",
+      "Bytes": 42726
+    },
+    "FreshWindowsOs": "Unavailable; no VM/toolchain installation performed"
+  },
+  "WindowsLatency": {
+    "Disposition": "Open; not closed by subsequent passing cohorts",
+    "OriginalBaselineP95Ms": 15.8322,
+    "OriginalCandidateP95Ms": 19.4414,
+    "OriginalDeltaMs": 3.6092,
+    "OriginalPercent": 22.8,
+    "BaselineHost": "Reconstructed from exact eb84ed8 source against frozen original runtime; original executable not recovered",
+    "Controls": [
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/A-Pair1.json",
+        "Sha256": "3f0260bbffafdaf765534079f84560172448f1f27da14aa62c2a841a8daf0832",
+        "Bytes": 1855,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8280000038212165,
+          "P95Ms": 17.044000007444993,
+          "P99Ms": 24.921100004576147,
+          "MaxMs": 26.591300003929064
+        },
+        "MaxSchedulerTickDelayMs": 41.340600000694394
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/A-Pair2.json",
+        "Sha256": "5ef8d6019e40272a1a9cc69ac85535a76a4e49fdd0e547fcbbe76786685438b5",
+        "Bytes": 1856,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9452000085730106,
+          "P95Ms": 17.171500003314577,
+          "P99Ms": 24.974900006782264,
+          "MaxMs": 26.703400013502687
+        },
+        "MaxSchedulerTickDelayMs": 39.71610000007786
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/A-Pair3.json",
+        "Sha256": "797b83074d283b9d768616837f605098d207ad3870c7eaedafb07ca05ed45cb3",
+        "Bytes": 1853,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8120999991660938,
+          "P95Ms": 15.538599996943958,
+          "P99Ms": 24.19609998469241,
+          "MaxMs": 25.92089999234304
+        },
+        "MaxSchedulerTickDelayMs": 34.77279999060556
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/B-Pair1.json",
+        "Sha256": "47c28b5632d6084698be3fcfb51145fa72e9affc606b1682537c75b8efcbbc9a",
+        "Bytes": 1853,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8410000082221813,
+          "P95Ms": 18.604400000185706,
+          "P99Ms": 25.048900017281994,
+          "MaxMs": 26.709400000981987
+        },
+        "MaxSchedulerTickDelayMs": 39.64319999795407
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/B-Pair2.json",
+        "Sha256": "0932ec85cf44432bb4e9a36c219381c5d47b27b65e9340b528a02eeb251c5a83",
+        "Bytes": 1848,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9551000039209612,
+          "P95Ms": 18.585800018627197,
+          "P99Ms": 24.83120000397321,
+          "MaxMs": 35.4321000049822
+        },
+        "MaxSchedulerTickDelayMs": 39.61880000133533
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/B-Pair3.json",
+        "Sha256": "2e8fbb6463a890dd58a72efa9d4773e9b50818cad46d2d909766487eebe1f102",
+        "Bytes": 1853,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8711999980732799,
+          "P95Ms": 16.90519999829121,
+          "P99Ms": 24.195300007704645,
+          "MaxMs": 30.471400008536875
+        },
+        "MaxSchedulerTickDelayMs": 36.22239999822341
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/C-Pair1.json",
+        "Sha256": "ffff928ff2056924f2cdd55ad102f53dc960ecc7af3ecd7aa40ffbae2fa33e89",
+        "Bytes": 1854,
+        "Passed": true,
+        "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+        "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8697000084794126,
+          "P95Ms": 15.810600001714192,
+          "P99Ms": 24.275700008729473,
+          "MaxMs": 26.694500003941357
+        },
+        "MaxSchedulerTickDelayMs": 39.4051000039326
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/C-Pair2.json",
+        "Sha256": "465d4bfd1b575ada3e9bd200475c4df4d78fcd165c89e6dc33ba7f9e198f20c3",
+        "Bytes": 1853,
+        "Passed": true,
+        "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+        "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9335000067949295,
+          "P95Ms": 16.605800003162585,
+          "P99Ms": 24.655000001075678,
+          "MaxMs": 26.830400005565025
+        },
+        "MaxSchedulerTickDelayMs": 37.19240000646096
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsRegression/C-Pair3.json",
+        "Sha256": "3cec353cce39a616a1c9e282dcf2ad8c927670b6d642a2064742f96c6216c53a",
+        "Bytes": 1852,
+        "Passed": true,
+        "HostSha256": "b29553d7782a4e2b62a64fdc0700e2deb7ab52334e6b02cbca1e0a640e4c994b",
+        "RuntimeSha256": "c9eec8647f3c2eb59b01b3cdffc1c93e4bfa858c8de8ccf9a4e65d70b68ed3c8",
+        "ProbeSha256": "3c0f25cc95c2fdd077f936b96a397e0acd6036e01d70005e23c999a5970f24d2",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8776000031502917,
+          "P95Ms": 16.743600004701875,
+          "P99Ms": 25.53380001336336,
+          "MaxMs": 32.71499999391381
+        },
+        "MaxSchedulerTickDelayMs": 40.894400008255616
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/A-Pair1.json",
+        "Sha256": "549e52101a7836e33b1efda8cfffa67da7d85932146e8b453aae884bed840abb",
+        "Bytes": 1857,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "225676f067198811627e15c9f3d90368cbc65fe78df7c340ef24b663cd3c4a35",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.7723000016994774,
+          "P95Ms": 15.817100007552654,
+          "P99Ms": 24.00340000167489,
+          "MaxMs": 26.487600000109524
+        },
+        "MaxSchedulerTickDelayMs": 34.808099997462705
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/A-Pair2.json",
+        "Sha256": "23577bac2dae3b178a4daa21827f1ee70986ecb29bc85ca5c1fa4d01e91e7556",
+        "Bytes": 1857,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "8cc4fa51a4c3a8df77b13c005a6bc4b514f4a0e7b2a4d258b9faa2f76cf0f397",
+        "ProbeSha256": "225676f067198811627e15c9f3d90368cbc65fe78df7c340ef24b663cd3c4a35",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.9362499986309558,
+          "P95Ms": 16.45400001143571,
+          "P99Ms": 24.891500012017787,
+          "MaxMs": 32.617600008961745
+        },
+        "MaxSchedulerTickDelayMs": 39.54800000065006
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/B-Pair1.json",
+        "Sha256": "64b3c1753f698bee61fbc3f677d8f7b2c1be3d2247376a4a4ef4ee5f45555dc2",
+        "Bytes": 1858,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ProbeSha256": "225676f067198811627e15c9f3d90368cbc65fe78df7c340ef24b663cd3c4a35",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8825999975670129,
+          "P95Ms": 16.355299987480976,
+          "P99Ms": 24.325400008819997,
+          "MaxMs": 26.626800012309104
+        },
+        "MaxSchedulerTickDelayMs": 32.25439999368973
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/B-Pair2.json",
+        "Sha256": "2696cdebe7864607c5f05d143227f4698ed533750b17402565fbe654bb4c38a0",
+        "Bytes": 1855,
+        "Passed": true,
+        "HostSha256": "af7f601a4a55277fbe1f91867bfaba9c37bcf11a827e5534bdc513e71e6dcea7",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ProbeSha256": "225676f067198811627e15c9f3d90368cbc65fe78df7c340ef24b663cd3c4a35",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8950499905040488,
+          "P95Ms": 17.173699990962632,
+          "P99Ms": 25.062599990633316,
+          "MaxMs": 30.716199995367788
+        },
+        "MaxSchedulerTickDelayMs": 39.96500000357628
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/C-Pair1.json",
+        "Sha256": "2b36d04df3062c3f617ccd119e74a8bebf8c9fa8fc34592ff978e1d47bb0f245",
+        "Bytes": 1854,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ProbeSha256": "225676f067198811627e15c9f3d90368cbc65fe78df7c340ef24b663cd3c4a35",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.774649997765664,
+          "P95Ms": 15.579600003547966,
+          "P99Ms": 24.098100009723566,
+          "MaxMs": 26.455900006112643
+        },
+        "MaxSchedulerTickDelayMs": 39.53020001063123
+      },
+      {
+        "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/C-Pair2.json",
+        "Sha256": "40359b83f9af19a8f0f38d535456ee517d1e977798f334b0568d1d44ec9c1631",
+        "Bytes": 1852,
+        "Passed": true,
+        "HostSha256": "c8805d00cdcb59841cf918912f1fe7e11d845fee617c2500310ec1666156ad85",
+        "RuntimeSha256": "596338ba7f65a12c7d80457ad343a5f8970e39d21246f0ce4a72baf4a6dc2563",
+        "ProbeSha256": "225676f067198811627e15c9f3d90368cbc65fe78df7c340ef24b663cd3c4a35",
+        "Seconds": 30,
+        "Planned": 3000,
+        "Admitted": 3000,
+        "Rejected": 0,
+        "Failed": 0,
+        "EndToEnd": {
+          "Samples": 3000,
+          "MedianMs": 0.8556999964639544,
+          "P95Ms": 18.638199995621108,
+          "P99Ms": 24.425499999779277,
+          "MaxMs": 26.6161000035936
+        },
+        "MaxSchedulerTickDelayMs": 39.06739999365527
+      }
+    ],
+    "Attribution": "Fresh connections retain roughly 14–18 ms connect tails; persistent echo p95 roughly 0.75–0.78 ms across versions. Python component timings include client/runtime scheduling and startup controls, not kernel attribution."
+  },
+  "Sustained": {
+    "LineEndingControl": {
+      "OldRaw": "ed1fac4fd33fdbe6f9410d402ed6d78e1e433b4bea3c7912ec61dfab24d67e4c",
+      "NewRaw": "fa76c8a73b8c88426271868470bfdd3984c8515cfe57a2429737c0ebf8731d1b",
+      "NormalizedEqual": true,
+      "NormalizedSha256": "ed1fac4fd33fdbe6f9410d402ed6d78e1e433b4bea3c7912ec61dfab24d67e4c"
+    },
+    "WindowsBefore": {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsSoakQualifiedProfile.json",
+      "Sha256": "11caf5dfb51549c542c66e3008d8f506d09e7f4cff63de4872a28f6e81d51a3a",
+      "Bytes": 1476989,
+      "SdkManifestSha256": "3a5c56644a431ab6253f934509cccea0ced20b58bfc2a99e38ed878661247961",
+      "SourceRevision": "9000aa6e4f820bc76e6af0b195439e5ace8b2ae9",
+      "Passed": true,
+      "ActualSeconds": 540.06915570001,
+      "ShutdownSeconds": 0.0361787000001641,
+      "VmBudget": {
+        "MaxMemoryBytes": 67108864,
+        "MaxInterrupts": 100000
+      },
+      "FixtureSha256": "ed1fac4fd33fdbe6f9410d402ed6d78e1e433b4bea3c7912ec61dfab24d67e4c",
+      "HostSha256": "12d4760c366d6ba9fd2c2a89a0676a204bf495893a7cc591ff751a05c9f1f8dd",
+      "Http": {
+        "Samples": 46041,
+        "MedianMs": 0.5305000086082146,
+        "P95Ms": 1.3208999880589545,
+        "P99Ms": 16.01229999505449,
+        "MaxMs": 38.83520000090357
+      },
+      "WebSocket": {
+        "Samples": 70161,
+        "MedianMs": 0.3470000083325431,
+        "P95Ms": 0.8863999973982573,
+        "P99Ms": 1.2566999939735979,
+        "MaxMs": 32.70189999602735
+      },
+      "BeforeStop": {
+        "Counts": {
+          "Callbacks": 59578,
+          "DatabaseErrors": 162,
+          "DatabaseOk": 59388,
+          "Http": 46041,
+          "Messages": 70163,
+          "NativeAdmissionErrors": 20,
+          "Queries": 59598,
+          "Refused": 48,
+          "UnexpectedAdmissionErrors": 0,
+          "Ws": 0,
+          "WsPeak": 17,
+          "WsProtocolErrors": 1
+        },
+        "OwnerDelay": {
+          "MaxMs": 32.51269999600481,
+          "P95Ms": 31.745799991767853,
+          "Samples": 1024
+        },
+        "Performance": {
+          "IsHeadless": true,
+          "LiveInstances": 0,
+          "LuaMemoryBytes": 7394212,
+          "QueuedBytes": 0,
+          "QueuedEvents": 0
+        },
+        "Pool": {
+          "Accepted": 59550,
+          "Canceled": 0,
+          "Completed": 59550,
+          "Connections": 2,
+          "Executors": 2,
+          "Notices": 0,
+          "Ok": true,
+          "PeakConnections": 2,
+          "PeakPending": 4,
+          "Pending": 0,
+          "Rejected": 28,
+          "Transactions": 0
+        }
+      },
+      "ClientFailureCounts": {
+        "Http": 73
+      },
+      "Faults": [
+        {
+          "Kind": "PoolAdmissionBurst48",
+          "Seconds": 189.8117626000021
+        },
+        {
+          "Kind": "SlowWebSocketReader",
+          "SentBytes": 1050624,
+          "Seconds": 189.8117626000021
+        },
+        {
+          "Kind": "SlowIncompleteAndOverload",
+          "Opened": 55,
+          "Seconds": 189.8117626000021
+        },
+        {
+          "Kind": "MalformedFrames",
+          "Seconds": 243.33654980000574
+        },
+        {
+          "Kind": "DatabaseStopped",
+          "Seconds": 297.92256890000135
+        },
+        {
+          "Kind": "DatabaseRestarted",
+          "Seconds": 302.4554804000072
+        }
+      ],
+      "PrivateFinal": 15556608,
+      "WorkingSetFinal": 26427392,
+      "PrivatePeak": 17293312,
+      "WorkingSetPeak": 27893760,
+      "HandlesFinal": 141,
+      "HandlesPeak": 204,
+      "CpuMedianOneCoreDuringLoad": 4.530504430008832,
+      "CpuMedianOneCoreLate": 4.526180613698093,
+      "SubjectCpuSecondsDuringLoad": 25.375,
+      "PrivateSlopeLateBytesPerSecond": 19912.311352778073,
+      "ClientFailuresOutsideBurstPlus8Seconds": [],
+      "NativeQueuesRecovered": true,
+      "QuiescencePassed": true,
+      "NativeZeroAtExit": true
+    },
+    "WindowsAfter": {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsSoakV3.json",
+      "Sha256": "165eedbf8acbe0d11899239d7b9b8bcc1d1022782568bb36523264279b61421a",
+      "Bytes": 1473783,
+      "SdkManifestSha256": "f098016f43233d17f9ccb0a32f87133d44327f03a2b400e1bb258cff69120e71",
+      "SourceRevision": "1c2d470bde6e49b7abf5451cdcdd36caa0fd48bf",
+      "Passed": true,
+      "ActualSeconds": 540.915479999996,
+      "ShutdownSeconds": 0.03258549999736715,
+      "VmBudget": {
+        "MaxMemoryBytes": 67108864,
+        "MaxInterrupts": 100000
+      },
+      "FixtureSha256": "fa76c8a73b8c88426271868470bfdd3984c8515cfe57a2429737c0ebf8731d1b",
+      "HostSha256": "f678a81c5086190d3226fcd42970c80f80bdd19ed7802e513dcc8bd4b3b01820",
+      "Http": {
+        "Samples": 46134,
+        "MedianMs": 0.5244999920250848,
+        "P95Ms": 1.2405000015860423,
+        "P99Ms": 15.912700007902458,
+        "MaxMs": 42.26649999327492
+      },
+      "WebSocket": {
+        "Samples": 70164,
+        "MedianMs": 0.23799999326001853,
+        "P95Ms": 0.6280999950831756,
+        "P99Ms": 0.9520000021439046,
+        "MaxMs": 31.790499997441657
+      },
+      "BeforeStop": {
+        "Counts": {
+          "Callbacks": 60128,
+          "DatabaseErrors": 168,
+          "DatabaseOk": 59932,
+          "Http": 46134,
+          "Messages": 70166,
+          "NativeAdmissionErrors": 16,
+          "Queries": 60144,
+          "Refused": 44,
+          "UnexpectedAdmissionErrors": 0,
+          "Ws": 0,
+          "WsPeak": 17,
+          "WsProtocolErrors": 1
+        },
+        "OwnerDelay": {
+          "MaxMs": 32.44779999658931,
+          "P95Ms": 31.722300002002157,
+          "Samples": 1024
+        },
+        "Performance": {
+          "IsHeadless": true,
+          "LiveInstances": 0,
+          "LuaMemoryBytes": 985324,
+          "QueuedBytes": 0,
+          "QueuedEvents": 0
+        },
+        "Pool": {
+          "Accepted": 60100,
+          "Canceled": 0,
+          "Completed": 60100,
+          "Connections": 2,
+          "Executors": 2,
+          "Notices": 0,
+          "Ok": true,
+          "PeakConnections": 2,
+          "PeakPending": 4,
+          "Pending": 0,
+          "Rejected": 28,
+          "Transactions": 0
+        }
+      },
+      "ClientFailureCounts": {
+        "Http": 16
+      },
+      "Faults": [
+        {
+          "Kind": "PoolAdmissionBurst48",
+          "Seconds": 189.6779705999943
+        },
+        {
+          "Kind": "SlowWebSocketReader",
+          "SentBytes": 1050624,
+          "Seconds": 189.6779705999943
+        },
+        {
+          "Kind": "SlowIncompleteAndOverload",
+          "Opened": 46,
+          "Seconds": 189.6779705999943
+        },
+        {
+          "Kind": "MalformedFrames",
+          "Seconds": 243.2008984999993
+        },
+        {
+          "Kind": "DatabaseStopped",
+          "Seconds": 297.76463330000115
+        },
+        {
+          "Kind": "DatabaseRestarted",
+          "Seconds": 302.3220397999976
+        }
+      ],
+      "PrivateFinal": 5787648,
+      "WorkingSetFinal": 17047552,
+      "PrivatePeak": 6811648,
+      "WorkingSetPeak": 17924096,
+      "HandlesFinal": 141,
+      "HandlesPeak": 205,
+      "CpuMedianOneCoreDuringLoad": 4.537718093621926,
+      "CpuMedianOneCoreLate": 4.522499343502289,
+      "SubjectCpuSecondsDuringLoad": 23.875,
+      "PrivateSlopeLateBytesPerSecond": 1053.040646168782,
+      "ClientFailuresOutsideBurstPlus8Seconds": [],
+      "NativeQueuesRecovered": true,
+      "QuiescencePassed": true,
+      "NativeZeroAtExit": true
+    },
+    "LinuxBefore": {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SoakQualifiedProfile.json",
+      "Sha256": "664116a9212f38edf03693ffc24d35715ea99aa8781b3ecec873ea158b7edba4",
+      "Bytes": 1439595,
+      "SdkManifestSha256": "24674c92a37bf84f24469c53b668d74ab86e2bb6c1eb04c08d12e6aedc3c8d27",
+      "SourceRevision": "9000aa6e4f820bc76e6af0b195439e5ace8b2ae9",
+      "Passed": true,
+      "ActualSeconds": 541.0306828506291,
+      "ShutdownSeconds": 0.03193271066993475,
+      "VmBudget": {
+        "MaxMemoryBytes": 67108864,
+        "MaxInterrupts": 100000
+      },
+      "FixtureSha256": "ed1fac4fd33fdbe6f9410d402ed6d78e1e433b4bea3c7912ec61dfab24d67e4c",
+      "HostSha256": "0ed603732b35927a5530d0a1fefe3f4f3c3a16e8002d0479ada385206fe5c678",
+      "Http": {
+        "Samples": 56010,
+        "MedianMs": 0.9036646224558353,
+        "P95Ms": 1.9836276769638062,
+        "P99Ms": 2.897227182984352,
+        "MaxMs": 17.730899155139923
+      },
+      "WebSocket": {
+        "Samples": 75334,
+        "MedianMs": 0.420326367020607,
+        "P95Ms": 1.3303151354193687,
+        "P99Ms": 2.1667983382940292,
+        "MaxMs": 17.00869668275118
+      },
+      "BeforeStop": {
+        "Counts": {
+          "Callbacks": 58792,
+          "DatabaseErrors": 706,
+          "DatabaseOk": 58058,
+          "Http": 56010,
+          "Messages": 75335,
+          "NativeAdmissionErrors": 16,
+          "Queries": 58808,
+          "Refused": 44,
+          "UnexpectedAdmissionErrors": 0,
+          "Ws": 0,
+          "WsPeak": 17,
+          "WsProtocolErrors": 1
+        },
+        "OwnerDelay": {
+          "MaxMs": 28.254401870071888,
+          "P95Ms": 16.256569884717464,
+          "Samples": 1024
+        },
+        "Performance": {
+          "IsHeadless": true,
+          "LiveInstances": 0,
+          "LuaMemoryBytes": 10883804,
+          "QueuedBytes": 0,
+          "QueuedEvents": 0
+        },
+        "Pool": {
+          "Accepted": 58764,
+          "Canceled": 0,
+          "Completed": 58764,
+          "Connections": 2,
+          "Executors": 2,
+          "Notices": 0,
+          "Ok": true,
+          "PeakConnections": 2,
+          "PeakPending": 4,
+          "Pending": 0,
+          "Rejected": 28,
+          "Transactions": 0
+        }
+      },
+      "ClientFailureCounts": {},
+      "Faults": [
+        {
+          "Kind": "PoolAdmissionBurst48",
+          "Seconds": 189.57875987049192
+        },
+        {
+          "Kind": "SlowWebSocketReader",
+          "SentBytes": 1050624,
+          "Seconds": 189.57875987049192
+        },
+        {
+          "Kind": "SlowIncompleteAndOverload",
+          "Opened": 72,
+          "Seconds": 189.57875987049192
+        },
+        {
+          "Kind": "MalformedFrames",
+          "Seconds": 243.36179033573717
+        },
+        {
+          "Kind": "DatabaseStopped",
+          "Seconds": 297.1894462434575
+        },
+        {
+          "Kind": "DatabaseRestarted",
+          "Seconds": 302.503356856294
+        }
+      ],
+      "PrivateFinal": 19755008,
+      "WorkingSetFinal": 30126080,
+      "PrivatePeak": 19755008,
+      "WorkingSetPeak": 30126080,
+      "HandlesFinal": 9,
+      "HandlesPeak": 66,
+      "CpuMedianOneCoreDuringLoad": 4.965151682841597,
+      "CpuMedianOneCoreLate": 4.908460009433948,
+      "SubjectCpuSecondsDuringLoad": 26.03,
+      "PrivateSlopeLateBytesPerSecond": 17933.362147357107,
+      "ClientFailuresOutsideBurstPlus8Seconds": [],
+      "NativeQueuesRecovered": true,
+      "QuiescencePassed": true,
+      "NativeZeroAtExit": true
+    },
+    "LinuxAfter": {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SoakV3.json",
+      "Sha256": "4cb572fd5f9390d39f4b68b7f7e83052ea2dd05aabf47bc909fa868ff8d23bda",
+      "Bytes": 1435682,
+      "SdkManifestSha256": "46de8095997c58fda4d7ae3e9658f45adde1f29d175c776a0f072969da72d23b",
+      "SourceRevision": "1c2d470bde6e49b7abf5451cdcdd36caa0fd48bf",
+      "Passed": true,
+      "ActualSeconds": 540.5571404341608,
+      "ShutdownSeconds": 0.032196471467614174,
+      "VmBudget": {
+        "MaxMemoryBytes": 67108864,
+        "MaxInterrupts": 100000
+      },
+      "FixtureSha256": "fa76c8a73b8c88426271868470bfdd3984c8515cfe57a2429737c0ebf8731d1b",
+      "HostSha256": "0ed603732b35927a5530d0a1fefe3f4f3c3a16e8002d0479ada385206fe5c678",
+      "Http": {
+        "Samples": 55993,
+        "MedianMs": 0.8872803300619125,
+        "P95Ms": 2.0499220117926598,
+        "P99Ms": 3.221760503947735,
+        "MaxMs": 15.300759114325047
+      },
+      "WebSocket": {
+        "Samples": 75344,
+        "MedianMs": 0.42758556082844734,
+        "P95Ms": 1.2998366728425026,
+        "P99Ms": 2.430039457976818,
+        "MaxMs": 18.22986640036106
+      },
+      "BeforeStop": {
+        "Counts": {
+          "Callbacks": 59609,
+          "DatabaseErrors": 714,
+          "DatabaseOk": 58867,
+          "Http": 55993,
+          "Messages": 75345,
+          "NativeAdmissionErrors": 20,
+          "Queries": 59629,
+          "Refused": 48,
+          "UnexpectedAdmissionErrors": 0,
+          "Ws": 0,
+          "WsPeak": 17,
+          "WsProtocolErrors": 1
+        },
+        "OwnerDelay": {
+          "MaxMs": 30.359013006091118,
+          "P95Ms": 16.46827720105648,
+          "Samples": 1024
+        },
+        "Performance": {
+          "IsHeadless": true,
+          "LiveInstances": 0,
+          "LuaMemoryBytes": 1089172,
+          "QueuedBytes": 0,
+          "QueuedEvents": 0
+        },
+        "Pool": {
+          "Accepted": 59581,
+          "Canceled": 0,
+          "Completed": 59581,
+          "Connections": 2,
+          "Executors": 2,
+          "Notices": 0,
+          "Ok": true,
+          "PeakConnections": 2,
+          "PeakPending": 4,
+          "Pending": 0,
+          "Rejected": 28,
+          "Transactions": 0
+        }
+      },
+      "ClientFailureCounts": {},
+      "Faults": [
+        {
+          "Kind": "PoolAdmissionBurst48",
+          "Seconds": 189.33120738063008
+        },
+        {
+          "Kind": "SlowWebSocketReader",
+          "SentBytes": 1050624,
+          "Seconds": 189.33120738063008
+        },
+        {
+          "Kind": "SlowIncompleteAndOverload",
+          "Opened": 72,
+          "Seconds": 189.33120738063008
+        },
+        {
+          "Kind": "MalformedFrames",
+          "Seconds": 243.08810060564429
+        },
+        {
+          "Kind": "DatabaseStopped",
+          "Seconds": 297.05499259289354
+        },
+        {
+          "Kind": "DatabaseRestarted",
+          "Seconds": 302.52969037834555
+        }
+      ],
+      "PrivateFinal": 9289728,
+      "WorkingSetFinal": 19664896,
+      "PrivatePeak": 9289728,
+      "WorkingSetPeak": 19664896,
+      "HandlesFinal": 9,
+      "HandlesPeak": 72,
+      "CpuMedianOneCoreDuringLoad": 4.977890067573145,
+      "CpuMedianOneCoreLate": 5.884292710667972,
+      "SubjectCpuSecondsDuringLoad": 26.25,
+      "PrivateSlopeLateBytesPerSecond": 40.79541579907272,
+      "ClientFailuresOutsideBurstPlus8Seconds": [],
+      "NativeQueuesRecovered": true,
+      "QuiescencePassed": true,
+      "NativeZeroAtExit": true
+    },
+    "Limits": "Single paired finite runs; no statistical-equivalence, hard RSS bound, unbounded-lifetime, 12-hour CAD or production SLO claim"
+  },
+  "Cad": {
+    "Report": {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadReceiptGoldensV3.json",
+      "Sha256": "0dd4750ed2cc7bd85c25ac2a7800fb4983de8eb85338ae69a1a86c6ee7d5b3e9",
+      "Bytes": 15602095,
+      "Passed": true,
+      "Cases": 17,
+      "AllTypesPassed": true
+    },
+    "SourceRevision": "b4b241cad9e7aee5fe0ae34375fdef682f1d43be",
+    "BaseRevision": "fefbea13d8963e32e8beecd4016f96b8990268fb",
+    "StepsCompared": 69,
+    "ReadGoldenAdministrativeSetupSteps": 66,
+    "MilestoneAdmission": "Unchanged; LUIIntegrationAllowed=false",
+    "RepositoryEvidence": "Docs/Evidence/LuiProviderQualification-20261208.json"
+  },
+  "KnownFailuresAndDisposition": [
+    {
+      "Case": "Canceled Commit returned nil/Canceled",
+      "Kind": "Framework facade defect",
+      "Disposition": "Explicit conservative Unknown plus preserved Failure; no retry"
+    },
+    {
+      "Case": "V2 sustained Lua heap growth",
+      "Kind": "Inherited shared runtime defect",
+      "Disposition": "Recursive task environment chain reproduced and corrected; red/green native regression plus matched sustained evidence"
+    },
+    {
+      "Case": "48-call burst at 10000 interrupts",
+      "Kind": "Measured VM profile boundary",
+      "Disposition": "Explicit public Sandbox profile; default and provider/native limits unchanged"
+    },
+    {
+      "Case": "Windows canceled callback with provider Pending=1",
+      "Kind": "Fixture conflated delivery and physical retirement",
+      "Disposition": "Bounded quiescence and fresh-query recovery; original and five diagnostics retained"
+    },
+    {
+      "Case": "Linux cancellation/deadline returned SQLSTATE 57014",
+      "Kind": "New fixture omitted established valid server outcome",
+      "Disposition": "Accept only exact established SqlError/KnownFailure/57014; native semantics unchanged"
+    },
+    {
+      "Case": "Typed minimum int8 SQLSTATE 22003",
+      "Kind": "Fixture cast ordering",
+      "Disposition": "Exact OID20 text parameters; separate confirming control"
+    },
+    {
+      "Case": "CAD Receipt SQLSTATE 42702",
+      "Kind": "Downstream read parameter/column ambiguity",
+      "Disposition": "Positional parameter correction preserves actor/center filter; existing private receipt goldens pass"
+    },
+    {
+      "Case": "SSH control channel lingered after successful remote exit",
+      "Kind": "Controller transport behavior",
+      "Disposition": "Success/stop receipts and empty native census verified before closing only owned local SSH channel"
+    },
+    {
+      "Case": "Docker public pull hit unavailable logon credential helper",
+      "Kind": "Worker environment",
+      "Disposition": "Transferred verified exact existing image via save/load; no login or global configuration change"
+    }
+  ],
+  "RemainingGates": [
+    "Windows original latency attribution",
+    "Fresh Windows OS/VM and full desktop/DX entry",
+    "Native WinUI/GTK presentation capture, focus/editing identity, AT and DPI/text-scale gates",
+    "Longer service cohorts, allocator trends, 12-hour CAD sustained workload and workload SLOs",
+    "Protected credential resolver, rotation and exact unattended identities",
+    "Supervisor integration, durable-storage faults/power loss, continuity/HA and production operations"
+  ],
+  "WorkerCloseout": {
+    "DockerboxGeneration": 986,
+    "ReleasedUtc": "2026-12-08T07:42:39.726805+00:00",
+    "OwnedJobs": "Stopped; empty native/compiler census and stopped task containers verified",
+    "BigKvm": "Both task PostgreSQL containers stopped; no owned native test/service remains",
+    "Preserved": "Sources, incremental/vendor caches, SDKs and original failed/corrected evidence",
+    "NoReleaseOrPush": true,
+    "NoToolchainInstallOrMachineWideSettingChange": true
+  },
+  "RawReportIndex": [
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/BudgetAttribution.json",
+      "Sha256": "8b0ba3dcf3ad92279e52711ae16fbe864110df7c36d1d93fe741ceba690c1152",
+      "Bytes": 6025
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadBudget.json",
+      "Sha256": "46207115a6b5cd584e417dbd0ef9823c181f6560abf9e5d124f421791a638b2f",
+      "Bytes": 8129
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadImports.json",
+      "Sha256": "2357bf59b6ef2f03345a3f5181b1642aaf9b3a3aca5869c0104759cb2881e279",
+      "Bytes": 75203
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadJsonLargeBudget.json",
+      "Sha256": "14099485aadd1abb58f95675edf28b7984c1d1b6a86875053234d56123e12dcb",
+      "Bytes": 15586256
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadQualifiedV2.json",
+      "Sha256": "b16174c74fdf6f66b3e5febe0ed9d180ace0877c3c920ed66295c726bdce08d7",
+      "Bytes": 15586607
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadQualifiedV3.json",
+      "Sha256": "91db1883c629708eba65bb048ea904825c972c9ebb7786e926a85be85cf7841d",
+      "Bytes": 15586603
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadReceiptGoldensV3.json",
+      "Sha256": "0dd4750ed2cc7bd85c25ac2a7800fb4983de8eb85338ae69a1a86c6ee7d5b3e9",
+      "Bytes": 15602095
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadReceiptGoldensV3Commands.json",
+      "Sha256": "fe27c8c1f5a680f152675bedd98416e60431e1e9062f890fa9252900a4842a1d",
+      "Bytes": 5425
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/CadReceiptV2.json",
+      "Sha256": "39c554bf187c3aa90be7d24025d34af603ff702324554b7a618d966972380759",
+      "Bytes": 15587269
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FaultsCurrentSdk.json",
+      "Sha256": "3aa8293d8a629cd1a92b657fb905f284311ebff4c56f50a665abc7d86a308d52",
+      "Bytes": 18295
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FaultsCurrentSdkCommands.json",
+      "Sha256": "229224bc32a36b396fc8554b046f51c645833e3ddb34faa39e397d54c3368ea0",
+      "Bytes": 1332
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FaultsDeadlineV2.json",
+      "Sha256": "568fd6b9406ec2b7e51e785d9d9c626bef1cad434f635f3080eb085c61c4657e",
+      "Bytes": 40947
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FaultsInitialCommands.json",
+      "Sha256": "a14414bc8796e73354aed5cc6fe6ea273430b1714ce1b0a30f9d2a3c095d7cb0",
+      "Bytes": 1369
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FaultsRetirementV2.json",
+      "Sha256": "6120dbbd8d6a1b7ac7cf198ef1568e61921e7ca468e884b5a741e72be027f9e0",
+      "Bytes": 36322
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FaultsV2.json",
+      "Sha256": "8dffc4f1b0c603ae3acb4aea71ca8351471b2059bcdf8994bbfdb28c0ea3e8b1",
+      "Bytes": 32696
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FaultsWrapperCandidate.json",
+      "Sha256": "5974b9c06a9c76689b84840596366a1f812b3cacf62dcbc3fc0d13ae603b5edb",
+      "Bytes": 18640
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/FoundationV3.json",
+      "Sha256": "c0da90a57b58a5149f93b466e5cd19f7387c5c020efbb5a98bc7b30bf35dfc0d",
+      "Bytes": 41151
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/OriginalV2.json",
+      "Sha256": "1ac340301a600baa65a97a721e24d5550ed3fd330a89099a0e1a019855167f52",
+      "Bytes": 2799
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/OriginalV3.json",
+      "Sha256": "e4d2d955dff5d52ae721241eaa9d2369e788daf61cbfc101516f2746078e7fe5",
+      "Bytes": 2799
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/PrepareCommands.json",
+      "Sha256": "5b33f0f63a4a551d659300a1086d8fb476dcb5ef3e05ea74ee4e91757c01e671",
+      "Bytes": 20270
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/ProfileDescription.json",
+      "Sha256": "af99e468346773b69a561a41a91aec496462014ad39a47a22da1a279eea1798b",
+      "Bytes": 256
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/RebindCommands.json",
+      "Sha256": "f0aca242e73060c6870132ee1665d716e4e7c94ec2a9f78f734ee036f4170069",
+      "Bytes": 11196
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SoakBudget.json",
+      "Sha256": "d0712c79a5884b6c7bc99680851c4aab728d2068b09c529fc0e04ddaa1991d8c",
+      "Bytes": 319129
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SoakBudgetCommands.json",
+      "Sha256": "3ed8f1e490a0deb2793ec9e55cbcf105978f9a0dbe3e25fe8ca5ea4c9037a8b1",
+      "Bytes": 872
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SoakQualifiedProfile.json",
+      "Sha256": "664116a9212f38edf03693ffc24d35715ea99aa8781b3ecec873ea158b7edba4",
+      "Bytes": 1439595
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SoakQualifiedProfileCommands.json",
+      "Sha256": "3514483baefb6f9bdd3ccd1a83d8b5a16da50e0f0d7a226a6333260e55215a91",
+      "Bytes": 879
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SoakV3.json",
+      "Sha256": "4cb572fd5f9390d39f4b68b7f7e83052ea2dd05aabf47bc909fa868ff8d23bda",
+      "Bytes": 1435682
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/SuccessorV3Commands.json",
+      "Sha256": "7649d462ebc6ab7c1f9efd323bb1b8d67ae75d2dd26fb87123b2324a8799f305",
+      "Bytes": 11668
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TaskEnvironmentBaselineFast.json",
+      "Sha256": "ec39cc7ddf365e448a9fe99a662e769b7c9aff9ce2da0ad3bbe08a0ef445ba34",
+      "Bytes": 1554
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TaskEnvironmentV3.json",
+      "Sha256": "7d16d7fdd226b01781888dcc37945e11821da767237dc0e1a65cb3ab10ed3cf8",
+      "Bytes": 1546
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/Tls.json",
+      "Sha256": "12aee394fa909415446330bb23d4ca6f67309beba2eeaa1eaf51ce1b95fad075",
+      "Bytes": 3479
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsCommands.json",
+      "Sha256": "da87e93f1031392a47686295c751cb21899a9fd4d8c68803f423a445115a1357",
+      "Bytes": 1647
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsCorrectedHarness.json",
+      "Sha256": "0f324dbedc49bb80bad3f1444ef881e1fdf604bc868f91605d6d8567b0d7acde",
+      "Bytes": 5705
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsCorrectedHarnessCommands.json",
+      "Sha256": "21387550306203987b88576997a22a8263d56998b08d457b8fcbb6dd8cf56b0d",
+      "Bytes": 1656
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsCorrectedHarnessExpired.json",
+      "Sha256": "037c2bd58aad3221c9f0b3417fb5e985a3d15ed67c7d80871879e63b0be41088",
+      "Bytes": 1729
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsExpired.json",
+      "Sha256": "bc3cd1b3c8ce39e81fb2216a96a56382c885249cdbf3326cb0dd28ba7f53412f",
+      "Bytes": 1354
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsExpiredV3.json",
+      "Sha256": "63ea505c16eb434d14e8944b19a308337002373e60dabd4fec65993658903085",
+      "Bytes": 2725
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsV2.json",
+      "Sha256": "f47c53e6cd57805a056e7af3491ddd80126c459199fa4878e13045ea026b9cfc",
+      "Bytes": 11776
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsV2Expired.json",
+      "Sha256": "611b891c509cf2974aa9081a0c291cd998c9cdbb5a9411097e84595fd51affdc",
+      "Bytes": 2724
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/TlsV3.json",
+      "Sha256": "c0435fbf80e30c7b3153d02d75069b0b7912cf734333a421d1bc7b03b529f240",
+      "Bytes": 11776
+    },
+    {
+      "Path": "build/infrastructure/Foundation/NativeLinux/VmBudgetV2.json",
+      "Sha256": "8c117ae3e07502777d9138ece821123b0074e7f722a67a65c190e29a7e37deee",
+      "Bytes": 6446
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/V2RecipientCommands.json",
+      "Sha256": "bf8628b22d9575a6f950c4f12cc0072a8c77b2d2d55720e6def0773860904267",
+      "Bytes": 166643
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsCancellationDiagnostic.json",
+      "Sha256": "c5fdbba105436c4be92c454d8980239d3ab02c8891bf7a521c37afb2f9adc9b6",
+      "Bytes": 11364
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsSoakQualifiedProfile.json",
+      "Sha256": "11caf5dfb51549c542c66e3008d8f506d09e7f4cff63de4872a28f6e81d51a3a",
+      "Bytes": 1476989
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsV2Foundation.json",
+      "Sha256": "7b2f6f2174bda0838aba52e0fc7f7038fb9195324806b03059faf3788aaa74eb",
+      "Bytes": 32474
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsV2FoundationRetirement.json",
+      "Sha256": "8b1475facf7df1b882ff286e617b37a1cb4c77f8b019a366d34f398f6d6823ae",
+      "Bytes": 42945
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsV2Original.json",
+      "Sha256": "54ba834e8ffd4c86a9f0a3263916b6aa63bf3084ab7610dc627ae8d96a9970d4",
+      "Bytes": 2815
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsV2QualificationCommands.json",
+      "Sha256": "4ff8bdd3767be0b4090fb44f78e72781517c108ea4846563afe8659411266cee",
+      "Bytes": 5644
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsV2Tls.json",
+      "Sha256": "bccadf1f942ff8f39a916137454238d3acc6a493ea7854cf3a3f4d8857bbda8b",
+      "Bytes": 11929
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsV2TlsExpired.json",
+      "Sha256": "a10e8f9417efc6d85b9858bf8e8cdddbe27822b139f3f2023c21cd49c3686a08",
+      "Bytes": 2766
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV2/WindowsVmBudgets.json",
+      "Sha256": "a8f597f1663e16e0aa0336e755bbc1a69a9a67b2c4160237daa4b4c29392d6d1",
+      "Bytes": 6513
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/V3RecipientCommands.json",
+      "Sha256": "c9ab1ea7e78fcc5b33a091ffd9cae990ec484bd0c21bd348131fbe14b8168559",
+      "Bytes": 170615
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/A-Pair1.json",
+      "Sha256": "549e52101a7836e33b1efda8cfffa67da7d85932146e8b453aae884bed840abb",
+      "Bytes": 1857
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/A-Pair2.json",
+      "Sha256": "23577bac2dae3b178a4daa21827f1ee70986ecb29bc85ca5c1fa4d01e91e7556",
+      "Bytes": 1857
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/B-Pair1.json",
+      "Sha256": "64b3c1753f698bee61fbc3f677d8f7b2c1be3d2247376a4a4ef4ee5f45555dc2",
+      "Bytes": 1858
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/B-Pair2.json",
+      "Sha256": "2696cdebe7864607c5f05d143227f4698ed533750b17402565fbe654bb4c38a0",
+      "Bytes": 1855
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/C-Pair1.json",
+      "Sha256": "2b36d04df3062c3f617ccd119e74a8bebf8c9fa8fc34592ff978e1d47bb0f245",
+      "Bytes": 1854
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/C-Pair2.json",
+      "Sha256": "40359b83f9af19a8f0f38d535456ee517d1e977798f334b0568d1d44ec9c1631",
+      "Bytes": 1852
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/Commands.json",
+      "Sha256": "c4daa6245902129ad39f11ae3ab0b65e73a90ac326c6e7b7e37bb2c9a13b74d6",
+      "Bytes": 1585
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsRegressionV3/ProbePin.json",
+      "Sha256": "4048f740f8dbcb4df0e0dce5e72dcfe3a12d10dbd39f18a212ac51bd1e7fd5f9",
+      "Bytes": 193
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsSoakV3.json",
+      "Sha256": "165eedbf8acbe0d11899239d7b9b8bcc1d1022782568bb36523264279b61421a",
+      "Bytes": 1473783
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsSuccessorCommands.json",
+      "Sha256": "ca0ec413e52ddb627db8e74c591b5497cc8969f8db1d7071f5baddf02fc6e2d2",
+      "Bytes": 4936
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3Foundation.json",
+      "Sha256": "8d0aeb2fcd52042a8a6914f8468416f49daee9c75873ac41cbc2074477897f66",
+      "Bytes": 42230
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3Original.json",
+      "Sha256": "906b9d0d6377ed30a9bedeb34d69c0eaabfd153fbef8c01d1ca5545ae131d2d6",
+      "Bytes": 2815
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3QualificationCommands.json",
+      "Sha256": "bb8cf03b6de006dfe2dbae8a2895ce48a1b142513b10543177c4bb06594aa00a",
+      "Bytes": 5773
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3Tls.json",
+      "Sha256": "0dc912341ad3d4464861358fbf83b40b3f5f1903e3bd6d4f0d000c68363eea3a",
+      "Bytes": 11932
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsV3/WindowsV3TlsExpired.json",
+      "Sha256": "e6c58ac3cfb4f6a03dbadfeb7bccb544bb33d06f70174a7b10ebd9b7dbbc1420",
+      "Bytes": 2766
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/A-Pair1.json",
+      "Sha256": "3f0260bbffafdaf765534079f84560172448f1f27da14aa62c2a841a8daf0832",
+      "Bytes": 1855
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/A-Pair2.json",
+      "Sha256": "5ef8d6019e40272a1a9cc69ac85535a76a4e49fdd0e547fcbbe76786685438b5",
+      "Bytes": 1856
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/A-Pair3.json",
+      "Sha256": "797b83074d283b9d768616837f605098d207ad3870c7eaedafb07ca05ed45cb3",
+      "Bytes": 1853
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/B-Pair1.json",
+      "Sha256": "47c28b5632d6084698be3fcfb51145fa72e9affc606b1682537c75b8efcbbc9a",
+      "Bytes": 1853
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/B-Pair2.json",
+      "Sha256": "0932ec85cf44432bb4e9a36c219381c5d47b27b65e9340b528a02eeb251c5a83",
+      "Bytes": 1848
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/B-Pair3.json",
+      "Sha256": "2e8fbb6463a890dd58a72efa9d4773e9b50818cad46d2d909766487eebe1f102",
+      "Bytes": 1853
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/C-Pair1.json",
+      "Sha256": "ffff928ff2056924f2cdd55ad102f53dc960ecc7af3ecd7aa40ffbae2fa33e89",
+      "Bytes": 1854
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/C-Pair2.json",
+      "Sha256": "465d4bfd1b575ada3e9bd200475c4df4d78fcd165c89e6dc33ba7f9e198f20c3",
+      "Bytes": 1853
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/C-Pair3.json",
+      "Sha256": "3cec353cce39a616a1c9e282dcf2ad8c927670b6d642a2064742f96c6216c53a",
+      "Bytes": 1852
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/Commands.json",
+      "Sha256": "957f6ac5f6cb78089595d481f1c7138cdfcdaaf54a08006753315eab5015b140",
+      "Bytes": 2376
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsRegression/ProbePin.json",
+      "Sha256": "71795581d848fb9efe75d0c7c19a7c8950a3f7459d4f2568686dcb14a96deeda",
+      "Bytes": 222
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-A-Pair1.json",
+      "Sha256": "ec89bbb32300aa09ce4df6044b1207be88a2de143c9347b2da1f21eb9aa0c69a",
+      "Bytes": 3488
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-A-Pair2.json",
+      "Sha256": "c9a33d577cc55eb101526be432ef41b17c552f3f45e49f38499b6c8309ef1f75",
+      "Bytes": 3490
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-A-Pair3.json",
+      "Sha256": "87426311974a9e738ec8ab717e2e7db5fe7b612a5fb5b3e66967799f9cb0ebdf",
+      "Bytes": 3485
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-B-Pair1.json",
+      "Sha256": "0a0d58f429218e05d994dc3e92862fa3dac195ae1f82fc14413084e48a4cafd0",
+      "Bytes": 3491
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-B-Pair2.json",
+      "Sha256": "dd550f153a8374d8c14c4c58994578685700a8991cbf77c35bf9e0c000a2df7a",
+      "Bytes": 3487
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-B-Pair3.json",
+      "Sha256": "5224f8d5415677239465f5feec232a03390bcedb052e6caeae494fa7f65486ea",
+      "Bytes": 3487
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-C-Pair1.json",
+      "Sha256": "aafa8cdd33563f3a31072044228a7210131215ec9bb66838bf645893fa4a446f",
+      "Bytes": 3487
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-C-Pair2.json",
+      "Sha256": "9460ab0f51c0886242d8825bb62c8555867d2ba93252c40744d9cec454453650",
+      "Bytes": 3487
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/fresh-C-Pair3.json",
+      "Sha256": "834c99be30c189deae6756968f203e5e96ecfedcbc088dbdf2e668bbcf4b0d8d",
+      "Bytes": 3488
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttribution/persistent-A-Pair1.json",
+      "Sha256": "d328717195043caeabb65c8854916178fda27351cdf297240421107ae6d37eb1",
+      "Bytes": 2640
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-A-Pair1.json",
+      "Sha256": "07b15903ea69f724846d9ad68afeb2729b713a3909a4e58a1942311c85d14681",
+      "Bytes": 3528
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-A-Pair2.json",
+      "Sha256": "c019427d920633d90aab2aba33bf06ef45c711c61affd166ced79c3504e95b77",
+      "Bytes": 3522
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-A-Pair3.json",
+      "Sha256": "821de922164978774d3290fc7e88cba354dab59ae5ca1736b27cb8a083f6d0d5",
+      "Bytes": 3521
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-B-Pair1.json",
+      "Sha256": "972ed5046cd11d145165fe5c834d97e568fbffa0a5d02796eddc9cf1c9c06067",
+      "Bytes": 3527
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-B-Pair2.json",
+      "Sha256": "431d544e1d977d28f0cb418a98bab0dfd04491bef7142790daa53500595b7a43",
+      "Bytes": 3519
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-B-Pair3.json",
+      "Sha256": "d7f0f3704fc60086b45d8dd9854bf34906ce2d7fc52936d50c7bbf25e9bd2331",
+      "Bytes": 3525
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-C-Pair1.json",
+      "Sha256": "2214324f80263fc70113e59e06d72629e04e073e23ac1fe901c7eb04d3147ae4",
+      "Bytes": 3519
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-C-Pair2.json",
+      "Sha256": "4a4edc1d7a8332e13b5e83b3253e4f95ea28fce52ce308ffe12c61f03750aa67",
+      "Bytes": 3523
+    },
+    {
+      "Path": "build/infrastructure/Foundation/WindowsAttributionPersistent/persistent-C-Pair3.json",
+      "Sha256": "d957b8a4f51d5ad505dcaae262858a49e979f240bec61130b939c7d287d53ade",
+      "Bytes": 3523
+    }
+  ]
+}
