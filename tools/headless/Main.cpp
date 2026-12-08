@@ -5,6 +5,7 @@
 #include "LuiOwnerWake.h"
 #include "LuiProject.h"
 #include "LuiNetworkResources.h"
+#include "LuiWebSocket.h"
 #include "Stdio.h"
 #include "ProcessHost.h"
 #include "Environment.h"
@@ -47,6 +48,7 @@ struct Options {
     uint64_t Grants = 0;
     uint64_t TimeoutMs = 30000, ShutdownTimeoutMs = 30000;
     uint32_t PollMs = 16;
+    uint32_t ResourceSampleMs = 0;
     bool Service = false;
     std::string NetworkBudgets;
     std::string PostgreSQLProfile;
@@ -155,6 +157,7 @@ Options Parse(int Count, char** Arguments) {
         else if (Key == "--network-budgets" && Result.NetworkBudgets.empty() && !Value.empty()) {Result.NetworkBudgets=Value;}
         else if (Key == "--postgresql-profile" && Result.PostgreSQLProfile.empty() && !Value.empty()) {Result.PostgreSQLProfile=Value;}
         else if (Key == "--poll-ms" && !Poll) { Result.PollMs = Number(Value, 1000); Poll = true; }
+        else if (Key == "--resource-sample-ms" && !Result.ResourceSampleMs) {Result.ResourceSampleMs=Number(Value,60000);}
         else if (Key == "--diagnostics" && !Diagnostics) {
             if (Value != "development" && Value != "restricted") throw std::runtime_error("InvalidArguments");
             Result.Development = Value == "development"; Diagnostics = true;
@@ -162,6 +165,7 @@ Options Parse(int Count, char** Arguments) {
     }
     if (Result.Service && !Timeout) Result.TimeoutMs=0;
     if ((!Result.Service && !Result.TimeoutMs) || (Result.Service && Result.Streams)) throw std::runtime_error("InvalidArguments");
+    if (Result.ResourceSampleMs && !Result.Service) throw std::runtime_error("InvalidArguments");
     if (Result.Tool.empty()!=Result.ToolDirectory.empty() || (!Result.ChildKeys.empty() && Result.Tool.empty()) ||
         (!Result.EnvironmentKeys.empty() && !Result.Context)) throw std::runtime_error("InvalidArguments");
 #if defined(_WIN32)
@@ -230,6 +234,24 @@ struct Host {
             static_cast<unsigned long long>(Stats.HttpRetained),static_cast<unsigned long long>(Stats.HttpReservedBytes),
             static_cast<unsigned long long>(Stats.RejectedTcp),static_cast<unsigned long long>(Stats.RejectedHttp),
             static_cast<unsigned long long>(Stats.PendingOperations));
+    }
+    void ReportResourceSample() noexcept {
+        if(!ServiceMode) return;
+        try {
+            LuiNetworkResourceStatsV1 Network{sizeof(Network),1};
+            LuiWebSocketStatsV1 Sockets{sizeof(Sockets),1};
+            LuiNativeStatsV2 Native{sizeof(Native),2};
+            if(!Lui_GetNetworkResourceStatsV1(Runtime,&Network) || !Lui_GetWebSocketStatsV1(Runtime,&Sockets) ||
+                Lui_GetNativeStatsV2(Domain,&Native)!=LUI_NATIVE_OK) {Report("ResourceSampleUnavailable");return;}
+            const Json Sample{{"System","LUI:Service"},{"Code","ResourceSample"},
+                {"TcpRetained",Network.TcpRetained},{"TcpAdmitted",Network.TcpAdmitted},{"HttpRetained",Network.HttpRetained},
+                {"HttpReservedBytes",Network.HttpReservedBytes},{"RejectedTcp",Network.RejectedTcp},{"RejectedHttp",Network.RejectedHttp},{"PendingOperations",Network.PendingOperations},
+                {"WebSocketRetained",Sockets.LiveConnections},{"WebSocketReservedBytes",Sockets.ReservedBytes},{"WebSocketInboundBytes",Sockets.InboundBytes},
+                {"WebSocketOutboundBytes",Sockets.OutboundBytes},{"WebSocketPendingSends",Sockets.PendingSends},{"WebSocketRejected",Sockets.Rejected},
+                {"NativeBytes",Native.Bytes},{"NativeReservedBytes",Native.ReservedBytes},{"NativeRequests",Native.Requests},{"NativeHandles",Native.Handles},
+                {"NativeSessions",Native.Sessions},{"NativeRetiringSessions",Native.RetiringSessions},{"NativeLeases",Native.Leases},{"NativeEvents",Native.Events}};
+            const auto Text=Sample.dump();std::fprintf(stderr,"%s\n",Text.c_str());std::fflush(stderr);
+        } catch(...) {Report("ResourceSampleUnavailable");}
     }
     bool ServiceMode=false;
     static void LUI_CALL Log(void* Context, const char* Level, const char* Message) {
@@ -460,6 +482,7 @@ int Run(const Options& Settings) {
     auto DrainDeadline=Clock::time_point::max();
     int StopStatus=0;
     Value.Report("Starting");
+    auto NextResourceSample=After(Settings.ResourceSampleMs);
     if (!Lui_RunProject(Value.Runtime, Project.get(), &Execute)) Value.Failed = true;
     int Status = Value.Failed ? 1 : 0;
     while (!Status) {
@@ -479,6 +502,7 @@ int Run(const Options& Settings) {
         }
         Lui_AcknowledgeNativeWakeV1(Value.Domain, Value.Registration);
         Lui_Pump(Value.Runtime);
+        if(Settings.ResourceSampleMs && Clock::now()>=NextResourceSample) {Value.ReportResourceSample();NextResourceSample=After(Settings.ResourceSampleMs);}
         if (Value.Streams && !Value.Streams->Pump()) { Status = 1; break; }
         if (Value.Processes && !Value.Processes->Pump()) { Status=1; break; }
         if (Value.Failed || Lui_IsOwnerPumpReadyV1(Value.Runtime) < 0) { Status = 1; break; }
@@ -541,7 +565,7 @@ int main(int Count, char** Arguments) {
                 " [--provider Compression|Crypto|SQLite|Regex|Toml] [--trusted-ffi [--trusted-ffi-workers]]"
                 " [--service [--shutdown-timeout-ms positive-integer]] [--network-budgets path]"
                 " [--postgresql-profile path (optional PostgreSQL host build)]"
-                " [--timeout-ms positive-uint64 (0 means indefinite with --service)] [--poll-ms 1..1000] [--stdio [-- application arguments]]");
+                " [--timeout-ms positive-uint64 (0 means indefinite with --service)] [--poll-ms 1..1000] [--resource-sample-ms 1..60000 (service only)] [--stdio [-- application arguments]]");
             return 0;
         }
         std::signal(SIGINT, Interrupt); std::signal(SIGTERM, Interrupt);

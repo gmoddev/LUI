@@ -49,6 +49,8 @@ assert(S:GetState()=='Starting'); assert(S:Ready()); assert(S:Ready())
 S.Stopping:Connect(function(Reason) assert(Reason=='Requested'); assert(S:GetState()=='Draining'); assert(not S:Ready()) end)
 S:Stop()""", Codes=("Starting", "Ready", "Draining", "StoppedClean"))
         Check("above-one-hour", "app:GetService('ServiceHost'):Stop()", Args=("--timeout-ms", "3600001"))
+        Check("opt-in-resource-samples", "task.delay(0.04,function() app:GetService('ServiceHost'):Stop() end)",
+              Args=("--resource-sample-ms", "10"), Codes=("ResourceSample",))
         Check("uint64-saturation", "app:GetService('ServiceHost'):Stop()", Args=("--timeout-ms", "18446744073709551615"))
         Check("drain-deadline", "task.delay(9999,function() end); app:GetService('ServiceHost'):Stop()", 124,
               Args=("--shutdown-timeout-ms", "25"), Codes=("DrainTimedOut", "StoppedClean"))

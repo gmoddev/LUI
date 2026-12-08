@@ -14,6 +14,8 @@ A deployment can use a reviewed systemd `Type=simple` unit with an absolute Exec
 
 Service stderr contains JSON lifecycle/advisory records with fixed `System`/`Code` fields and a numerical `ResourceSnapshot` before teardown. Application development prints and the compatibility exit line remain separate. Profile paths, SQL, server messages and credentials do not enter framework error records. Bootstrap/argument failures retain fixed CLI diagnostics. Readiness and capacity are distinct facts.
 
+`--resource-sample-ms 1..60000` optionally emits numeric `ResourceSample` records during service execution. It is off by default and requires service mode. It reads existing network, WebSocket and native-domain ABI counters on the owner thread: retained roots, reservation credits, queued inbound/outbound bytes, pending sends/operations/requests, refusals, handles, sessions and leases. Reservation credits are distinct from actual byte occupancy and OS RSS. Sampling and diagnostic I/O have observer cost; measure them at the selected interval, drain stderr and retain that setting in workload reports. No Luau API or capability is added by this diagnostic option.
+
 ## Configurable network budgets
 
 `Lui_ConfigureNetworkResourcesV1` is trusted-owner configuration once before entry/networking/HTTP or WebSocket policy configuration. It grants no capability and does not preallocate the configured capacity. Existing URL/endpoint policies remain conjunctive. HTTP v1 and WebSocket v1 retain their narrowing-only contracts; HTTP v2 explicitly uses the new client resource budgets. The ordinary shared runtime retains its compatibility defaults.
