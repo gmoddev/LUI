@@ -55,6 +55,27 @@ int main() {
             "assert(app:GetService('Allowed'):Value() == 7)", "AllowedService") == 1,
             Lui_GetLastError(App.NativeRuntime()));
     }
-    if (!Failures) std::puts("[LUI:SandboxTest] VM quotas and host grants passed");
+    {
+        lui::Application App;
+        int Samples=0,MaximumDepth=0;
+        App.Service("TaskEnvironmentProbe").Function("Sample",[&](int Count,int Depth) {
+            Samples=Count;if(Depth>MaximumDepth)MaximumDepth=Depth;
+        });
+        LuiCapabilityDeclarationV1 Grant{sizeof(Grant),LUI_EXTENSION_ABI_VERSION,LUI_CAPABILITY_HOST_SERVICES};
+        LuiSandboxLimitsV1 Limits{sizeof(Limits),LUI_EXTENSION_ABI_VERSION,16*1024*1024,100000};
+        Failures+=Check(Lui_DeclareCapabilities(App.NativeRuntime(),&Grant) && Lui_ConfigureSandbox(App.NativeRuntime(),&Limits),"task environment configuration failed");
+        Failures+=Check(Lui_RunScript(App.NativeRuntime(),
+            "local Probe=app:GetService('TaskEnvironmentProbe');local Count=0;local Captured='lexical-value'\n"
+            "local function Step()\n"
+            " Count+=1;assert(Captured=='lexical-value')\n"
+            " local Env=getfenv(0);local Depth=0\n"
+            " while Depth<256 do local Meta=getmetatable(Env);if type(Meta)~='table' or type(Meta.__index)~='table' then break end;Env=Meta.__index;Depth+=1 end\n"
+            " Probe:Sample(Count,Depth)\n"
+            " if Count<128 then if Count%2==0 then task.delay(0,Step) else task.defer(Step) end end\n"
+            "end\n task.defer(Step)","RecursiveTaskEnvironments"),"task environment entry failed");
+        for(int Index=0;Index<256 && Samples<128;++Index)Lui_Pump(App.NativeRuntime());
+        Failures+=Check(Samples==128 && MaximumDepth<=2,"recursive tasks retained parent sandbox environments");
+    }
+    if (!Failures) std::puts("[LUI:SandboxTest] VM quotas, host grants and bounded task environments passed");
     return Failures ? 1 : 0;
 }

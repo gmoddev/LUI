@@ -460,7 +460,7 @@ static int BuildHostedTaskImpl(lua_State* State) {
     auto Path = Request.Target.substr(0, Request.Target.find('?'));
     int Handler = Request.WebSocketUpgrade ? Session->Server->WebSocketRoutes.at(Path).Authorize : Session->Server->Routes.at(Request.Method + " " + Path);
     lua_State* Thread = lua_newthread(State);
-    if (Runtime->Sandboxed) luaL_sandboxthread(Thread);
+    SandboxTaskThread(Runtime, Thread);
     lua_getref(State, Handler); lua_xmove(State, Thread, 1);
     lua_createtable(State, 0, 9);
     lua_pushlstring(State, Request.Method.data(), Request.Method.size()); lua_setfield(State, -2, "Method");
@@ -610,7 +610,7 @@ static int BuildHostedWebSocketTaskImpl(lua_State* State) {
     const auto& Route=Session->Server->WebSocketRoutes.at(Path);
     // Reuse the immutable HTTP request materializer on a protected temporary
     // thread, then call the connection handler with socket and request.
-    auto* Runtime=GetRuntime(State);lua_State* Thread=lua_newthread(State);if(Runtime->Sandboxed)luaL_sandboxthread(Thread);
+    auto* Runtime=GetRuntime(State);lua_State* Thread=lua_newthread(State);SandboxTaskThread(Runtime,Thread);
     lua_getref(State,Route.Handler);lua_xmove(State,Thread,1);
     PushWebSocket(State,Completion->WebSocket);lua_xmove(State,Thread,1);
     const auto& Request=*Session->Request;

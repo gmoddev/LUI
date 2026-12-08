@@ -1511,6 +1511,16 @@ static int UDim2FromScale(lua_State* State) {
     return 1;
 }
 
+void SandboxTaskThread(LuiRuntime* Runtime, lua_State* Thread) {
+    if (!Runtime->Sandboxed) return;
+    // Closures retain their authored/module environments. Only the new thread's
+    // fallback globals use the owner root; wrapping the caller's task proxy
+    // would keep every preceding recursive timer/task environment alive.
+    lua_xpush(Runtime->State, Thread, LUA_GLOBALSINDEX);
+    lua_replace(Thread, LUA_GLOBALSINDEX);
+    luaL_sandboxthread(Thread);
+}
+
 static int TaskSchedule(lua_State* State) {
     CheckModuleEffect(State);
     luaL_checktype(State, 1, LUA_TFUNCTION);
@@ -1518,7 +1528,7 @@ static int TaskSchedule(lua_State* State) {
     if (Runtime->TaskLimit && Runtime->Tasks.size() + Runtime->TaskRound.size() - Runtime->TaskRoundIndex >= Runtime->TaskLimit)
         luaL_error(State, "[LUI:Scheduler] PendingLimit");
     lua_State* Thread = lua_newthread(State);
-    if (Runtime->Sandboxed) luaL_sandboxthread(Thread);
+    SandboxTaskThread(Runtime, Thread);
     int Reference = lua_ref(State, -1);
     lua_pop(State, 1);
     lua_pushvalue(State, 1);
@@ -1538,7 +1548,7 @@ static int TaskDelay(lua_State* State) {
     if (Runtime->TaskLimit && Seconds > 31536000)
         luaL_error(State, "[LUI:Scheduler] DelayLimit");
     lua_State* Thread = lua_newthread(State);
-    if (Runtime->Sandboxed) luaL_sandboxthread(Thread);
+    SandboxTaskThread(Runtime, Thread);
     int Reference = lua_ref(State, -1);
     lua_pop(State, 1);
     lua_pushvalue(State, 2);
