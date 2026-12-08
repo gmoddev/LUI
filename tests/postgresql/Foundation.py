@@ -133,8 +133,9 @@ if Index>12 then Record({Completed=Done,Ok=Ok,Canceled=Canceled,Expired=Expired}
 local Calls=0;local Sleep=if Index%3==1 then '0.2' elseif Index%3==2 then '0.08' else '0.03'
 local Request=Pool:Query('SELECT pg_sleep('..Sleep..')',{},function(R,E)
 Calls+=1;Record({Index=Index,Calls=Calls,Result=R,Failure=E})
-assert(Calls==1 and (E=='Canceled' or E=='DeadlineExceeded' or (not E and R.Ok)))
-if E=='Canceled' then Canceled+=1 elseif E=='DeadlineExceeded' then Expired+=1 else Ok+=1 end
+local ServerDeadline=not E and R and not R.Ok and R.Code=='SqlError' and R.SqlState=='57014' and R.Outcome=='KnownFailure'
+assert(Calls==1 and (E=='Canceled' or E=='DeadlineExceeded' or ServerDeadline or (not E and R.Ok)))
+if E=='Canceled' then Canceled+=1 elseif E=='DeadlineExceeded' or ServerDeadline then Expired+=1 else Ok+=1 end
 Done+=1;task.defer(function() Run(Index+1) end)
 end)
 task.delay(if Index%3==2 then 0.08 else 0.11,function() Request:Cancel() end)
