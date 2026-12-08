@@ -54,10 +54,12 @@ class Sdk:
             if Configure:
                 Configure(Project)
             (Project / 'Profile.json').write_text(json.dumps(Profile))
+            Flags = {'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}
+            Checked = subprocess.run([str(Self.Native / ('LuiTypeCheck' + Self.Suffix)), str(Self.Root / 'types/LUI.d.luau'),
+                '--project', str(Project / 'lui.json'), '--diagnostics', 'development'], capture_output=True, text=True, timeout=30, **Flags)
             Command = [str(Self.Native / ('LuiHeadlessHost' + Self.Suffix)), '--project', str(Project / 'lui.json'),
                 '--postgresql-profile', str(Project / 'Profile.json'), '--diagnostics', 'development', '--timeout-ms', str(int((Timeout - 2) * 1000)), *Arguments]
             Started = time.perf_counter()
-            Flags = {'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}
             Child = subprocess.Popen(Command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=Environment, **Flags)
             HookResults = []
             def Invoke():
@@ -90,7 +92,7 @@ class Sdk:
                     Chunks = []
             assert not Chunks, 'IncompleteQualificationRecord'
             return {'Exit': Child.returncode, 'Seconds': time.perf_counter() - Started, 'Stdout': Output, 'Stderr': Error,
-                'Records': Records, 'Hooks': HookResults, 'SourceSha256': hashlib.sha256(Source.encode()).hexdigest()}
+                'Records': Records, 'Hooks': HookResults, 'TypesExit':Checked.returncode,'TypesOutput':Checked.stdout+Checked.stderr,'SourceSha256': hashlib.sha256(Source.encode()).hexdigest()}
 
 
 Prelude = """local PostgreSQL=require('@PostgreSQL/PostgreSQL')
