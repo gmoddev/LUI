@@ -42,7 +42,7 @@ def Main():
         return Oracle.SQL(Text)
     def Case(Name, Body, Config=None, Check=None, **Arguments):
         Value = Bundle.Run(Program(Body), Config or Profile, Configure=Configure, **Arguments)
-        Passed = Value['Exit'] == 0 and 'NativeResources=0' in Value['Stdout'] and bool(Value['Records'])
+        Passed = Value['Exit'] == 0 and Value['TypesExit'] == 0 and 'NativeResources=0' in Value['Stdout'] and bool(Value['Records'])
         if Check: Passed = Passed and Check(Value)
         Value.update(Name=Name, Passed=Passed)
         Value['Profile']={K:V for K,V in (Config or Profile).items() if K!='PasswordFile'}
@@ -105,10 +105,11 @@ end) end)""")
         SQL('DROP TRIGGER foundation_deferred ON foundation_commit;')
     Case('cancel-deadline-races-and-recovery', """local Done,Ok,Canceled=0,0,0
 local function Run(Index)
-if Index>24 then Pool:GetStats(function(S,E) assert(not E and S.Pending==0 and S.Connections<=2);Record({Completed=Done,Ok=Ok,Canceled=Canceled,Stats=S});Pool:Close() end);return end
+if Index>24 then Pool:Query('SELECT 42',{},function(R,E) Record({Stage='Recovery',Result=R,Failure=E});assert(not E and R.Ok and R.Rows[1][1]=='42');Pool:GetStats(function(S,F) Record({Completed=Done,Ok=Ok,Canceled=Canceled,Stats=S,Failure=F});assert(not F and S.Pending==0 and S.Connections<=2);Pool:Close() end) end);return end
 local Calls=0
 local Request=Pool:Query('SELECT pg_sleep(0.015)',{},function(R,E)
-Calls+=1;assert(Calls==1);assert(E=='Canceled' or (not E and R.Ok));if E then Canceled+=1 else Ok+=1 end;Done+=1;task.defer(function() Run(Index+1) end) end)
+Calls+=1;if Calls~=1 or not (E=='Canceled' or (not E and R.Ok)) then Record({Stage='UnexpectedCompletion',Index=Index,Calls=Calls,Result=R,Failure=E}) end
+assert(Calls==1);assert(E=='Canceled' or (not E and R.Ok));if E then Canceled+=1 else Ok+=1 end;Done+=1;task.defer(function() Run(Index+1) end) end)
 task.delay((Index%3)*0.015,function() Request:Cancel() end)
 end
 Run(1)""")

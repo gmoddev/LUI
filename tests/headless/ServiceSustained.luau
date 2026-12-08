@@ -6,7 +6,7 @@ local Performance=app:GetService('PerformanceService')
 local Server=app:GetService('HttpServerService'):CreateServer({Address='127.0.0.1',Port=__PORT__,MaxConnections=64,TimeoutMs=1500,MaxRequestBytes=4096,MaxResponseBytes=65536})
 local Running,Loading=true,false
 local Sockets={}
-local Counts={Queries=0,DatabaseOk=0,DatabaseErrors=0,Refused=0,NativeAdmissionErrors=0,Http=0,Messages=0,Ws=0,WsPeak=0,WsProtocolErrors=0,Callbacks=0}
+local Counts={Queries=0,DatabaseOk=0,DatabaseErrors=0,Refused=0,NativeAdmissionErrors=0,UnexpectedAdmissionErrors=0,Http=0,Messages=0,Ws=0,WsPeak=0,WsProtocolErrors=0,Callbacks=0}
 local LatestPool={}
 local StatsPolling=true
 local Pool=nil
@@ -29,7 +29,9 @@ local function Query(Again)
         if Running and Loading and Again then task.delay(0.02,function() Query(true) end) end
     end) end)
     if not Accepted then
-        assert(string.find(tostring(Error),'LimitExceeded') or string.find(tostring(Error),'WouldBlock'))
+        if not (string.find(tostring(Error),'LimitExceeded') or string.find(tostring(Error),'WouldBlock')) then
+            Counts.UnexpectedAdmissionErrors+=1;Counts.LastAdmissionError=string.sub(tostring(Error),1,512)
+        end
         Counts.NativeAdmissionErrors+=1;Counts.Refused+=1
         if Running and Loading and Again then task.delay(0.02,function() Query(true) end) end
     end

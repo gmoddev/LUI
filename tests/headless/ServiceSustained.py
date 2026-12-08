@@ -66,6 +66,9 @@ def Main():
     Parser=argparse.ArgumentParser(description=__doc__)
     Parser.add_argument('--sdk',type=Path,required=True);Parser.add_argument('--profile',type=Path,required=True)
     Parser.add_argument('--output',type=Path,required=True);Parser.add_argument('--seconds',type=int,default=540)
+    Parser.add_argument('--fixture',type=Path,help='Explicit candidate fixture; SDK artifact remains immutable')
+    Parser.add_argument('--vm-memory-mib',type=int,default=16)
+    Parser.add_argument('--vm-interrupts',type=int,default=10000)
     Parser.add_argument('--docker',default='docker');Parser.add_argument('--container')
     Options=Parser.parse_args();assert 120<=Options.seconds<=3600
     if os.name=='nt':ctypes.windll.kernel32.SetErrorMode(0x8003)
@@ -74,8 +77,10 @@ def Main():
     with tempfile.TemporaryDirectory(prefix='LuiSustained-') as Folder:
         Project=Path(Folder)
         with socket.socket() as Reservation:Reservation.bind(('127.0.0.1',0));Port=Reservation.getsockname()[1]
-        Source=(Path(__file__).with_suffix('.luau')).read_text().replace('__PORT__',str(Port))
+        Fixture=Options.fixture or Path(__file__).with_suffix('.luau')
+        Source=Fixture.read_text().replace('__PORT__',str(Port))
         Manifest=Bundle.Prepare(Project,Source,ServiceMode=True);Manifest['Capabilities'].append('network.server')
+        Manifest['Sandbox']={'MaxMemoryBytes':Options.vm_memory_mib*1024*1024,'MaxInterrupts':Options.vm_interrupts};Report['VmBudget']=Manifest['Sandbox']
         Manifest['NetworkPolicy']={'ServerLoopbackOnly':True,'ClientLoopbackOnly':True,'ServerPortMin':Port,'ServerPortMax':Port,'ClientPortMin':1,'ClientPortMax':65535}
         (Project/'lui.json').write_text(json.dumps(Manifest));(Project/'Profile.json').write_bytes(Options.profile.read_bytes())
         Command=[str(Bundle.Native/('LuiHeadlessHost'+Bundle.Suffix)),'--project',str(Project/'lui.json'),'--postgresql-profile',str(Project/'Profile.json'),'--service','--grant','network.server','--shutdown-timeout-ms','8000','--resource-sample-ms','1000','--diagnostics','development']
@@ -189,12 +194,12 @@ def Main():
             for Thread in Threads:Thread.join(4)
             Report['BeforeStop']=json.loads(Request('/stats'));Shutdown=time.perf_counter();Request('/stop');Child.wait(timeout=11);Report['ShutdownSeconds']=time.perf_counter()-Shutdown
             for Thread in Readers:Thread.join(1)
-            Report.update(Exit=Child.returncode,ActualSeconds=time.perf_counter()-Started,Http=Distribution(HttpTimes),WebSocket=Distribution(WsTimes),Logs=Logs,HostSha256=Hash(Bundle.Native/('LuiHeadlessHost'+Bundle.Suffix)),FixtureSha256=Hash(Path(__file__).with_suffix('.luau')))
+            Report.update(Exit=Child.returncode,ActualSeconds=time.perf_counter()-Started,Http=Distribution(HttpTimes),WebSocket=Distribution(WsTimes),Logs=Logs,HostSha256=Hash(Bundle.Native/('LuiHeadlessHost'+Bundle.Suffix)),FixtureSha256=Hash(Fixture))
             Report['FunctionalPassed']=Child.returncode==0 and any('NativeResources=0' in X for X in Logs) and len(HttpTimes)>100 and len(WsTimes)>100 and Report['BeforeStop']['Counts']['DatabaseOk']>100
             Report['QuiescencePassed']=Report['BeforeStop']['Pool'].get('Pending')==0 and Report['BeforeStop']['Pool'].get('Transactions')==0 and Report['BeforeStop']['Counts']['Ws']==0
             Native=Report['NativeSamples'][-1]['Stats'] if Report['NativeSamples'] else {}
             Report['NativeQueuesRecovered']=bool(Native) and all(Native.get(K)==0 for K in ['WebSocketInboundBytes','WebSocketOutboundBytes','WebSocketPendingSends','PendingOperations','NativeRequests'])
-            Report['Passed']=Report['FunctionalPassed'] and Report['QuiescencePassed'] and Report['NativeQueuesRecovered']
+            Report['Passed']=Report['FunctionalPassed'] and Report['QuiescencePassed'] and Report['NativeQueuesRecovered'] and Report['BeforeStop']['Counts'].get('UnexpectedAdmissionErrors',0)==0
         finally:
             Stop.set()
             for Peer in Slow:Peer.close()
