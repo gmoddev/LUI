@@ -152,14 +152,14 @@ def Main():
         "SourceRevision": Options.SourceRevision, "Target": Options.Target, "Flavor": Options.Flavor,
         "Admission": "Staged; qualification report must identify these exact bytes and permitted use",
         "Dependencies": DependencyRecord, "SourceInputs": SourceInventory, "Files": Files}
-    Path = Sdk / "MilestoneManifest.json"
-    Path.write_text(json.dumps(Manifest, indent=2) + "\n", encoding="utf-8")
+    ManifestPath = Sdk / "MilestoneManifest.json"
+    ManifestPath.write_text(json.dumps(Manifest, indent=2) + "\n", encoding="utf-8")
     Archive = Path(str(Sdk) + ".tar.gz")
     if Archive.exists():
         Parser.error("Archive already exists")
     with tarfile.open(Archive, "x:gz") as Tar:
         Tar.add(Sdk, arcname=Sdk.name)
-    print(json.dumps({"ManifestSha256": Packager.Hash(Path), "ArchiveSha256": Packager.Hash(Archive), "Files": len(Files)}))
+    print(json.dumps({"ManifestSha256": Packager.Hash(ManifestPath), "ArchiveSha256": Packager.Hash(Archive), "Files": len(Files)}))
 
 
 if __name__ == "__main__":
