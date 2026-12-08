@@ -58,6 +58,9 @@ Record({Ok=true});Pool:Close() end)""")
     for Name, Statement in [('row-limit', 'SELECT generate_series(1,100)'), ('field-limit', "SELECT repeat('x',1048576)")]:
         Config = copy.deepcopy(Profile); Config.update(MaxRows=4, MaxResultBytes=4096)
         Case(Name, "Pool:Query(" + json.dumps(Statement) + ",{},function(R,E) assert(not E and not R.Ok and R.Code=='ResultLimit'); Pool:Query('SELECT 8',{},function(V,F) assert(not F and V.Ok and V.Rows[1][1]=='8');Record({Ok=true,Code=R.Code});Pool:Close() end) end)", Config)
+    Case('large-ascii-bounded-result', "Pool:Query(\"SELECT repeat('x',262144)\",{},function(R,E) assert(not E and R.Ok and #R.Rows[1][1]==262144);Record({Ok=true,Bytes=#R.Rows[1][1]});Pool:Close() end)")
+    Config=copy.deepcopy(Profile);Config['MaxResultBytes']=4096
+    Case('escaped-result-still-bounded', "Pool:Query('SELECT repeat(chr(1),1024)',{},function(R,E) assert(not E and not R.Ok and R.Code=='ResultLimit');Pool:Query('SELECT 8',{},function(V,F) assert(not F and V.Ok);Record({Ok=true,Code=R.Code});Pool:Close() end) end)",Config)
     with socket.socket() as Reservation:
         Reservation.bind(('127.0.0.1',0))
         Config = copy.deepcopy(Profile); Config['Port'] = Reservation.getsockname()[1]

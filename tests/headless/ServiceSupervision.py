@@ -22,7 +22,8 @@ Source = """local PostgreSQL=require('@PostgreSQL/PostgreSQL')
 local Json=require('@Json/Json')
 local Service=require('@Service/Service')
 local Server=app:GetService('HttpServerService'):CreateServer({Address='127.0.0.1',Port=__PORT__,MaxConnections=8,TimeoutMs=1000,MaxRequestBytes=4096,MaxResponseBytes=4096})
-local Pool,Transaction=nil,nil
+local Pool:any=nil
+local Transaction:any=nil
 local Pending=false
 Server:Route('GET','/health',function() return {Body=Json.Encode({State=Service.GetState(),Pending=Pending})} end)
 Server:Route('POST','/pending',function()
@@ -46,7 +47,7 @@ Service.OnStopping(function()
 end)
 PostgreSQL.Open('Qualification',function(Opened,Failure)
     assert(Opened and not Failure);Pool=Opened
-    Pool:Query('SELECT 937::int8',{},function(R,E)
+    Opened:Query('SELECT 937::int8',{},function(R:any,E:string?)
         assert(not E and R.Ok and R.Rows[1][1]=='937');Server:Start();assert(Service.Ready())
     end)
 end)
@@ -81,7 +82,7 @@ def Main():
     Report = {'SchemaVersion': 1, 'Scope': 'Existing root identity / transient systemd unit / synthetic PostgreSQL',
         'SdkManifestSha256': Bundle.ManifestHash, 'SourceRevision': Bundle.Manifest['SourceRevision'],
         'DriverSha256': Hash(Path(__file__)), 'FixtureSha256': hashlib.sha256(Source.encode()).hexdigest(),
-        'Unit': Unit, 'Identity': 'root', 'Commands': [], 'Passed': False,
+        'Unit': Unit, 'Identity': 'root', 'ExpectedSignalExit': 130, 'Commands': [], 'Passed': False,
         'Limitations': ['LoadCredential delivery is not encrypted-at-rest qualification.',
                         'No boot/logout, alternate service account, SCM, HA or production readiness claim.',
                         'RuntimeMaxSec bounds this experiment; the host uses --service --timeout-ms 0.']}
@@ -115,7 +116,7 @@ def Main():
     try:
         Check = Run([str(Bundle.Native / 'LuiTypeCheck'), str(Bundle.Root / 'types/LUI.d.luau'), '--project', str(Project / 'lui.json'), '--diagnostics', 'development'])
         Report['TypesPassed'] = Check.returncode == 0
-        Properties = ['Type=exec', 'Restart=on-failure', 'RestartSec=250ms', 'StartLimitIntervalSec=60', 'StartLimitBurst=3',
+        Properties = ['Type=exec', 'Restart=on-failure', 'SuccessExitStatus=130', 'RestartSec=250ms', 'StartLimitIntervalSec=60', 'StartLimitBurst=3',
             'KillSignal=SIGTERM', 'KillMode=control-group', 'TimeoutStopSec=8', 'RuntimeMaxSec=120',
             'MemoryMax=134217728', 'TasksMax=32', 'CPUQuota=25%', 'Nice=19', 'NoNewPrivileges=yes',
             'PrivateTmp=yes', 'ProtectSystem=strict', 'LoadCredential=postgresql-password:' + str(SecretFile)]
@@ -158,7 +159,7 @@ def Main():
         Report['ControlGroupRemoved'] = not Group.exists()
         # A completed transient unit may already be garbage-collected by PID 1.
         Final = Report['Final']
-        CleanExit = (Final.get('ActiveState') == 'inactive' and Final.get('ExecMainStatus') == '0') or (Final.get('LoadState') == 'not-found' and 'Deactivated successfully' in Journal)
+        CleanExit = (Final.get('ActiveState') == 'inactive' and Final.get('Result') == 'success' and Final.get('ExecMainStatus') == '130') or (Final.get('LoadState') == 'not-found' and 'Deactivated successfully' in Journal)
         Report['Passed'] = CleanExit and 'TransactionPending' in Journal and 'NativeResources=0' in Journal and Report['CredentialDirectoryRemoved'] and Report['ControlGroupRemoved']
     except Exception as Error:
         Report['Failure'] = type(Error).__name__ + ':' + str(Error)[:128]

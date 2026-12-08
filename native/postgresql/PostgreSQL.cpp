@@ -1,4 +1,5 @@
 #include "PostgreSQL.h"
+#include "ResultSize.h"
 #include "../credentials/Resolve.h"
 #include <libpq-fe.h>
 #include <nlohmann/json.hpp>
@@ -258,7 +259,8 @@ Json Query(Worker& Executor,const Work& Item,const std::string& Sql,const Json& 
         if(Count>128) {Executor.Disconnect();return Failure("ResultLimit");}
         if(!Columns) {
             for(int Column=0;Column<Count;++Column) {
-                const auto* Name=PQfname(Raw.get(),Column);Estimate+=64+6ull*std::strlen(Name);
+                const auto* Name=PQfname(Raw.get(),Column);Estimate+=64;
+                if(!AddJsonStringBytes(Estimate,Executor.Owner->Config.ResultBytes,Name,std::strlen(Name))) {Executor.Disconnect();return Failure("ResultLimit");}
                 Result["Columns"].push_back({{"Name",Name},{"Oid",PQftype(Raw.get(),Column)},{"Format","Text"}});
             }
             Columns=true;
@@ -267,9 +269,11 @@ Json Query(Worker& Executor,const Work& Item,const std::string& Sql,const Json& 
             if(Result["Rows"].size()>=Executor.Owner->Config.Rows) {Executor.Disconnect();return Failure("ResultLimit");}
             Json Cells=Json::array();
             for(int Column=0;Column<Count;++Column) {
-                Estimate+=8+6ull*PQgetlength(Raw.get(),Row,Column);
-                if(Estimate>Executor.Owner->Config.ResultBytes) {Executor.Disconnect();return Failure("ResultLimit");}
-                if(PQgetisnull(Raw.get(),Row,Column)) Cells.push_back(nullptr);
+                Estimate+=8;
+                const bool Null=PQgetisnull(Raw.get(),Row,Column)!=0;
+                if(Null)Estimate+=4;
+                if((Null && Estimate>Executor.Owner->Config.ResultBytes) || (!Null && !AddJsonStringBytes(Estimate,Executor.Owner->Config.ResultBytes,PQgetvalue(Raw.get(),Row,Column),PQgetlength(Raw.get(),Row,Column)))) {Executor.Disconnect();return Failure("ResultLimit");}
+                if(Null) Cells.push_back(nullptr);
                 else Cells.push_back(std::string(PQgetvalue(Raw.get(),Row,Column),PQgetlength(Raw.get(),Row,Column)));
             }
             Result["Rows"].push_back(std::move(Cells));

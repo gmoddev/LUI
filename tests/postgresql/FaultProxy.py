@@ -17,7 +17,8 @@ def Read(Stream, Count):
 
 
 class Proxy:
-    def __init__(Self, Port, Mode, TargetCommit=1, CommitBarrier=None):
+    def __init__(Self, Port, Mode, TargetCommit=1, CommitBarrier=None, IdleTimeout=5, NoDelay=False):
+        assert 0.1 <= IdleTimeout <= 3600
         Self.Events = []
         Self.Mode = Mode
         Self.CommitCount = 0
@@ -25,8 +26,11 @@ class Proxy:
             def handle(HandlerSelf):
                 Client = HandlerSelf.request
                 Server = socket.create_connection(('127.0.0.1', Port), timeout=3)
-                Client.settimeout(5)
-                Server.settimeout(5)
+                Client.settimeout(IdleTimeout)
+                Server.settimeout(IdleTimeout)
+                if NoDelay:
+                    Client.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+                    Server.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
                 State = {'FaultCommit': False, 'CommitAcknowledged': False}
                 def Close():
                     for Peer in [Client, Server]:

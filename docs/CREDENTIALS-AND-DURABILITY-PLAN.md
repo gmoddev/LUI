@@ -1,6 +1,6 @@
 # Protected credentials and durable persistence: bounded investigation
 
-December 8, 2026, America/New_York. This is an implementation and qualification plan, not a newly implemented storage or secret API. Preserve ADR 0097, existing native ownership, captured capabilities and downstream admission. The current PostgreSQL password-file profile is a development input, not protected unattended credential storage.
+December 8, 2026, America/New_York. The bounded native PostgreSQL credential consumer is now implemented; the remaining provisioning/storage work below remains a plan. Preserve ADR 0097, existing native ownership, captured capabilities and downstream admission. The explicitly selected password-file profile remains a development input.
 
 ## Existing authority and gaps
 
@@ -50,3 +50,11 @@ SQLite's atomic-commit guarantees depend on filesystem/device behavior and hones
 ## Concrete next implementation admission
 
 Deliver an optional native credential resolver prototype for **one Windows user identity and one existing Linux supervisor profile**, with no-prompt failure paths and a synthetic PostgreSQL consumer. Before committing public declarations, review the demonstrated consumer contract and qualification evidence. Then admit additional service identities independently. Record source/artifact/dependency pins, OS/service identity, credential backend/version, permissions, resource bounds, restart/rotation behavior and remaining hardware/operations gates. No machine-wide configuration or real credential provisioning is authorized by this plan.
+
+## Implemented consumer and separate provisioning gates
+
+The host profile now accepts exactly one PasswordFile or Credential reference. WindowsDpapi consumes a local protected blob with UI forbidden; Supervisor consumes the approved ID from CREDENTIALS_DIRECTORY. Both resolve once before admission into move-only native buffers. Plaintext is bounded at 4096 bytes; encrypted input at 64 KiB. Owned buffers are erased on failure/retirement, including terminator allocation. No secret is returned to Luau and no public declaration or native ABI changes. The [package contract](../libraries/PostgreSQL/README.md) documents exact bytes, fail-closed behavior and explicit new host generations.
+
+Synthetic current-identity Windows consumption and Linux supervisor references pass against the existing V4 SDK. A real transient systemd unit under the existing root identity verifies credential delivery, application/database readiness, one crash restart, pending-transaction cancellation and clean drain with removed credential directory/cgroup. The existing signal exit 130 is admitted through SuccessExitStatus=130; cleanup is independently checked. Rotation tests change only the task-owned synthetic PostgreSQL password, reject a new host using the retired value, admit a new host using an atomically replaced native reference, and restore the fixture. Exact reports/pins remain in campaign evidence.
+
+These observations do not qualify a distinct Windows service account, boot/logout behavior or encrypted-at-rest Linux provisioning. The installed Linux supervisor has no provisioned host credential key; no key, account or persistent unit was installed. DPAPI production provisioning must choose user scope and correct ACLs under the actual identity. The consumer cannot detect whether a producer incorrectly selected machine scope. The external synthetic fixture provisioner necessarily owns administrative copies; complete secret erasure and privileged-reader resistance are not claimed.

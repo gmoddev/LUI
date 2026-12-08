@@ -35,6 +35,7 @@ def Main():
     Parser.add_argument('--rate', type=int, default=100)
     Parser.add_argument('--clients', type=int, default=8)
     Parser.add_argument('--poll-ms', type=int, default=16)
+    Parser.add_argument('--connection-api', choices=('Async', 'Select'), default='Async')
     Options = Parser.parse_args()
     assert 1 <= Options.seconds <= 60 and 1 <= Options.rate <= 200
     assert 1 <= Options.clients <= 8 and 1 <= Options.poll_ms <= 1000
@@ -110,7 +111,7 @@ def Main():
                 time.sleep(0.01)
             Raw = Root / 'Client.json'
             Result = subprocess.run([str(Options.client), str(Port), str(Options.seconds), str(Options.rate),
-                str(Options.clients), str(Raw)], capture_output=True, text=True, timeout=Options.seconds + 10,
+                str(Options.clients), str(Raw), *(['Select'] if Options.connection_api == 'Select' else [])], capture_output=True, text=True, timeout=Options.seconds + 10,
                 creationflags=0x08000000 if Windows else 0)
             Report['ClientExit'] = Result.returncode
             Report['Client'] = json.loads(Raw.read_text())
