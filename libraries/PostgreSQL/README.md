@@ -1,5 +1,7 @@
 # PostgreSQL
 
+Cancellation settles the public request promptly while the provider retires its physical connection. Pool `Pending` and provider `Completed` counters describe that native work, so they can briefly lag a canceled public callback. Observe bounded quiescence before asserting resource recovery; a canceled callback alone does not prove rollback or completed cleanup. A fresh query must use a safely reset or new connection.
+
 Development package for the optional trusted PostgreSQL headless host. Enable `LUI_POSTGRESQL=ON`, declare `HostServices`, include this package's `Host.json` in `ExtensionDeclarations`, vendor PostgreSQL and Json with exact module pins, and select `--postgresql-profile <file>`. The ordinary runtime and host have no libpq dependency. The host sidecar uses existing schema 3 / owned ABI 2; project checking and reflection consume that declaration. No dynamic provider loader or new native ABI is introduced.
 
 `Open(ProfileId, Complete)` returns a logical pool handle for the one operator-selected profile. Connections are lazy. Opening does not prove database readiness: perform an application health query before marking Service ready. One pool generation is active per configured profile/host. Close cancels its work, retires physical connections/executors, and invalidates leases. Opening again may return `WouldBlock` until the previous generation has drained. Use separate host profiles/processes for additional endpoints during this milestone.

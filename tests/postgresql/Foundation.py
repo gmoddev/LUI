@@ -103,9 +103,22 @@ task.delay(0.03,function() Request:Cancel() end)
 end) end)""")
     finally:
         SQL('DROP TRIGGER foundation_deferred ON foundation_commit;')
-    Case('cancel-deadline-races-and-recovery', """local Done,Ok,Canceled=0,0,0
+    Case('cancel-completion-races-and-recovery', """local Done,Ok,Canceled=0,0,0
+local function Recover()
+local Started=os.clock();local Deadline=Started+2;local Initial=nil
+local function Observe()
+Pool:GetStats(function(S,E)
+if not Initial then Initial=S end
+if not E and S.Pending>0 and os.clock()<Deadline then task.delay(0.01,Observe);return end
+Record({Completed=Done,Ok=Ok,Canceled=Canceled,Initial=Initial,Stats=S,Failure=E,RetirementWaitMs=(os.clock()-Started)*1000})
+assert(not E and S.Pending==0 and S.Connections<=2)
+Pool:Query('SELECT 42',{},function(R,F) Record({Stage='Recovery',Result=R,Failure=F});assert(not F and R.Ok and R.Rows[1][1]=='42');Pool:Close() end)
+end)
+end
+Observe()
+end
 local function Run(Index)
-if Index>24 then Pool:Query('SELECT 42',{},function(R,E) Record({Stage='Recovery',Result=R,Failure=E});assert(not E and R.Ok and R.Rows[1][1]=='42');Pool:GetStats(function(S,F) Record({Completed=Done,Ok=Ok,Canceled=Canceled,Stats=S,Failure=F});assert(not F and S.Pending==0 and S.Connections<=2);Pool:Close() end) end);return end
+if Index>24 then Recover();return end
 local Calls=0
 local Request=Pool:Query('SELECT pg_sleep(0.015)',{},function(R,E)
 Calls+=1;if Calls~=1 or not (E=='Canceled' or (not E and R.Ok)) then Record({Stage='UnexpectedCompletion',Index=Index,Calls=Calls,Result=R,Failure=E}) end
@@ -113,6 +126,20 @@ assert(Calls==1);assert(E=='Canceled' or (not E and R.Ok));if E then Canceled+=1
 task.delay((Index%3)*0.015,function() Request:Cancel() end)
 end
 Run(1)""")
+    Config=copy.deepcopy(Profile);Config['TimeoutMs']=100
+    Case('cancel-operation-deadline-races', """local Done,Ok,Canceled,Expired=0,0,0,0
+local function Run(Index)
+if Index>12 then Record({Completed=Done,Ok=Ok,Canceled=Canceled,Expired=Expired});Pool:Close();return end
+local Calls=0;local Sleep=if Index%3==1 then '0.2' elseif Index%3==2 then '0.08' else '0.03'
+local Request=Pool:Query('SELECT pg_sleep('..Sleep..')',{},function(R,E)
+Calls+=1;Record({Index=Index,Calls=Calls,Result=R,Failure=E})
+assert(Calls==1 and (E=='Canceled' or E=='DeadlineExceeded' or (not E and R.Ok)))
+if E=='Canceled' then Canceled+=1 elseif E=='DeadlineExceeded' then Expired+=1 else Ok+=1 end
+Done+=1;task.defer(function() Run(Index+1) end)
+end)
+task.delay(if Index%3==2 then 0.08 else 0.11,function() Request:Cancel() end)
+end
+Run(1)""",Config)
     Case('pool-exhaustion-and-recovery', """local Left,Blocked,Ok=12,0,0
 for _=1,12 do Pool:Query('SELECT pg_sleep(0.03)',{},function(R,E)
 if E=='WouldBlock' then Blocked+=1 else assert(not E and R.Ok);Ok+=1 end
