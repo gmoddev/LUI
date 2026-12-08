@@ -1,4 +1,5 @@
 #include "PostgreSQL.h"
+#include "../credentials/Resolve.h"
 #include <libpq-fe.h>
 #include <nlohmann/json.hpp>
 #include <algorithm>
@@ -32,7 +33,8 @@ using Json=nlohmann::json;
 using Clock=std::chrono::steady_clock;
 constexpr uint32_t PacketBytes=1048576;
 struct Profile {
-    std::string Id,Address,Host,Port,Database,User,Password,RootCertificate;
+    std::string Id,Address,Host,Port,Database,User,RootCertificate;
+    Lui::Credentials::Secret Password;
     bool Insecure=false;
     uint32_t Connections=4,Pending=32,TimeoutMs=30000,IdleTransactionTimeoutMs=300000,Rows=1024,ResultBytes=PacketBytes;
 };
@@ -59,7 +61,7 @@ Profile LoadProfile(const std::string& File) {
     if(HasAmbientConfiguration()) throw std::runtime_error("AmbientPostgreSQLEnvironmentDenied");
     const auto Input=Json::parse(ReadFile(std::filesystem::u8path(File),16384));
     if(!Input.is_object()) throw std::runtime_error("InvalidPostgreSQLProfile");
-    const std::vector<std::string> Allowed{"Id","Address","Host","Port","Database","User","PasswordFile","RootCertificate","AllowInsecureLoopback","MaxConnections","MaxPending","TimeoutMs","IdleTransactionTimeoutMs","MaxRows","MaxResultBytes"};
+    const std::vector<std::string> Allowed{"Id","Address","Host","Port","Database","User","PasswordFile","Credential","RootCertificate","AllowInsecureLoopback","MaxConnections","MaxPending","TimeoutMs","IdleTransactionTimeoutMs","MaxRows","MaxResultBytes"};
     for(auto Item=Input.begin();Item!=Input.end();++Item)
         if(std::find(Allowed.begin(),Allowed.end(),Item.key())==Allowed.end()) throw std::runtime_error("InvalidPostgreSQLProfile");
     auto Text=[&](const char* Key,size_t Max) {
@@ -76,10 +78,21 @@ Profile LoadProfile(const std::string& File) {
     if(!std::all_of(Value.Id.begin(),Value.Id.end(),[](unsigned char C){return (C>='A'&&C<='Z')||(C>='a'&&C<='z')||(C>='0'&&C<='9')||C=='_'||C=='.'||C=='-';})) throw std::runtime_error("InvalidPostgreSQLProfile");
     if(!std::all_of(Value.Address.begin(),Value.Address.end(),[](unsigned char C){return (C>='0'&&C<='9')||(C>='a'&&C<='f')||(C>='A'&&C<='F')||C=='.'||C==':';})) throw std::runtime_error("InvalidPostgreSQLProfile");
     Value.Port=std::to_string(Number("Port",5432,65535));Value.Database=Text("Database",128);Value.User=Text("User",128);
-    const auto PasswordPath=std::filesystem::u8path(Text("PasswordFile",4096));
-    if(!PasswordPath.is_absolute()) throw std::runtime_error("InvalidPostgreSQLProfile");
-    Value.Password=ReadFile(PasswordPath,4096);
-    if(Value.Password.empty() || Value.Password.find('\0')!=std::string::npos) throw std::runtime_error("InvalidPostgreSQLProfile");
+    if(Input.contains("PasswordFile")==Input.contains("Credential"))throw std::runtime_error("InvalidPostgreSQLProfile");
+    auto Source=Lui::Credentials::Kind::File;std::string Reference;
+    if(Input.contains("Credential")) {
+        const auto& Credential=Input.at("Credential");
+        if(!Credential.is_object() || Credential.size()!=2 || !Credential.contains("Kind") || !Credential.at("Kind").is_string())throw std::runtime_error("InvalidPostgreSQLProfile");
+        const auto Kind=Credential.at("Kind").get<std::string>();
+        if(Kind=="WindowsDpapi" && Credential.contains("Path") && Credential.at("Path").is_string()) {Source=Lui::Credentials::Kind::WindowsDpapi;Reference=Credential.at("Path").get<std::string>();}
+        else if(Kind=="Supervisor" && Credential.contains("Id") && Credential.at("Id").is_string()) {Source=Lui::Credentials::Kind::Supervisor;Reference=Credential.at("Id").get<std::string>();}
+        else throw std::runtime_error("InvalidPostgreSQLProfile");
+    } else Reference=Text("PasswordFile",4096);
+    const auto CredentialStatus=Lui::Credentials::Resolve(Source,Reference,Value.Password);
+    if(CredentialStatus!=Lui::Credentials::Status::Ok) {
+        if(!Input.contains("Credential"))throw std::runtime_error("InvalidPostgreSQLProfile");
+        throw std::runtime_error(CredentialStatus==Lui::Credentials::Status::Unsupported?"ProtectedCredentialUnsupported":"ProtectedCredentialUnavailable");
+    }
     Value.Insecure=Input.value("AllowInsecureLoopback",false);
     if(Value.Insecure && Value.Address!="127.0.0.1" && Value.Address!="::1") throw std::runtime_error("InvalidPostgreSQLProfile");
     if(!Value.Insecure) {Value.RootCertificate=Text("RootCertificate",4096);if(!std::filesystem::u8path(Value.RootCertificate).is_absolute()) throw std::runtime_error("InvalidPostgreSQLProfile");}
@@ -137,8 +150,6 @@ struct Provider {
     std::atomic<uint64_t> LiveConnections{0},PeakConnections{0},Notices{0};
     ~Provider() {
         Workers.clear();
-        volatile char* Bytes=Config.Password.empty()?nullptr:&Config.Password[0];
-        for(size_t Index=0;Index<Config.Password.size();++Index) Bytes[Index]=0;
     }
 };
 void Worker::Disconnect() {
@@ -177,7 +188,7 @@ void Connect(Worker& Executor,const Work& Item) {
     Executor.Disconnect();const auto& Config=Executor.Owner->Config;
     const auto Options="-c statement_timeout="+std::to_string(Config.TimeoutMs)+" -c idle_in_transaction_session_timeout="+std::to_string(Config.IdleTransactionTimeoutMs);
     const char* Keys[]={"hostaddr","host","port","dbname","user","password","sslmode","sslrootcert","sslcertmode","gssencmode","channel_binding","client_encoding","application_name","options",nullptr};
-    const char* Values[]={Config.Address.c_str(),Config.Host.c_str(),Config.Port.c_str(),Config.Database.c_str(),Config.User.c_str(),Config.Password.c_str(),Config.Insecure?"disable":"verify-full",Config.RootCertificate.c_str(),"disable","disable","prefer","UTF8","LUIPostgreSQL",Options.c_str(),nullptr};
+    const char* Values[]={Config.Address.c_str(),Config.Host.c_str(),Config.Port.c_str(),Config.Database.c_str(),Config.User.c_str(),Config.Password.Data(),Config.Insecure?"disable":"verify-full",Config.RootCertificate.c_str(),"disable","disable","prefer","UTF8","LUIPostgreSQL",Options.c_str(),nullptr};
     Executor.Connection=PQconnectStartParams(Keys,Values,0);
     if(!Executor.Connection) throw std::runtime_error("ConnectionFailed");
     // libpq's default notice receiver prints raw server text to stderr. Keep

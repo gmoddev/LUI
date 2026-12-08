@@ -575,7 +575,7 @@ int main(int Count, char** Arguments) {
         const std::string Code = Error.what();
         for (const char* Allowed : {"InvalidArguments", "UnsupportedCapability", "HttpPolicyRequired", "NativeProvidersUnsupported", "StdioUnavailable",
              "CapabilityDenied", "FfiTrustRequired", "FfiWorkerTrustRequired", "ProviderNotQualified", "ToolUnavailable", "ContextUnavailable", "DatabaseGrantUnavailable", "FileServiceUnavailable", "StorageUnavailable", "RuntimeUnavailable", "InvalidAssets", "InvalidNetworkPolicy", "InvalidHttpPolicy",
-             "DomainUnavailable", "WakeUnavailable", "ProjectUnavailable", "InvalidNetworkBudgets", "ServiceUnavailable", "PostgreSQLUnavailable", "InvalidPostgreSQLProfile", "AmbientPostgreSQLEnvironmentDenied"}) {
+             "DomainUnavailable", "WakeUnavailable", "ProjectUnavailable", "InvalidNetworkBudgets", "ServiceUnavailable", "PostgreSQLUnavailable", "InvalidPostgreSQLProfile", "AmbientPostgreSQLEnvironmentDenied", "ProtectedCredentialUnsupported", "ProtectedCredentialUnavailable"}) {
             if (Code == Allowed) { std::fprintf(stderr, "[LUI:Headless] %s\n", Allowed); return 1; }
         }
         std::fprintf(stderr, "[LUI:Headless] Failed\n"); return 1;

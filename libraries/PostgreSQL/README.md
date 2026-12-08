@@ -40,7 +40,21 @@ An operator profile is a bounded JSON object:
 }
 ~~~
 
-Address is numeric, avoiding owner-thread DNS; Host supplies the TLS identity. The normal policy is verify-full with an explicit absolute CA path. Client certificates and GSS encryption are disabled in this initial password profile. Ambient `PG*` configuration is refused rather than inheriting a service file, password file or endpoint from the environment. PasswordFile is absolute, read once (up to 4096 bytes), and used exactly without trimming. Restrict its OS access and provision it through an appropriate supervisor. This is a credential-file input, not qualification of protected unattended secret storage or rotation. Never put the password file in application modules or SDK artifacts. `AllowInsecureLoopback=true` permits plaintext only for 127.0.0.1 or ::1 and is intended for disposable qualification.
+Address is numeric, avoiding owner-thread DNS; Host supplies the TLS identity. The normal policy is verify-full with an explicit absolute CA path. Client certificates and GSS encryption are disabled in this initial password profile. Ambient `PG*` configuration is refused rather than inheriting a service file, password file or endpoint from the environment. PasswordFile is absolute, read once (up to 4096 bytes), and used exactly without trimming. Restrict its OS access. This explicitly selected development input remains compatible. Never put the password file in application modules or SDK artifacts. `AllowInsecureLoopback=true` permits plaintext only for 127.0.0.1 or ::1 and is intended for disposable qualification.
+
+Instead of PasswordFile, a trusted host profile may select exactly one native credential reference:
+
+~~~json
+{"Credential":{"Kind":"WindowsDpapi","Path":"C:\\ServiceCredentials\\PostgreSQL.dpapi"}}
+~~~
+
+~~~json
+{"Credential":{"Kind":"Supervisor","Id":"postgresql-password"}}
+~~~
+
+These examples show the credential field only; all endpoint, TLS and budget fields still apply. WindowsDpapi reads a bounded local regular file (at most 64 KiB) and calls DPAPI with UI forbidden. Provision the blob with **user scope under the actual intended identity**, restrict its ACL and test that identity's unattended profile. The consumer cannot infer whether a producer selected machine scope. Supervisor reads only the approved ID from the supervisor's CREDENTIALS_DIRECTORY; the environment contains a directory path, never the secret value. IDs are 1..64 ASCII letters, digits, underscore or hyphen. Missing context, unsupported mechanisms, malformed input and decryption failure fail closed with fixed diagnostics; there is no fallback to PasswordFile or ambient credentials. Protected references reject a final symlink/reparse file. A trusted supervisor owns the parent directory and provisioning policy.
+
+Resolution happens once before provider admission. Plaintext is at most 4096 bytes, nonempty, NUL-free and used exactly. Native owned buffers are erased on failure/retirement and cannot be copied through the resolver. OS/libpq/allocator copies have separate lifetimes; this is not a complete erasure or privileged-reader protection claim. No secret-returning Luau API or new ABI/declaration is added. Atomic source replacement affects a **new host/provider generation**: drain/stop the old host and explicitly start the next one. Do not poll for changes or retry mutations after an uncertain outcome. Current-identity, real-supervisor delivery, encrypted-at-rest provisioning, alternate service identities and boot/logout behavior require their own qualification evidence.
 
 MaxConnections defaults to 4 and MaxPending to 32; higher positive values are accepted with advisory diagnostics. Existing owned quotas can reject work before those configured budgets are reached (currently 32 requests and 16 MiB per session, 128 requests and 64 MiB per domain). A 1 MiB result reservation lowers effective concurrent admission further. Increasing a provider budget does not bypass these quotas. TimeoutMs is a total queue/operation deadline (1..300000 ms); each worker uses nonblocking libpq polling. IdleTransactionTimeoutMs is separate (default 300000, up to PostgreSQL's signed 32-bit milliseconds); zero disables that server timeout with a warning. You can disable it, but an abandoned lease can then occupy a connection indefinitely until closed or supervised shutdown. Shutdown cancels admitted work, joins stopped executors through native retirement and releases owned buffers/handles; it never force-unloads executing provider code.
 

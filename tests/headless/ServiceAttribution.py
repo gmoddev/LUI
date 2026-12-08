@@ -25,6 +25,12 @@ def Main():
     assert 1 <= Poll <= 1000
     del Arguments[Index:Index + 2]
     Mode = 'fresh'
+    SwitchInterval = sys.getswitchinterval()
+    if '--switch-interval-seconds' in Arguments:
+        Index = Arguments.index('--switch-interval-seconds')
+        SwitchInterval = float(Arguments[Index + 1])
+        assert 0.00001 <= SwitchInterval <= 1
+        del Arguments[Index:Index + 2]
     if '--connection-mode' in Arguments:
         Index = Arguments.index('--connection-mode')
         Mode = Arguments[Index + 1]
@@ -111,10 +117,13 @@ def Main():
     Probe.subprocess.Popen = Launch
     Probe.Distribution = Collect
     Original = sys.argv
+    OriginalSwitchInterval = sys.getswitchinterval()
     try:
+        sys.setswitchinterval(SwitchInterval)
         sys.argv = [str(Path), *Arguments]
         Status = Probe.Main()
     finally:
+        sys.setswitchinterval(OriginalSwitchInterval)
         sys.argv = Original
         http.client.HTTPConnection = ConnectionClass
         ConnectionClass.connect = Connect
@@ -126,7 +135,7 @@ def Main():
         Probe.Distribution = Distribution
     Report = json.loads(Output.read_text(encoding="utf-8"))
     Report["Attribution"] = {"DriverSha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
-        "Invocations": Invocations, "ConnectionMode": Mode, "PersistentIdleRetirementMs": 1000 if Mode == 'persistent' else None, "ClientTcpConnect": Distribution(Durations),
+        "Invocations": Invocations, "PythonSwitchIntervalSeconds": SwitchInterval, "ConnectionMode": Mode, "PersistentIdleRetirementMs": 1000 if Mode == 'persistent' else None, "ClientTcpConnect": Distribution(Durations),
         "ClientNameResolution": Distribution(Resolutions), "ClientSocketConnect": Distribution(Handshakes),
         "ClientSendToBody": Distribution([Total - Queue for Total, Queue in zip(*Samples)]) if len(Samples) == 2 else {},
         "Limitations": ["Identical instrumentation on baseline/candidate is required.",
