@@ -1,5 +1,7 @@
 # Physical Windows batch 1: executed evidence
 
+The subsequent [resource initialization investigation](WINUI-RESOURCE-INITIALIZATION.md) attributes the retained WinUI failure to a construction output-path/resource-index mismatch. It preserves this batch and prepares a separate corrected native artifact; it does not promote presentation or CAD gates.
+
 December 8, 2026, America/New_York; worker observations extend through December 9 UTC. This executes the [physical-host reassessment](PHYSICAL-WINDOWS-QUALIFICATION.md). V7 source `5e1a6cc979cc9c6a62aa88f1d0f6383318263baf`, all four SDK archives and all 206 original indexed reports remain hash-identical. No successor runtime or release was produced. [The new receipt](evidence/PhysicalWindowsBatch1-20261208.json) retains 62 raw report/driver hashes and exact scope.
 
 ## Admission and custody

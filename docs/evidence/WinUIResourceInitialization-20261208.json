@@ -1,0 +1,98 @@
+{
+  "SchemaVersion": 1,
+  "LocalDate": "2026-12-08",
+  "Timezone": "America/New_York",
+  "Status": "CauseAttributedRetainedBundleCorrectionPrepared",
+  "V7SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+  "V7ArchivesVerifiedUnchanged": 4,
+  "OriginalRawReportsVerifiedUnchanged": 206,
+  "PhysicalBatchRawReportsVerifiedUnchanged": 62,
+  "RuntimeSourceChanged": false,
+  "GatePromotions": [],
+  "Finding": {
+    "Exception": "0xc000027b",
+    "InnerException": "Microsoft.UI.Xaml.Markup.XamlParseException",
+    "MissingResource": "TabViewScrollButtonBackground",
+    "GeneratedApplicationUri": "ms-appx:///App.xaml",
+    "OriginalIndexedApplicationUri": "ms-resource://Lui.WinUI/Files/WinUIApp.xbf",
+    "ConstructionTrigger": "dotnet build -o <directory>/WinUI without terminal directory separator",
+    "ProducerCorrection": "Retain a terminal directory separator and verify App.xbf in the PRI; fresh isolated publish also indexes App.xbf correctly",
+    "Scope": "Retained Stage 2 construction and same-configuration minimal reproduction"
+  },
+  "MinimalReproduction": {
+    "Host": "DESKTOP-B8V8NAN",
+    "Sdk": "10.0.201",
+    "SelfContainedDotnet": "10.0.5",
+    "WindowsAppSDKWinUI": "1.8.260803003",
+    "OriginalAndFixedSourceIdentical": true,
+    "AppXbfSha256": "452989b2ff6ac9016a876a8bd374de816d09fa382497c12823d5659f7042af49",
+    "AppSourceSha256": "bf601271cd34ec97d792d8d4554329c0bf2cebda7798a94493cd9dc458c702b1",
+    "ProjectSha256": "16d8f2d7711fc96f9092757e8019eff25e2839146525c3a8829fb5fb4a92bd56",
+    "SameBinaryPriAlternation": [
+      { "Pri": "Original", "Exit": 3221226107 },
+      { "Pri": "Corrected", "Exit": 0 },
+      { "Pri": "Original", "Exit": 3221226107 },
+      { "Pri": "Corrected", "Exit": 0 }
+    ],
+    "OnlyChangedBundleFile": "DirectWinUI.pri",
+    "ProgressBarReproducesOriginalErrorWithoutLui": true,
+    "FixedOutputSeparatorPasses": true,
+    "FreshIsolatedPublishPasses": true,
+    "NoGlobalInput": true,
+    "NoDesktopSwitch": true,
+    "PhysicalScanoutQualified": false
+  },
+  "RetainedBundleCorrection": {
+    "OriginalPriSha256": "febdd0b1fe6ac42ea6ec65680d7f31900cf4c8e0fffa3209394b77a94ccb43b9",
+    "CorrectedPriSha256": "b0d7a3ad692dde5e823dd5b6a816d591ca649bdae0ea36ca04c51aae709cd922",
+    "NamedResources": 223,
+    "AllCandidateTypesValuesAndQualifiersPreservedAfterOneRename": true,
+    "MakePriVersionDirectory": "10.0.26100.0",
+    "OriginalBundlesModified": false,
+    "AppliedToRetainedBundleCopies": false,
+    "NativeMappingQualifiedOnCorrectedCopies": false,
+    "AppearanceQualifiedOnCorrectedCopies": false,
+    "MatchedPerformanceQualifiedOnCorrectedCopies": false,
+    "PreparedDriver": "build/infrastructure/WinUIResourceClosureWorker.py"
+  },
+  "WorkerCoordination": {
+    "DiagnosticGeneration": 1015,
+    "ReleasedUtc": "2026-12-09T01:13:54.589103+00:00",
+    "OwnedTaskAndNativeCensusEmptyAtRelease": true,
+    "PriorOwnerReportedOverlapUntilUtc": "2026-12-09T00:57:26+00:00",
+    "ReconciliationCensusWasIncomplete": true,
+    "OverlapUsedForPerformanceEvidence": false,
+    "SuccessorAdmission": "DeniedBusyNoLoadStarted",
+    "CurrentOwner": "EngineIntegration1",
+    "CurrentGeneration": 1016,
+    "ObservedHeartbeatUtc": "2026-12-09T01:23:59.590441+00:00",
+    "ObservedExpiryUtc": "2026-12-09T01:38:59.590441+00:00",
+    "ObservedOwnedProcessNames": [ "python.exe", "python.exe", "GargantuanPlayer.exe" ],
+    "ObservedOwnedProcessIds": [ 26088, 8676, 4352 ],
+    "ForcedTakeover": false,
+    "ReservedSlot": false
+  },
+  "AutomaticReview": {
+    "BlockedDiagnostic": "Earlier CDB startup coordination request",
+    "Reason": "Possible cybersecurity risk",
+    "RetriedOrRephrased": false,
+    "DebuggerDumpOrProcessMemoryInspectionUsed": false,
+    "AlternativeEvidence": "Existing application logs, public XAML resource-reference event, static PRI inspection and direct WinUI reproduction"
+  },
+  "Evidence": [
+    { "Path": "build/infrastructure/WinUIInitialization/Index.json", "Sha256": "8e7b4a51930c6887585dbe537176f2df0d6815eb90fe13592936fcbf2a46619b", "FilesIndexed": 123 },
+    { "Path": "build/infrastructure/WinUIInitialization/Diagnostics.zip", "Sha256": "db1364920fe1aa9c39fccf768d70c60c3c9938c166df38e176fc20f356712aef" },
+    { "Path": "build/infrastructure/WinUIInitialization/LocalReproductionR2Index.json", "Sha256": "c31be06dda2539cde2f67a471b7912000911bb5236de67c179d600c62886d91a", "FilesIndexed": 78 },
+    { "Path": "build/infrastructure/WinUIInitialization/LocalReproductionR2.zip", "Sha256": "a5a114d351b1aa1bd4a906a260f2600dd4442c07b54044f590f51b33d13028d5" },
+    { "Path": "build/infrastructure/WinUIInitialization/CorrectedPriR2/SemanticComparison.json", "Sha256": "f457434df1467d5b7ff841715576bad861d80b64d048aff67f8aa64f8cfe7ebe" },
+    { "Path": "build/infrastructure/WinUIInitialization/PriSwap/Probe.json", "Sha256": "e61dc36ab1f77aeec0bb7950fdcf580aa60309bb4d095339689de736163f55d5" }
+  ],
+  "Remaining": [
+    "Normal worker drain/admission, then corrected-copy native mapping and appearance runs",
+    "Three alternating matched Legacy pairs; retain failures and existing budgets",
+    "Presentation/DX completion and remaining native, GTK and baseline SDK evidence",
+    "Accountable LUI-01/02 review and explicit M-01 decision",
+    "Historical absolute Windows p95 regression remains unattributed",
+    "Deployment identity/provisioning remains open by owner choice"
+  ]
+}
