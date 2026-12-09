@@ -49,7 +49,7 @@ public sealed class CodeFlowAttempt : IAsyncDisposable
     private Task? Retirement;
     private bool Consumed;
     private int Disposed;
-    public string AuthorizationUrl => State.StartUrl;
+    public string AuthorizationUrl => Volatile.Read(ref Disposed) == 0 ? State.StartUrl : string.Empty;
 
     private CodeFlowAttempt(CodeFlowProfile Profile, RecipientBinding Binding, ITrustedIdentityExchange Exchange,
         TimeProvider Clock, HttpMessageHandler Handler)
@@ -173,6 +173,7 @@ public sealed class CodeFlowAttempt : IAsyncDisposable
     private sealed class EvidenceValidator(CodeFlowAttempt Owner) : IIdentityTokenValidator
     {
         public VerifiedIdentityEvidence? Accepted { get; private set; }
+        public void Clear() => Accepted = null;
         public async Task<IdentityTokenValidationResult> ValidateAsync(string Token, OidcClientOptions Options, CancellationToken Cancellation = default)
         {
             if (Token.Length > 32768 || !Owner.Current()) return new() { Error = "verification_denied" };
@@ -211,7 +212,12 @@ public sealed class CodeFlowAttempt : IAsyncDisposable
             try { await Exchange.DisposeAsync(); }
             finally
             {
-                lock (Clients) foreach (var Http in Clients) Http.Dispose();
+                lock (Clients) { foreach (var Http in Clients) Http.Dispose(); Clients.Clear(); }
+                // Release owned references after drain; immutable string copies
+                // still have ordinary GC lifetimes, not guaranteed erasure.
+                if (State != null) { State.CodeVerifier = ""; State.State = ""; State.StartUrl = ""; State.RedirectUri = ""; }
+                Validator.Clear();
+                lock (Gate) Completion = null;
                 Transport.Dispose(); Lifetime.Dispose();
             }
         }

@@ -9,5 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Duende.IdentityModel.OidcClient" Version="[7.1.1]" />
     <InternalsVisibleTo Include="Lui.Identity.Tests" />
+    <None Include="../../../third_party/licenses/DuendeFoss.txt" Link="THIRD-PARTY-LICENSES/DuendeFoss.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../third_party/licenses/DotNetExtensions.txt" Link="THIRD-PARTY-LICENSES/DotNetExtensions.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

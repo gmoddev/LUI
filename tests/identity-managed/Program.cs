@@ -202,6 +202,7 @@ static class Qualification
             {
                 var S = await Scene.Begin(); S.Provider.Wait = true; var Work = S.Attempt.CompleteAsync(S.Callback, Recipient); await S.Provider.Entered.Task;
                 await Task.WhenAll(S.Attempt.DisposeAsync().AsTask(), S.Attempt.DisposeAsync().AsTask()); Check((await Work).Outcome == CodeFlowOutcome.Unknown); Check(NativeExchange.Live == 0);
+                Check(S.Attempt.AuthorizationUrl.Length == 0); Check((await S.Attempt.CompleteAsync(S.Callback, Recipient)).Outcome == CodeFlowOutcome.Denied);
             });
             await Run("redirect and malformed token responses refused", async () =>
             {
