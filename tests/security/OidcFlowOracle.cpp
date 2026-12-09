@@ -19,7 +19,8 @@ int main() {
         const SessionBinding Binding{"synthetic-center","synthetic-device","synthetic-channel"};
         if(Verifier.Begin(Binding,Exchange)!=Status::Ok)return 2;
         std::cout<<nlohmann::json{{"Nonce",Exchange->GetNonce()}}.dump()<<std::endl;
-        if(!std::getline(std::cin,Line) || Line.size()>65536)return 3;
+        if(!std::getline(std::cin,Line))return 0; // Owning fixture withdrew an abandoned exchange.
+        if(Line.size()>65536)return 3;
         const auto Last=nlohmann::json::parse(Line);
         const auto Advance=Last.value("AdvanceMs",uint64_t{0}); if(Advance>600000)return 4;
         Time.Value.UtcMs+=static_cast<int64_t>(Advance); Time.Value.ElapsedMs+=Advance;

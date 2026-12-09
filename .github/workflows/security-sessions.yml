@@ -13,6 +13,8 @@ jobs:
   focused-linux:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
     strategy:
       fail-fast: false
       matrix:
@@ -44,9 +46,9 @@ jobs:
         run: |
           dotnet --version >> build/security/Environment.txt
           dotnet restore tests/identity-managed/Identity.Tests.csproj --configfile backends/managed/Identity/NuGet.Config
-          dotnet run --no-restore --project tests/identity-managed/Identity.Tests.csproj --configuration Release -- '${{ github.workspace }}/build/security/LuiOidcFlowOracle' '${{ github.workspace }}/build/security/ManagedQualification.json'
           cp backends/managed/Identity/packages.lock.json build/security/ManagedPackages.lock.json
           cp tests/identity-managed/packages.lock.json build/security/ManagedTestPackages.lock.json
+          dotnet run --no-restore --project tests/identity-managed/Identity.Tests.csproj --configuration Release -- '${{ github.workspace }}/build/security/LuiOidcFlowOracle' '${{ github.workspace }}/build/security/ManagedQualification.json'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

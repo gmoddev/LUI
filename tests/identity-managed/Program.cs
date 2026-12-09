@@ -78,8 +78,9 @@ static class Qualification
             {
                 Child.StandardInput.Close();
                 try { await Child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(2)); }
-                catch (TimeoutException) { Child.Kill(entireProcessTree: true); await Child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(2)); }
-                _ = await Child.StandardError.ReadToEndAsync();
+                catch (TimeoutException) { Child.Kill(entireProcessTree: true); await Child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(2)); throw new InvalidOperationException("Oracle retirement timeout"); }
+                var Diagnostic = await Child.StandardError.ReadToEndAsync();
+                if (Child.ExitCode != 0 || Diagnostic.Length != 0) throw new InvalidOperationException("Oracle exit/diagnostic refusal");
             }
             finally { Child.Dispose(); Interlocked.Decrement(ref Live); }
         }
@@ -267,7 +268,8 @@ static class Qualification
         finally
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(Output))!);
-            await File.WriteAllTextAsync(Output, JsonSerializer.Serialize(new { Passed, Cases, Assertions, NativeOwnedProcesses = NativeExchange.Live, Results }, new JsonSerializerOptions { WriteIndented = true }));
+            await File.WriteAllTextAsync(Output, JsonSerializer.Serialize(new { Passed, Cases, Assertions, NativeOwnedProcesses = NativeExchange.Live,
+                Framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription, Architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString(), Results }, new JsonSerializerOptions { WriteIndented = true }));
             SigningKey.Dispose(); WrongKey.Dispose();
         }
     }
