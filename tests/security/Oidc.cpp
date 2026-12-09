@@ -44,7 +44,8 @@ struct KeyPair {
     std::string SignRaw(const std::string& Header,const std::string& Payload) const {
         auto Encode=[](const std::string& Input) { return jwt::base::trim<jwt::alphabet::base64url>(jwt::base::encode<jwt::alphabet::base64url>(Input)); };
         const auto Data=Encode(Header)+"."+Encode(Payload);
-        return Data+"."+Encode(jwt::algorithm::rsa(Key,EVP_sha256,"RS256").sign(Data));
+        std::error_code Error; const auto Signature=jwt::algorithm::rsa(Key,EVP_sha256,"RS256").sign(Data,Error);
+        Check(!Error); return Data+"."+Encode(Signature);
     }
 };
 OidcProfile Profile(const KeyPair& Key) {

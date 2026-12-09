@@ -75,10 +75,10 @@ struct OidcState {
     std::map<std::string,jwt::algorithm::rsa> Keys;
     size_t Pending=0;
     bool Valid=false, Closed=false;
-    OidcState(TimeSource& Source,const OidcProfile& Profile):Clock(Source),Profile(Profile) {}
+    explicit OidcState(TimeSource& Source):Clock(Source) {}
 };
 }
-OidcVerifier::OidcVerifier(TimeSource& Source, const OidcProfile& Profile):State(std::make_shared<Detail::OidcState>(Source,Profile)) {
+OidcVerifier::OidcVerifier(TimeSource& Source, const OidcProfile& Profile):State(std::make_shared<Detail::OidcState>(Source)) {
     if(!Text(Profile.Provider) || !Text(Profile.Issuer,2048) || Profile.Issuer.rfind("https://",0)!=0 ||
        Profile.Issuer.find_first_of("?#\r\n\t ")!=std::string::npos || !Text(Profile.ClientId) || !Text(Profile.Revision,128) ||
        Profile.ExpiresAtUtcMs<=0 || Profile.ExpiresAtUtcMs>=MaximumDate*1000 || Profile.Keys.empty() || Profile.Keys.size()>8 ||
@@ -90,7 +90,7 @@ OidcVerifier::OidcVerifier(TimeSource& Source, const OidcProfile& Profile):State
             auto Public=PublicRsa(Key.PublicPem); if(!Public)return;
             State->Keys.emplace(Key.Id,jwt::algorithm::rsa(std::move(Public),EVP_sha256,"RS256"));
         }
-        State->Valid=true;
+        State->Profile=Profile; State->Valid=true;
     } catch(const std::exception&) { State->Keys.clear(); }
 }
 OidcVerifier::~OidcVerifier() { Close(); }
