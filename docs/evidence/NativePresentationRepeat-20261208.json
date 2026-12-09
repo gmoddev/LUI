@@ -1,0 +1,517 @@
+{
+  "SchemaVersion": 1,
+  "LocalDate": "2026-12-08",
+  "Timezone": "America/New_York",
+  "Status": "PackagingCorrectedNativeFunctionalityExtendedPerformanceAndDxOpen",
+  "V7SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+  "PackagingCommit": "ae411e7",
+  "PrimaryRepeat": {
+    "Scope": "Matched retained native Legacy appearance workload; repeatability before implementation changes",
+    "ComparisonPairs": [
+      {
+        "Pair": 1,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 2.1075,
+        "CandidateP95Ms": 2.1259,
+        "DeltaP95Ms": 0.018400000000000194,
+        "AllowanceMs": 0.21075,
+        "ExcessMs": -0.1923499999999998,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.11180000000000012
+      },
+      {
+        "Pair": 2,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 2.0384,
+        "CandidateP95Ms": 2.0935,
+        "DeltaP95Ms": 0.05509999999999993,
+        "AllowanceMs": 0.20384000000000002,
+        "ExcessMs": -0.1487400000000001,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.20425000000000004
+      },
+      {
+        "Pair": 3,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 1.8612,
+        "CandidateP95Ms": 2.3958,
+        "DeltaP95Ms": 0.5346,
+        "AllowanceMs": 0.2,
+        "ExcessMs": 0.33459999999999995,
+        "WithinBudget": false,
+        "DeltaMedianMs": 0.11874999999999991
+      },
+      {
+        "Pair": 4,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 2.0544,
+        "CandidateP95Ms": 2.0893,
+        "DeltaP95Ms": 0.034900000000000375,
+        "AllowanceMs": 0.20543999999999998,
+        "ExcessMs": -0.1705399999999996,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.1753
+      },
+      {
+        "Pair": 5,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 1.99,
+        "CandidateP95Ms": 2.0966,
+        "DeltaP95Ms": 0.10660000000000003,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.09339999999999998,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.14834999999999998
+      },
+      {
+        "Pair": 6,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 1.881,
+        "CandidateP95Ms": 2.2084,
+        "DeltaP95Ms": 0.32740000000000014,
+        "AllowanceMs": 0.2,
+        "ExcessMs": 0.12740000000000012,
+        "WithinBudget": false,
+        "DeltaMedianMs": 0.16415000000000002
+      },
+      {
+        "Pair": 7,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 1.9257,
+        "CandidateP95Ms": 2.0865,
+        "DeltaP95Ms": 0.16080000000000005,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.03919999999999996,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.18579999999999997
+      },
+      {
+        "Pair": 8,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 2.0146,
+        "CandidateP95Ms": 2.1099,
+        "DeltaP95Ms": 0.09529999999999994,
+        "AllowanceMs": 0.20146000000000003,
+        "ExcessMs": -0.10616000000000009,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.17979999999999996
+      },
+      {
+        "Pair": 9,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 2.0704,
+        "CandidateP95Ms": 2.1695,
+        "DeltaP95Ms": 0.09910000000000041,
+        "AllowanceMs": 0.20704,
+        "ExcessMs": -0.10793999999999959,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.1290500000000001
+      },
+      {
+        "Pair": 10,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 2.0594,
+        "CandidateP95Ms": 2.0941,
+        "DeltaP95Ms": 0.03469999999999995,
+        "AllowanceMs": 0.20594,
+        "ExcessMs": -0.17124000000000006,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.15995000000000026
+      },
+      {
+        "Pair": 11,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 1.9102,
+        "CandidateP95Ms": 2.0837,
+        "DeltaP95Ms": 0.1735,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.026500000000000024,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.07180000000000009
+      },
+      {
+        "Pair": 12,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 1.8977,
+        "CandidateP95Ms": 2.1593,
+        "DeltaP95Ms": 0.26160000000000005,
+        "AllowanceMs": 0.2,
+        "ExcessMs": 0.061600000000000044,
+        "WithinBudget": false,
+        "DeltaMedianMs": 0.21484999999999999
+      }
+    ],
+    "SameBinaryPairs": [
+      {
+        "Pair": 1,
+        "Phase": "Baseline",
+        "FirstP95Ms": 2.1177,
+        "SecondP95Ms": 1.8759,
+        "DeltaP95Ms": -0.24180000000000024
+      },
+      {
+        "Pair": 2,
+        "Phase": "Candidate",
+        "FirstP95Ms": 2.2405,
+        "SecondP95Ms": 2.3013,
+        "DeltaP95Ms": 0.060799999999999965
+      },
+      {
+        "Pair": 3,
+        "Phase": "Baseline",
+        "FirstP95Ms": 1.9375,
+        "SecondP95Ms": 1.7646,
+        "DeltaP95Ms": -0.17290000000000005
+      },
+      {
+        "Pair": 4,
+        "Phase": "Candidate",
+        "FirstP95Ms": 2.1273,
+        "SecondP95Ms": 2.4381,
+        "DeltaP95Ms": 0.31079999999999997
+      },
+      {
+        "Pair": 5,
+        "Phase": "Baseline",
+        "FirstP95Ms": 1.9999,
+        "SecondP95Ms": 2.0836,
+        "DeltaP95Ms": 0.08370000000000011
+      },
+      {
+        "Pair": 6,
+        "Phase": "Candidate",
+        "FirstP95Ms": 2.2893,
+        "SecondP95Ms": 2.25,
+        "DeltaP95Ms": -0.03929999999999989
+      }
+    ],
+    "Cohort": "Primary",
+    "PrimaryAcceptanceProfile": true,
+    "PairedP95Deltas": {
+      "MedianMs": 0.10285000000000022,
+      "MinimumMs": 0.018400000000000194,
+      "MaximumMs": 0.5346,
+      "BootstrapMedian95PercentIntervalMs": [
+        0.04500000000000015,
+        0.21755000000000002
+      ],
+      "Resamples": 20000,
+      "Seed": 9608
+    },
+    "PairedMedianDeltas": {
+      "MedianMs": 0.16205000000000014,
+      "MinimumMs": 0.07180000000000009,
+      "MaximumMs": 0.21484999999999999,
+      "BootstrapMedian95PercentIntervalMs": [
+        0.12390000000000001,
+        0.18279999999999996
+      ],
+      "Resamples": 20000,
+      "Seed": 9608
+    },
+    "BudgetExcess": {
+      "MedianMs": -0.09978000000000004,
+      "MinimumMs": -0.1923499999999998,
+      "MaximumMs": 0.33459999999999995,
+      "BootstrapMedian95PercentIntervalMs": [
+        -0.15963999999999984,
+        0.01755000000000001
+      ],
+      "Resamples": 20000,
+      "Seed": 9608
+    },
+    "SameBinaryP95Variance": {
+      "MedianMs": 0.010750000000000037,
+      "MinimumMs": -0.24180000000000024,
+      "MaximumMs": 0.31079999999999997,
+      "BootstrapMedian95PercentIntervalMs": [
+        -0.20735000000000015,
+        0.19725000000000004
+      ],
+      "Resamples": 20000,
+      "Seed": 9608
+    },
+    "BudgetBreaches": 3,
+    "AllPairsWithinBudget": false,
+    "OriginalFailuresSuperseded": false,
+    "CausalAttributionEstablishedByThisAnalysisAlone": false
+  },
+  "TieredOffControl": {
+    "Scope": "Process-only tiered-JIT attribution control; never a replacement acceptance profile",
+    "ComparisonPairs": [
+      {
+        "Pair": 1,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 1.9031,
+        "CandidateP95Ms": 2.0397,
+        "DeltaP95Ms": 0.13659999999999983,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.06340000000000018,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.16795000000000027
+      },
+      {
+        "Pair": 2,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 1.9556,
+        "CandidateP95Ms": 2.0529,
+        "DeltaP95Ms": 0.09730000000000016,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.10269999999999985,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.14875000000000016
+      },
+      {
+        "Pair": 3,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 1.824,
+        "CandidateP95Ms": 1.9887,
+        "DeltaP95Ms": 0.16469999999999985,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.035300000000000165,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.1493000000000002
+      },
+      {
+        "Pair": 4,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 1.8427,
+        "CandidateP95Ms": 2.215,
+        "DeltaP95Ms": 0.37229999999999985,
+        "AllowanceMs": 0.2,
+        "ExcessMs": 0.17229999999999984,
+        "WithinBudget": false,
+        "DeltaMedianMs": 0.1845500000000002
+      },
+      {
+        "Pair": 5,
+        "Order": [
+          "Baseline",
+          "Candidate"
+        ],
+        "BaselineP95Ms": 1.9312,
+        "CandidateP95Ms": 1.9307,
+        "DeltaP95Ms": -0.0004999999999999449,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.20049999999999996,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.14210000000000012
+      },
+      {
+        "Pair": 6,
+        "Order": [
+          "Candidate",
+          "Baseline"
+        ],
+        "BaselineP95Ms": 1.9156,
+        "CandidateP95Ms": 1.9999,
+        "DeltaP95Ms": 0.08430000000000004,
+        "AllowanceMs": 0.2,
+        "ExcessMs": -0.11569999999999997,
+        "WithinBudget": true,
+        "DeltaMedianMs": 0.20010000000000017
+      }
+    ],
+    "SameBinaryPairs": [],
+    "Cohort": "Diagnostic",
+    "PrimaryAcceptanceProfile": false,
+    "PairedP95Deltas": {
+      "MedianMs": 0.11695,
+      "MinimumMs": -0.0004999999999999449,
+      "MaximumMs": 0.37229999999999985,
+      "BootstrapMedian95PercentIntervalMs": [
+        0.04190000000000005,
+        0.26849999999999985
+      ],
+      "Resamples": 20000,
+      "Seed": 9608
+    },
+    "PairedMedianDeltas": {
+      "MedianMs": 0.15862500000000024,
+      "MinimumMs": 0.14210000000000012,
+      "MaximumMs": 0.20010000000000017,
+      "BootstrapMedian95PercentIntervalMs": [
+        0.14542500000000014,
+        0.1923250000000002
+      ],
+      "Resamples": 20000,
+      "Seed": 9608
+    },
+    "BudgetExcess": {
+      "MedianMs": -0.08305000000000001,
+      "MinimumMs": -0.20049999999999996,
+      "MaximumMs": 0.17229999999999984,
+      "BootstrapMedian95PercentIntervalMs": [
+        -0.15809999999999996,
+        0.06849999999999984
+      ],
+      "Resamples": 20000,
+      "Seed": 9608
+    },
+    "SameBinaryP95Variance": null,
+    "BudgetBreaches": 1,
+    "AllPairsWithinBudget": false,
+    "OriginalFailuresSuperseded": false,
+    "CausalAttributionEstablishedByThisAnalysisAlone": false
+  },
+  "NativePhaseDiagnostic1": {
+    "Runs": 16,
+    "SummaryPath": "build/infrastructure/PresentationQualification/TimingRun1/Summary.json",
+    "Sha256": "ce8838ce8b856dd17e1cf74c4ff2d0d43aac67f25b4dfd2a09930b035bb7b9b2",
+    "ProductionAcceptance": false
+  },
+  "NativePhaseDiagnostic2": {
+    "Runs": 24,
+    "SummaryPath": "build/infrastructure/PresentationQualification/TimingRun2/Summary.json",
+    "Sha256": "5d9cc00327376404ab437910dcf4a618dbb1d6efd0ec9d6248a52a244420ddee",
+    "ProductionAcceptance": false,
+    "FontOnlyMedianDeltasMs": [
+      0.14005,
+      0.1451,
+      0.13045
+    ],
+    "ResizeOnlyMedianDeltasMs": [
+      -0.2539,
+      -0.21835,
+      -0.22175
+    ],
+    "EveryMutationHasExactlyOneLayoutPass": true
+  },
+  "NativeFunctionality": {
+    "LifecycleRuns": 2,
+    "GroupsPerLifecycleRun": 9,
+    "LowerContentResetRuns": 3,
+    "LowerContentResetCaptures": 15,
+    "NativeTextBoxUndoRedoRuns": 2,
+    "AppearanceChangesRetainingUndoPerRun": 32,
+    "EditingCaptures": 10,
+    "NoPhysicalInputOrImeClaim": true,
+    "NoCompositedContrastClaim": true
+  },
+  "PackagingTests": {
+    "Cases": 5,
+    "Passed": 5,
+    "SourcePinQualified": false,
+    "DiagnosticBuildSdk": "10.0.201",
+    "RequiredSourceSdk": "10.0.402"
+  },
+  "WorkerGenerations": [
+    {
+      "Generation": 1020,
+      "ReleasedUtc": "2026-12-09T02:44:04.061127+00:00",
+      "LeaseReleased": true,
+      "OwnedNativeCompilerOrTaskCountAfter": 0
+    },
+    {
+      "Generation": 1021,
+      "ReleasedUtc": "2026-12-09T02:54:48.490231+00:00",
+      "LeaseReleased": true,
+      "OwnedNativeCompilerOrTaskCountAfter": 0
+    },
+    {
+      "Generation": 1023,
+      "ReleasedUtc": "2026-12-09T03:08:11.915967+00:00",
+      "LeaseReleased": true,
+      "OwnedNativeCompilerOrTaskCountAfter": 0
+    }
+  ],
+  "Preserved": {
+    "V7Archives": 4,
+    "V7RawReports": 206,
+    "PhysicalBatchRawReports": 62,
+    "OriginalNativeBundlesUnchanged": true,
+    "NativeRuntimeAndHelperBinariesUnchangedInDiagnostics": true,
+    "ProductionRuntimeSourceChanged": false,
+    "GlobalSourceSdkPinChanged": false,
+    "NoMachineWideSettingsChanged": true,
+    "NoGlobalInput": true,
+    "NoDesktopSwitch": true
+  },
+  "RawEvidence": {
+    "Index": "build/infrastructure/PresentationQualification/Index.json",
+    "IndexSha256": "ded6af08d5c853471c63b322589c9a34d6414bc282bf9dfa0c4b35a5b7cec044",
+    "FilesIndexed": 383,
+    "Archive": "build/infrastructure/PresentationQualification-20261208.zip",
+    "ArchiveSha256": "e9a098953f6faeba52f044622cb2bdf74d7cffffd79fc3401e5e83cc294553e2",
+    "ArchiveBytes": 13563147
+  },
+  "GatePromotions": [],
+  "Remaining": [
+    "Windows and GTK tail attribution/disposition under unchanged budgets",
+    "Remaining declared native display/accessibility/input/resource matrix",
+    "Full baseline SDK/CLI/profile and bounded DX completion review",
+    "Explicit M-01 reviewer/platform profile/admission decision",
+    "Historical headless latency remains separate",
+    "Deployment identity/provisioning remains open by owner choice"
+  ],
+  "SourceAuthority": {
+    "BaselineRevision": "9a6cabde501eb3c221f6cb97e2c6e0dcd583fb90",
+    "BaselineArchive": {
+      "Path": "C:/Users/aiden/Documents/ChatGPT/LUI 2/build/presentation/BaselineSource.tar",
+      "Sha256": "4f7188f8935ace1d3207adbff324243a6f66c7ecd4787cbe9270bf48c85afc15"
+    },
+    "BaselineQualificationAppOverride": {
+      "Path": "C:/Users/aiden/Documents/ChatGPT/LUI 2/build/presentation/BaselineApp.xaml.cs",
+      "Sha256": "0581fd90f47b504550c7c584bb6b813c5c6bd83d37fcd399c82809f38cbc1db7"
+    },
+    "FrozenCandidateSource": "C:/Sandbox/Codex/Workspaces/LUIAppearanceStage2-20261207/Source",
+    "DiagnosticInventories": "TimingBuild2 and TimingBuild3 SourceBefore/SourceAfter and instrumentation receipts indexed in RawEvidence",
+    "NativeBehaviorChange": false
+  },
+  "AdmissionState": {
+    "LUI01": "Open",
+    "LUI02": "Open",
+    "M01": "Planned",
+    "Reviewer": null,
+    "AcceptedPlatformProfile": null,
+    "AdmissionGranted": false
+  }
+}

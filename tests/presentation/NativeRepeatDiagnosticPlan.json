@@ -1,0 +1,20 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Process-only tiered-JIT attribution control; never a replacement acceptance profile",
+  "Trigger": "All six original retained runs have their largest sample at index 96; test whether managed tier transitions explain this common deterministic interruption",
+  "ComparisonPairs": 6,
+  "SameBinaryPairs": 0,
+  "SamplesPerRun": 200,
+  "WarmupMutationsPerRun": 1,
+  "PairOrder": "Baseline/Candidate on odd blocks; Candidate/Baseline on even blocks",
+  "BetweenRunsMs": 250,
+  "FixtureSha256": "8ad950ecc8348cd859d29e9146346c72f480c9a2c35a6cf849699416dab1ecd7",
+  "CorrectedPriSha256": "b0d7a3ad692dde5e823dd5b6a816d591ca649bdae0ea36ca04c51aae709cd922",
+  "EnvironmentChange": { "DOTNET_TieredCompilation": "0" },
+  "Metric": "Original unmodified Luau font/resize mutation plus native owner Pump",
+  "Inference": "Compare slow-sample positions and run distributions with primary default-environment repetitions. Reject the hypothesis if the common interruption remains. Do not assign the original absolute p95 delta to JIT from this control alone.",
+  "MachineWideSettingsChanged": false,
+  "FrozenArtifactsChanged": false,
+  "RuntimeDefaultChangeProposed": false,
+  "HeadlessHistoricalLatencyIncluded": false
+}

@@ -1,0 +1,23 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Matched retained native Legacy appearance workload; repeatability before implementation changes",
+  "ComparisonPairs": 12,
+  "SameBinaryPairs": 6,
+  "SamplesPerRun": 200,
+  "WarmupMutationsPerRun": 1,
+  "PairOrder": "Baseline/Candidate on odd blocks; Candidate/Baseline on even blocks",
+  "Controls": "After every second comparison block, run an identical-binary pair; alternate Baseline and Candidate",
+  "BetweenRunsMs": 250,
+  "FixtureSha256": "8ad950ecc8348cd859d29e9146346c72f480c9a2c35a6cf849699416dab1ecd7",
+  "CorrectedPriSha256": "b0d7a3ad692dde5e823dd5b6a816d591ca649bdae0ea36ca04c51aae709cd922",
+  "Metric": "Original unmodified 200-sample Luau font/resize mutation plus native owner Pump; completed paint excluded",
+  "Percentile": "Nearest rank, calculated per run",
+  "Budget": "Candidate p95 increase no greater than max(10% of baseline p95, 0.2 ms)",
+  "Analysis": "Retain every run, pair and breach. Report paired distributions, bootstrap intervals and same-binary variance without pooling percentiles or outcome-selective repeats.",
+  "PrimaryRuntimeEnvironmentChanged": false,
+  "ImplementationChangesBeforePrimaryRepeat": false,
+  "HeadlessHistoricalLatencyIncluded": false,
+  "NoBuildOrConcurrentWorkerLoad": true,
+  "NoGlobalInput": true,
+  "NoDesktopSwitch": true
+}
