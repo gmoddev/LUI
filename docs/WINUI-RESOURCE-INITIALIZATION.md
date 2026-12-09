@@ -1,5 +1,7 @@
 # Retained WinUI resource initialization investigation
 
+The subsequent [native corrected-copy batch](NATIVE-WINUI-RESOURCE-CLOSURE.md) resolved this startup blocker and produced native mapping, Gallery/Settings and capture evidence. It retains an open presentation performance gate; the prepared-state observations below remain historical evidence.
+
 December 8, 2026, America/New_York. This supplements the preserved [physical batch](PHYSICAL-WINDOWS-BATCH1.md). V7 and its successful recipient/network/service evidence are unchanged. No Windows repair, Sandbox, VM, installation, reboot or runtime architecture change was used.
 
 ## Attribution

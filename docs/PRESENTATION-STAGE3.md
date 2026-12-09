@@ -10,7 +10,8 @@ design/implementation can proceed without inventing platform support claims.
 
 | Gate | Current evidence | Next executable investigation |
 | --- | --- | --- |
-| Windows/pinned toolchain | 10.0.201 compile only; 10.0.402 absent on recheck; prior dedicated-desktop attempt produced no native report | Owner-authorized pinned SDK provisioning and dedicated test desktop; capture original baseline first |
+| Windows/native execution and source toolchain | [PRI-only corrected retained bundles](NATIVE-WINUI-RESOURCE-CLOSURE.md) pass mapping/event and Gallery/Settings capture checks; source-pinned 10.0.402 remains separate | Continue the declared prebuilt profile; exact source-rebuild qualification requires the pinned SDK without treating it as an execution prerequisite |
+| Windows tails | Three matched Legacy pairs: p95 increases +0.4807, +0.0085 and +0.0520 ms; first exceeds its allowance | Attribute resolver/serialization/projection/native event phases using the existing campaign's measurement plan; retain every pair and the budget |
 | GTK tails | Repeated budget breaches, later passing batches; original raw reports retained | Matched instrumented resolver/projection/Pump/frame boundaries, same harness on both binaries, burst and paced cohorts |
 | Memory/resources | Node bytes 1424 to 1480; process/resource-growth matrix not measured | Identical features/control counts, warm steady state and repeated mode/profile/dock cycles, native/private allocation and handle/resource trend |
 | Accessibility | Selected historical UIA/AT-SPI and current native focus evidence | Current controls, offscreen collections, navigation, names/patterns and human AT journeys under supported themes |

@@ -1,5 +1,7 @@
 # Presentation and developer experience: Stage 2
 
+December 8 follow-through: the [PRI-only corrected native pair](NATIVE-WINUI-RESOURCE-CLOSURE.md) now passes WinUI mapping/event and Gallery/Settings appearance checks with native captures. The original startup failure is attributed and resolved for that pair. One of three matched Windows mutation pairs breaches the existing budget, so presentation qualification remains open. The December 7 observations below are preserved historical results; the missing pinned source SDK is separate from prebuilt execution.
+
 Observed December 7, 2026, America/New_York. The initial appearance vertical
 slice is implemented in source. Native qualification is **partial**, with Windows
 desktop/toolchain blockers and an open GTK owner-mutation p95 regression gate.
