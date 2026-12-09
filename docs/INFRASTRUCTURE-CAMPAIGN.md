@@ -1,5 +1,10 @@
 # Concurrent infrastructure and presentation development
 
+Owner amendment: [capability-scoped downstream admission](CAPABILITY-SCOPED-DOWNSTREAM.md)
+replaces the older universal presentation/DX entry dependency below. Qualification
+follows consumed capabilities and exact SDK/profile evidence. Native consumers
+remain gated, V7 stays frozen, and operational/security requirements are preserved.
+
 Assessment: December 7, 2026, America/New_York. Advance optional PostgreSQL and
 service-host infrastructure alongside presentation qualification and Stage 3
 layout. Completing every presentation milestone is not an infrastructure entry

@@ -44,13 +44,16 @@ for Run in Runs:
             for Name in ['Script', 'Pump', 'Property', 'Arrange']:
                 Row[Name + 'Ms'] = Row[Name + 'Ticks'] / Timing['Frequency'] * 1000
             Row['ScriptOutsideCallbacksMs'] = Row['ScriptMs'] - Row['PropertyMs'] - Row['ArrangeMs']
+            if 'PresentTicks' in Row:
+                Row['PresentMs'] = Row['PresentTicks'] / Timing['Frequency'] * 1000
+                Row['ScriptOutsideCallbacksMs'] -= Row['PresentMs']
             if 'LastLayoutNanoseconds' in Row:
                 Row['LastLayoutMs'] = Row['LastLayoutNanoseconds'] / 1000000
         Case['PerMutation'] = Measured
         Case['PhaseMs'] = {Name: Stats([Row[Name] for Row in Measured])
-                           for Name in ['ScriptMs', 'PumpMs', 'PropertyMs', 'ArrangeMs', 'ScriptOutsideCallbacksMs']}
+                           for Name in ['ScriptMs', 'PumpMs', 'PropertyMs', 'ArrangeMs', 'ScriptOutsideCallbacksMs'] + (['PresentMs'] if 'PresentTicks' in Columns else [])}
         Case['CountAndAllocation'] = {Name: Stats([Row[Name] for Row in Measured])
-                                       for Name in ['PropertyCount', 'ArrangeCount', 'StyleCount', 'StyleCharacters', 'ManagedAllocatedBytes']}
+                                       for Name in ['PropertyCount', 'ArrangeCount', 'StyleCount', 'StyleCharacters', 'ManagedAllocatedBytes'] + (['PresentCount'] if 'PresentTicks' in Columns else [])}
         Case['Collections'] = [Row for Row in Measured if any(Row[Name] for Name in ['Gen0Collections', 'Gen1Collections', 'Gen2Collections'])]
         Case['MaximumSampleObservation'] = Measured[Case['MaximumSampleIndex']]
         if 'LastLayoutNanoseconds' in Columns:

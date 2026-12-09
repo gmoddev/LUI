@@ -4,6 +4,8 @@ December 8, 2026, America/New_York. V7 and the original retained presentation
 bundles remain unchanged. The [PRI correction](NATIVE-WINUI-RESOURCE-CLOSURE.md)
 is incorporated into the supported Windows SDK/application packaging scripts.
 **Native performance and bounded DX completion remain open.**
+The subsequent [capability-scoped admission amendment](CAPABILITY-SCOPED-DOWNSTREAM.md)
+permits independently reviewed headless CAD profiles without waiving these findings.
 The [machine-readable receipt](evidence/NativePresentationRepeat-20261208.json)
 pins the complete 383-file raw index and verified 13,563,147-byte evidence archive.
 
@@ -111,6 +113,26 @@ not separate the resolver from native JSON serialization/interop tightly enough
 to select a code correction. The extra public stats script perturbs execution
 between samples; diagnostic p95 values do not replace the original acceptance
 distribution. No behavior change was made to chase these sub-millisecond results.
+
+### Present callback follow-through
+
+An independent 24-run diagnostic on unchanged native DLLs additionally measures
+the previously untimed managed Present callback, with three balanced pairs per
+combined-off/on/font-only/resize-only cohort. Both diagnostic builds and every
+native run passed. All observed mutations have one layout pass and thirty Present
+callbacks. Font-only candidate-minus-baseline median differences are +0.12950,
++0.11900 and +0.12165 ms; Present callback differences are +0.00080, -0.00070 and
++0.00030 ms. The per-mutation script residual after Property, Arrange and Present
+still increases by +0.12480, +0.12120 and +0.12410 ms. This missing managed phase
+does not account for the persistent cost. Resize-only medians improve by
+0.215–0.255 ms. Combined tails remain variable and include diagnostic breaches.
+
+Do not sum phase p95s or replace acceptance with diagnostic passing pairs.
+Runtime-side resolver, JSON serialization and geometry/PresentTree work remain
+the next localized measurement boundary; no broad architecture change is justified.
+The [supplemental receipt](evidence/NativePresentPhase-20261208.json) pins eighty
+raw files and its separate archive. Original receipts/archives remain unchanged.
+Generation 1028 released normally at 04:20:54 UTC with no owned process/task left.
 
 ## Additional native checks and capture review
 

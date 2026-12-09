@@ -1,0 +1,21 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Diagnostic follow-up covering the previously untimed managed Present callback",
+  "BalancedPairsPerCohort": 3,
+  "Cohorts": ["CombinedObserverOff", "CombinedObserved", "FontOnlyObserved", "ResizeOnlyObserved"],
+  "NativeRuns": 24,
+  "SamplesPerRun": 200,
+  "WarmupMutationsPerRun": 1,
+  "FixtureSha256": "8ad950ecc8348cd859d29e9146346c72f480c9a2c35a6cf849699416dab1ecd7",
+  "NativeDlls": "Original retained baseline/candidate runtime, frame and text DLLs unchanged",
+  "SdkProfile": "Existing 10.0.201 diagnostic builds; not pinned source-build qualification",
+  "MeasuredManagedCallbacks": ["Property", "Arrange", "Present"],
+  "PublicStatsQuery": "Existing PerformanceService after timing; one-pass correlation verified separately",
+  "ProductionAcceptance": false,
+  "ForcedCollection": false,
+  "NoBuildOrConcurrentLoadDuringMeasurements": true,
+  "NoGlobalInput": true,
+  "NoDesktopSwitch": true,
+  "NoMachineWideChange": true,
+  "V7Modified": false
+}

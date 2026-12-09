@@ -22,7 +22,7 @@ def Prepare(Source):
               for Path in [Backend, Harness]}
     Text = Backend.read_text(encoding="utf-8-sig")
     Text = ReplaceOnce(Text, "    public WinUIBackend(PreparedProject? Project=null)", """    private long TimingPropertyTicks, TimingArrangeTicks, TimingPropertyCount, TimingArrangeCount;
-    private long TimingStyleCount, TimingStyleCharacters;
+    private long TimingStyleCount, TimingStyleCharacters, TimingPresentTicks, TimingPresentCount;
     private double TimingLastLayoutMs;
     private long TimingLuaMemoryBytes, TimingLayoutPasses, TimingPresentationCalls;
     private readonly bool TimingObserved = Environment.GetEnvironmentVariable("LUI_APPEARANCE_PHASES") == "1";
@@ -42,6 +42,12 @@ def Prepare(Source):
             long At = Stopwatch.GetTimestamp();
             try { return OnArrange(Context, Id, X, Y, Width, Height, ResizeWindow); }
             finally { TimingArrangeTicks += Stopwatch.GetTimestamp()-At; TimingArrangeCount++; }
+        };""")
+    Text = ReplaceOnce(Text, "        PresentCallback = OnPresent;", """        PresentCallback = OnPresent;
+        if(TimingObserved) PresentCallback = (Context, Id, HasClip, X, Y, Width, Height, Rank, InputVisible) => {
+            long At = Stopwatch.GetTimestamp();
+            try { return OnPresent(Context, Id, HasClip, X, Y, Width, Height, Rank, InputVisible); }
+            finally { TimingPresentTicks += Stopwatch.GetTimestamp()-At; TimingPresentCount++; }
         };""")
     Text = ReplaceOnce(Text, "        LogCallback = OnNativeLog;", """        LogCallback = OnNativeLog;
         if(TimingObserved) LogCallback = (Context, Level, Message) => {
@@ -69,7 +75,7 @@ def Prepare(Source):
     Text = ReplaceOnce(Text, "            var LegacySamples=new List<double>();", """            var LegacySamples=new List<double>();
             string TimingWorkload=Environment.GetEnvironmentVariable("LUI_APPEARANCE_WORKLOAD")??"Combined";
             if(TimingWorkload!="Combined" && TimingWorkload!="FontOnly" && TimingWorkload!="ResizeOnly") throw new InvalidOperationException("TimingWorkload");
-            long[] TimingRows=new long[201*17];
+            long[] TimingRows=new long[201*19];
             long AllocatedBefore=0;int Gen0Before=0,Gen1Before=0,Gen2Before=0;""")
     OriginalMutation = '''                Script("local W=app:GetService('WindowService'):GetWindows()[1];for _, V in W:GetDescendants() do if V.ClassName=='TextButton' then V.TextSize="+(Index%2==0?"14":"16")+";break end end;W.Size=UDim2.fromOffset("+(Index%2==0?"780":"900")+",760)");'''
     Text = ReplaceOnce(Text, OriginalMutation, '''                if(TimingWorkload=="FontOnly") Script("local W=app:GetService('WindowService'):GetWindows()[1];for _, V in W:GetDescendants() do if V.ClassName=='TextButton' then V.TextSize="+(Index%2==0?"14":"16")+";break end end");
@@ -98,12 +104,13 @@ def Prepare(Source):
     Text = ReplaceOnce(Text, "            for(int Index=0;Index<201;Index++) {", """            for(int Index=0;Index<201;Index++) {
                 if(TimingObserved) {
                     TimingPropertyTicks=TimingArrangeTicks=TimingPropertyCount=TimingArrangeCount=TimingStyleCount=TimingStyleCharacters=0;
+                    TimingPresentTicks=TimingPresentCount=0;
                     AllocatedBefore=GC.GetAllocatedBytesForCurrentThread();
                     Gen0Before=GC.CollectionCount(0);Gen1Before=GC.CollectionCount(1);Gen2Before=GC.CollectionCount(2);
                 }""")
     Text = ReplaceOnce(Text, "                if(Index>0) LegacySamples.Add(Stopwatch.GetElapsedTime(At).TotalMilliseconds);", """                if(Index>0) LegacySamples.Add(Stopwatch.GetElapsedTime(At).TotalMilliseconds);
                 if(TimingObserved) {
-                    int Row=Index*17;
+                    int Row=Index*19;
                     TimingRows[Row]=Index;TimingRows[Row+1]=TimingScriptTicks;TimingRows[Row+2]=TimingPumpTicks;
                     TimingRows[Row+3]=TimingPropertyTicks;TimingRows[Row+4]=TimingArrangeTicks;
                     TimingRows[Row+5]=TimingPropertyCount;TimingRows[Row+6]=TimingArrangeCount;
@@ -112,6 +119,7 @@ def Prepare(Source):
                     TimingRows[Row+10]=GC.CollectionCount(0)-Gen0Before;
                     TimingRows[Row+11]=GC.CollectionCount(1)-Gen1Before;
                     TimingRows[Row+12]=GC.CollectionCount(2)-Gen2Before;
+                    TimingRows[Row+17]=TimingPresentTicks;TimingRows[Row+18]=TimingPresentCount;
                     // Public stats query is AFTER the measured mutation and allocation/GC snapshots.
                     // It perturbs the diagnostic workload; observer-off controls remain necessary.
                     if(Native.Lui_RunScript(Runtime,"local S=app:GetService('PerformanceService'):GetStats();print('[LUI:TimingProbe]',S.LastLayoutMs,S.LuaMemoryBytes,S.LayoutPasses,S.PresentationCalls)","TimingStats")!=1)
@@ -123,7 +131,7 @@ def Prepare(Source):
     Text = ReplaceOnce(Text, "                LegacyMutationSamplesMs=LegacySamples,", """                LegacyMutationSamplesMs=LegacySamples,
                 NativeEditChecks=new {Requested=EditChecksRequested,Passed=EditChecksPassed,Scope="Public native TextBox SelectedText/Undo/Redo; no physical input or IME"},
                 TimingDiagnostic=new {Observed=TimingObserved,Stopwatch.Frequency,TimingWorkload,
-                    Columns=new[]{"Iteration","ScriptTicks","PumpTicks","PropertyTicks","ArrangeTicks","PropertyCount","ArrangeCount","StyleCount","StyleCharacters","ManagedAllocatedBytes","Gen0Collections","Gen1Collections","Gen2Collections","LastLayoutNanoseconds","LuaMemoryBytes","LayoutPasses","PresentationCalls"},
+                    Columns=new[]{"Iteration","ScriptTicks","PumpTicks","PropertyTicks","ArrangeTicks","PropertyCount","ArrangeCount","StyleCount","StyleCharacters","ManagedAllocatedBytes","Gen0Collections","Gen1Collections","Gen2Collections","LastLayoutNanoseconds","LuaMemoryBytes","LayoutPasses","PresentationCalls","PresentTicks","PresentCount"},
                     Rows=TimingObserved?TimingRows:Array.Empty<long>(),
                     Scope="Diagnostic source copy; callback times exclude marshalling; allocations are owner-thread only; not acceptance evidence"},""")
     Harness.write_text(Text, encoding="utf-8")

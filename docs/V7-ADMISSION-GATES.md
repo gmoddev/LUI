@@ -1,5 +1,10 @@
 # V7 admission gate handoff
 
+Current policy: [capability-scoped downstream admission](CAPABILITY-SCOPED-DOWNSTREAM.md)
+supersedes this historical packet's universal whole-DX prerequisite. V7 and all
+evidence remain frozen. CAD separately reviewed M-01's headless profile and a
+restricted M-02 Provisional scope; native/aggregate DX claims remain open.
+
 The subsequent [physical Windows reassessment](PHYSICAL-WINDOWS-QUALIFICATION.md) supersedes this record's fresh-OS prerequisite interpretation. The scoped clean-recipient contracts do not mandate Sandbox or virtualization; existing-host evidence with declared prerequisites is reviewable. Historical OS-repair observations and the frozen V7 evidence remain retained.
 
 December 8, 2026. V7 remains the frozen scoped candidate at source `5e1a6cc979cc9c6a62aa88f1d0f6383318263baf`. The [qualification report](INFRASTRUCTURE-CANDIDATE-QUALIFICATION.md) and [206-report ledger](evidence/InfrastructureCandidate-20261208.json) remain unchanged. This is a gate disposition, not a successor SDK or admission decision.

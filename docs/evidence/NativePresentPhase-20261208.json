@@ -1,0 +1,188 @@
+{
+  "SchemaVersion": 1,
+  "LocalDate": "2026-12-08",
+  "Timezone": "America/New_York",
+  "Scope": "Managed Present callback timing in private diagnostic copies; no runtime behavior change",
+  "Status": "DiagnosticPassedPresentationQualificationStillOpen",
+  "NativeRuns": 24,
+  "Pairs": [
+    {
+      "Workload": "Combined",
+      "Observed": false,
+      "Pair": 1,
+      "DeltaMedianMs": 0.19324999999999992,
+      "DeltaP95Ms": 0.3775999999999997
+    },
+    {
+      "Workload": "Combined",
+      "Observed": false,
+      "Pair": 2,
+      "DeltaMedianMs": 0.17120000000000002,
+      "DeltaP95Ms": -0.04939999999999989
+    },
+    {
+      "Workload": "Combined",
+      "Observed": false,
+      "Pair": 3,
+      "DeltaMedianMs": 0.24940000000000007,
+      "DeltaP95Ms": -0.05080000000000018
+    },
+    {
+      "Workload": "Combined",
+      "Observed": true,
+      "Pair": 1,
+      "DeltaMedianMs": 0.17314999999999992,
+      "DeltaP95Ms": 0.35739999999999994,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": 0.17305000000000015,
+        "PumpMs": 0.000899999999999998,
+        "PropertyMs": 0.00134999999999999,
+        "ArrangeMs": 0.027150000000000007,
+        "ScriptOutsideCallbacksMs": 0.15044999999999975,
+        "PresentMs": -0.00134999999999999
+      }
+    },
+    {
+      "Workload": "Combined",
+      "Observed": true,
+      "Pair": 2,
+      "DeltaMedianMs": 0.16110000000000024,
+      "DeltaP95Ms": 0.12860000000000005,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": 0.1616000000000002,
+        "PumpMs": -0.0005499999999999949,
+        "PropertyMs": 0.0012500000000000011,
+        "ArrangeMs": -0.006300000000000083,
+        "ScriptOutsideCallbacksMs": 0.15625000000000017,
+        "PresentMs": -0.004850000000000021
+      }
+    },
+    {
+      "Workload": "Combined",
+      "Observed": true,
+      "Pair": 3,
+      "DeltaMedianMs": 0.18934999999999969,
+      "DeltaP95Ms": 0.3043999999999998,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": 0.18469999999999986,
+        "PumpMs": 0.0015499999999999958,
+        "PropertyMs": 0.006599999999999995,
+        "ArrangeMs": 0.016250000000000098,
+        "ScriptOutsideCallbacksMs": 0.16304999999999997,
+        "PresentMs": 0.010550000000000004
+      }
+    },
+    {
+      "Workload": "FontOnly",
+      "Observed": true,
+      "Pair": 1,
+      "DeltaMedianMs": 0.1295,
+      "DeltaP95Ms": 0.12200000000000005,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": 0.12875000000000003,
+        "PumpMs": 0.000499999999999997,
+        "PropertyMs": 0.0015000000000000083,
+        "ArrangeMs": 0.000900000000000005,
+        "ScriptOutsideCallbacksMs": 0.12480000000000005,
+        "PresentMs": 0.0008000000000000021
+      }
+    },
+    {
+      "Workload": "FontOnly",
+      "Observed": true,
+      "Pair": 2,
+      "DeltaMedianMs": 0.11900000000000005,
+      "DeltaP95Ms": 0.05179999999999996,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": 0.12004999999999999,
+        "PumpMs": -0.0005000000000000004,
+        "PropertyMs": -0.0007999999999999952,
+        "ArrangeMs": -0.00030000000000000165,
+        "ScriptOutsideCallbacksMs": 0.12120000000000003,
+        "PresentMs": -0.0006999999999999992
+      }
+    },
+    {
+      "Workload": "FontOnly",
+      "Observed": true,
+      "Pair": 3,
+      "DeltaMedianMs": 0.12165000000000004,
+      "DeltaP95Ms": 0.10940000000000005,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": 0.12255000000000005,
+        "PumpMs": -9.99999999999994e-05,
+        "PropertyMs": 0.0008000000000000021,
+        "ArrangeMs": -0.0003999999999999976,
+        "ScriptOutsideCallbacksMs": 0.1241000000000001,
+        "PresentMs": 0.0002999999999999947
+      }
+    },
+    {
+      "Workload": "ResizeOnly",
+      "Observed": true,
+      "Pair": 1,
+      "DeltaMedianMs": -0.21475,
+      "DeltaP95Ms": 0.14229999999999987,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": -0.21425000000000005,
+        "PumpMs": -0.0015000000000000013,
+        "PropertyMs": 0.00019999999999999987,
+        "ArrangeMs": -0.032299999999999995,
+        "ScriptOutsideCallbacksMs": -0.2014500000000001,
+        "PresentMs": 0.005299999999999999
+      }
+    },
+    {
+      "Workload": "ResizeOnly",
+      "Observed": true,
+      "Pair": 2,
+      "DeltaMedianMs": -0.2551500000000002,
+      "DeltaP95Ms": -0.05570000000000008,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": -0.2539499999999997,
+        "PumpMs": -0.001799999999999996,
+        "PropertyMs": -0.00010000000000000026,
+        "ArrangeMs": -0.036250000000000004,
+        "ScriptOutsideCallbacksMs": -0.18845,
+        "PresentMs": -0.025400000000000034
+      }
+    },
+    {
+      "Workload": "ResizeOnly",
+      "Observed": true,
+      "Pair": 3,
+      "DeltaMedianMs": -0.22365000000000013,
+      "DeltaP95Ms": -0.16399999999999992,
+      "PhaseMedianDeltasMs": {
+        "ScriptMs": -0.2266999999999999,
+        "PumpMs": -0.0010000000000000009,
+        "PropertyMs": -0.00010000000000000026,
+        "ArrangeMs": -0.023599999999999954,
+        "ScriptOutsideCallbacksMs": -0.19035000000000002,
+        "PresentMs": 0.0040999999999999925
+      }
+    }
+  ],
+  "EveryObservedMutationHasOneLayoutPassAnd30PresentCalls": true,
+  "OriginalP95FailureMs": 0.4807,
+  "PriorBudgetBreachesPreserved": 3,
+  "PrimaryOriginalBinaryRepeatsSuperseded": false,
+  "AcceptanceGateClosed": false,
+  "NativeBinariesUnchanged": true,
+  "V7Unchanged": true,
+  "NewRuntimeFeature": false,
+  "RawEvidence": {
+    "Index": "build/infrastructure/PresentationQualification/PresentPhaseIndex.json",
+    "Sha256": "3dfc594d2609c87ae528a937b67ba080df2776a1f9814ce06b21be89d43b0c64",
+    "Files": 80,
+    "Archive": "build/infrastructure/PresentationPresentPhase-20261208.zip",
+    "ArchiveSha256": "98cb2d8b62993b663bff16652c243c03f8d914819739970b0f9fb12b6fe36b05",
+    "ArchiveBytes": 2740667
+  },
+  "Worker": {
+    "Generation": 1028,
+    "ReleasedUtc": "2026-12-09T04:20:54.475198+00:00",
+    "FinalNativeOrCompilerOrTaskCount": 0
+  },
+  "Remaining": "Measure runtime-side resolver, serialization and geometry/PresentTree costs before any localized optimization; no whole-renderer redesign justified"
+}
