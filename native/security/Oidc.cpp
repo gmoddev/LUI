@@ -47,6 +47,13 @@ jwt::helper::evp_pkey_handle PublicRsa(const std::string& Pem) {
     jwt::helper::evp_pkey_handle Key(PEM_read_bio_PUBKEY(Input.get(),nullptr,NoPassword,nullptr));
     if(!Key || EVP_PKEY_base_id(Key.get())!=EVP_PKEY_RSA)return {};
     const auto Bits=EVP_PKEY_get_bits(Key.get()); if(Bits<2048 || Bits>8192)return {};
+    // PEM_read_bio_PUBKEY accepts a valid first block and leaves trailing input.
+    // Refuse additional blocks/material instead of retaining accidental secrets.
+    char Rest[128]; int Count=0;
+    while((Count=BIO_read(Input.get(),Rest,sizeof(Rest)))>0) {
+        for(int Index=0;Index<Count;++Index)
+            if(Rest[Index]!=' ' && Rest[Index]!='\t' && Rest[Index]!='\r' && Rest[Index]!='\n')return {};
+    }
     return Key;
 }
 struct ClockFailure {};

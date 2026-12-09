@@ -5,6 +5,8 @@ Development candidate; independent `identity-sessions` worktree based on
 and the active CAD endurance fixture are unchanged.
 
 Actual focused results and limitations: [IS-01 qualification](IDENTITY-SESSIONS-QUALIFICATION.md).
+The successor [IS-02 evidence adapter](OIDC-EVIDENCE.md) selects the maintained
+native verifier; its own qualification is separate from the frozen IS-01 receipt.
 
 ## Requirements and existing capabilities
 
@@ -34,10 +36,11 @@ transactional reference application.
    at the trusted host boundary. Compare native maintained OIDC/JWT integration
    with an existing OS/IdP broker; a managed broker requires an explicit runtime
    and deployment justification. Do not write JWT, JOSE, CBOR/COSE or WebAuthn
-   verification. Pin the selected dependency and qualify issuer/audience/algorithm,
+   verification. The bounded successor now selects jwt-cpp as documented above.
+   Pin the selected dependency and qualify issuer/audience/algorithm,
    key provenance/rotation, validity, nonce/state/transaction binding and outages.
    ID tokens are authentication evidence for their intended flow, not CAD API
-   bearers or authorization. No maintained verifier has been selected or added yet.
+   bearers or authorization. Complete maintained flow/broker integration remains open.
 3. **IS-03:** bind verified principal evidence to an actual device/channel profile;
    qualify time-health acquisition and authoritative revocation/freshness sources.
    OS clock sampling does not establish health. IdP authentication-method claims
