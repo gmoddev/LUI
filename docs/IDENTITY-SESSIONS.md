@@ -4,6 +4,8 @@ Development candidate; independent `identity-sessions` worktree based on
 `95475dffcd306f398f191f76020c05e74354a2bf`. Frozen V7, CAD admission, presentation
 and the active CAD endurance fixture are unchanged.
 
+Actual focused results and limitations: [IS-01 qualification](IDENTITY-SESSIONS-QUALIFICATION.md).
+
 ## Requirements and existing capabilities
 
 Primary downstream requirements: PSAP-CAD `fbcda97f5c2366f27cf9308e0d47dd40b8a3c6df`,

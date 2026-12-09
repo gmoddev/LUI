@@ -1,0 +1,67 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "IS-01 Development host-only session/handle core; synthetic accepted identity and injected time",
+  "Baseline": "95475dffcd306f398f191f76020c05e74354a2bf",
+  "TestedSource": "8c81c1a9c8233932369aba52c3c0bf8e585e54eb",
+  "RequirementsSource": {
+    "Repository": "gmoddev/PSAP-CAD",
+    "Revision": "fbcda97f5c2366f27cf9308e0d47dd40b8a3c6df",
+    "File": "Docs/VerifiedIngressSlice.md",
+    "OperationsBaseline": "6334d392e18750b386fc765f44fc24cb76af1044"
+  },
+  "Evidence": {
+    "Run": "https://github.com/gmoddev/LUI/actions/runs/48274170778",
+    "HeadVerified": true,
+    "Result": "success",
+    "Profiles": ["Release", "Debug with AddressSanitizer and UndefinedBehaviorSanitizer"],
+    "TestsPerProfile": 3,
+    "LifecycleGroupsPerProfile": 20,
+    "AssertionsPerProfile": {"Lifecycle": 10479, "RandomProviderUnavailable": 4, "HashProviderUnavailable": 6},
+    "Host": "GitHub hosted Ubuntu 24.04 x64",
+    "Compiler": "GNU 13.3.0",
+    "CMake": "3.31.6",
+    "OpenSsl": "3.0.13-0ubuntu3.16 distribution package; not a validated-module assertion",
+    "ParallelBuildJobs": 2,
+    "SanitizerFindings": "None reported in the exercised fixtures; not a whole-runtime/thread-sanitizer claim",
+    "OriginalArtifactsMirroredLocally": "build/identity-evidence/48274170778",
+    "RetainedScopedArtifacts": "IdentitySessions-20261209/{Release,Sanitized}",
+    "SourceBlobHashesIndependentlyVerified": true,
+    "JUnitAndNamedAssertionCountsIndependentlyVerified": true
+  },
+  "SourceSha256": {
+    "native/security/Sessions.h": "9e07e50a190cb967a559214e7e0c6eb21ed77bb9f128ffe01eec30b5282ebf62",
+    "native/security/Sessions.cpp": "e3b66d9f1c57078d284b8b41b978998e6fb726421dbd9b4fddec76559c14fd2c",
+    "native/security/CMakeLists.txt": "879bbde21c84e10ec07ee0253c1774b00f69c424d9ef00f61914ed84a0076c26",
+    "tests/security/Sessions.cpp": "4c6d1ae012682a26f7f70eb4133eec55cfb37d26b62b55599f50bbf357de46a7",
+    "cmake/OpenSsl.cmake": "e41e0685939367798a0311c374219ef8d3fb480abd2a6476146fbc949b4be0a5",
+    "cmake/Dependencies.json": "24022083c36d8145649f29a01f8cee98754dc912e1da56baed99500dae230799"
+  },
+  "Artifacts": {
+    "Release/Environment.txt": "0cf440fdc728e3f52168568f1c73a2b1ffc5379900f89c8398ba79b8bf49aa50",
+    "Release/Qualification.xml": "a913e364b604c6675b758a99b8c9adb7c6f502ab13908312f0e9fd0334531932",
+    "Release/LastTest.txt": "02cc3d868e70fc51b1ae222f8aa1b6107591ec52be4b6c97455134386f2be4e3",
+    "Sanitized/Environment.txt": "a20b992c85fc7ffe87af7654b028855fc37cef448c680d5d8a232f55f313b018",
+    "Sanitized/Qualification.xml": "8073ad09499b336b8479f8cc06f6a179b030bc7b943867090ae57bc943ed6063",
+    "Sanitized/LastTest.txt": "6625ed7728feb90a2b4e8d80e85e900894a11e90f2eaf4432b688f09025eb0a0"
+  },
+  "PriorRuns": [
+    {"RunId": 48273628376, "Source": "f6cc0f7bee08679822a0bfdced63e0370c8389aa", "Result": "success; earlier two-process suite"},
+    {"RunId": 48273860391, "Source": "32a1fbe02119fb4a7246bfe4d6e9e92ebbc4d108", "Result": "success; same current component/tests before artifact retention change"}
+  ],
+  "ProductionRuntimeOrSdkChanged": false,
+  "FrozenV7Changed": false,
+  "CadFilesOrAdmissionChanged": false,
+  "ActiveEnduranceOrPresentationAccess": false,
+  "PhysicalWorkerLeaseAcquired": false,
+  "QualificationBoundary": {
+    "Identity": "Trusted synthetic host input; no protocol verifier",
+    "Device": "Exact supplied binding only; no attestation",
+    "Time": "Deterministic host source and OS observation smoke only; no deployment time-health evidence",
+    "Revocation": "Current local records only; no external event delivery, denylist or cross-process propagation",
+    "Release": "No transport byte-admission/invalidation guard",
+    "WindowsAndOtherPlatforms": "Not qualified by Linux CI",
+    "CadConsumption": "Not admitted; no public runtime bridge or successor SDK packet",
+    "AuthenticationOrDeploymentReadiness": false
+  },
+  "CredentialIncident": "Unrelated incident kept separate; no exposed credential accessed, reproduced or rotated"
+}

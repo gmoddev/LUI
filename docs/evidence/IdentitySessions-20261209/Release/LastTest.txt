@@ -1,0 +1,71 @@
+Start testing: Dec 09 09:46 UTC
+----------------------------------------------------------
+1/3 Testing: LuiSecurityTests
+1/3 Test: LuiSecurityTests
+Command: "/home/runner/work/LUI/LUI/build/security/LuiSecurityTests"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiSecurityTests" start time: Dec 09 09:46 UTC
+Output:
+----------------------------------------------------------
+[LUI:Security] Passed exact identity and recipient binding
+[LUI:Security] Passed input and lifetime bounds
+[LUI:Security] Passed exact expiry and after-wait check
+[LUI:Security] Passed identity expiry caps session and handle
+[LUI:Security] Passed elapsed deadline independently expires
+[LUI:Security] Passed resource purpose revision and session binding
+[LUI:Security] Passed handle expiry and reuse of bounded capacity
+[LUI:Security] Passed session capacity and expired pruning
+[LUI:Security] Passed local session revocation retires child handles
+[LUI:Security] Passed identity revocation preserves other issuer and provider
+[LUI:Security] Passed unavailable time fails closed and cannot be cleared away
+[LUI:Security] Passed UTC rollback elapsed rollback and forward discontinuity
+[LUI:Security] Passed clock drift is cumulative from anchor
+[LUI:Security] Passed deadline overflow and upper UTC boundary
+[LUI:Security] Passed restart invalidates retained tokens
+[LUI:Security] Passed real CSPRNG tokens unique in fixture sample
+[LUI:Security] Passed retirement independent of retained caller tokens
+[LUI:Security] Passed concurrent capacity bound
+[LUI:Security] Passed revocation versus validation serialization
+[LUI:Security] Passed system time observation smoke only
+[LUI:Security] Completed cases=20 assertions=10479; synthetic identity only
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"LuiSecurityTests" end time: Dec 09 09:46 UTC
+"LuiSecurityTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/3 Testing: LuiSecurityCryptoUnavailable
+2/3 Test: LuiSecurityCryptoUnavailable
+Command: "/home/runner/work/LUI/LUI/build/security/LuiSecurityTests" "--crypto-unavailable"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiSecurityCryptoUnavailable" start time: Dec 09 09:46 UTC
+Output:
+----------------------------------------------------------
+[LUI:Security] CryptoUnavailable passed; assertions=4
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"LuiSecurityCryptoUnavailable" end time: Dec 09 09:46 UTC
+"LuiSecurityCryptoUnavailable" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/3 Testing: LuiSecurityHashUnavailable
+3/3 Test: LuiSecurityHashUnavailable
+Command: "/home/runner/work/LUI/LUI/build/security/LuiSecurityTests" "--hash-unavailable"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiSecurityHashUnavailable" start time: Dec 09 09:46 UTC
+Output:
+----------------------------------------------------------
+[LUI:Security] HashUnavailable passed; assertions=6
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"LuiSecurityHashUnavailable" end time: Dec 09 09:46 UTC
+"LuiSecurityHashUnavailable" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 09 09:46 UTC

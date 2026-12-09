@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="3"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="0"
+	timestamp="2026-12-09T09:46:24"
+	>
+	<testcase name="LuiSecurityTests" classname="LuiSecurityTests" time="0.0283976" status="run">
+		<properties/>
+		<system-out>[LUI:Security] Passed exact identity and recipient binding
+[LUI:Security] Passed input and lifetime bounds
+[LUI:Security] Passed exact expiry and after-wait check
+[LUI:Security] Passed identity expiry caps session and handle
+[LUI:Security] Passed elapsed deadline independently expires
+[LUI:Security] Passed resource purpose revision and session binding
+[LUI:Security] Passed handle expiry and reuse of bounded capacity
+[LUI:Security] Passed session capacity and expired pruning
+[LUI:Security] Passed local session revocation retires child handles
+[LUI:Security] Passed identity revocation preserves other issuer and provider
+[LUI:Security] Passed unavailable time fails closed and cannot be cleared away
+[LUI:Security] Passed UTC rollback elapsed rollback and forward discontinuity
+[LUI:Security] Passed clock drift is cumulative from anchor
+[LUI:Security] Passed deadline overflow and upper UTC boundary
+[LUI:Security] Passed restart invalidates retained tokens
+[LUI:Security] Passed real CSPRNG tokens unique in fixture s...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="LuiSecurityCryptoUnavailable" classname="LuiSecurityCryptoUnavailable" time="0.00476249" status="run">
+		<properties/>
+		<system-out>[LUI:Security] CryptoUnavailable passed; assertions=4
+</system-out>
+	</testcase>
+	<testcase name="LuiSecurityHashUnavailable" classname="LuiSecurityHashUnavailable" time="0.00429142" status="run">
+		<properties/>
+		<system-out>[LUI:Security] HashUnavailable passed; assertions=6
+</system-out>
+	</testcase>
+</testsuite>
