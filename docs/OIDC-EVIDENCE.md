@@ -51,12 +51,23 @@ an application login. Binding strings must come from trusted host/device/channel
 composition, not caller JSON. This component checks exact bindings; it does not
 prove device possession, attestation, channel binding or transport ownership.
 
+The profile's ClientId is the signed OIDC audience. Binding.Audience is a separate
+trusted local recipient scope; it is never inferred from an ID-token claim.
+
 Successful output contains provider/issuer/subject, effective expiry, captured
 recipient binding, trust revision, issued time and authentication time. It has no
 roles, permissions, agency, purpose-of-access eligibility or disclosure decision.
 Unknown claims are not returned. `auth_time` alone is not an assurance decision.
 The focused fixture passes the resulting identity into existing SessionStore;
 that proves local composition with synthetic bindings, not CAD ingress admission.
+
+Evidence expiry is the earliest token expiration, trust-profile expiration,
+issued-time age deadline and authentication-age deadline. Delaying consumption
+cannot extend those bounds merely because a copied identity struct still exists.
+Existing SessionStore refuses that evidence once its effective deadline arrives;
+runtime/session authorization still needs independently current policy and source
+revocation. These short evidence lifetimes are the declared Development profile,
+not a claim that all agency session policies have been selected.
 
 ## Narrow selected profile
 

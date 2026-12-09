@@ -128,7 +128,7 @@ int main() {
             for(unsigned Mode=0;Mode<7;++Mode) {
                 ManualTime Time; OidcVerifier Verifier(Time,Profile(Key)); std::unique_ptr<OidcExchange> Exchange;
                 Check(Verifier.Begin(Recipient,Exchange)); auto C=Claims(*Exchange);
-                if(Mode==0)C["exp"]=1800000000LL;
+                if(Mode==0) { C["exp"]=1800000000LL; C["iat"]=1799999999LL; C["auth_time"]=1799999999LL; }
                 if(Mode==1)C["iat"]=1800000001LL;
                 if(Mode==2)C["nbf"]=1800000001LL;
                 if(Mode==3)C["auth_time"]=1800000001LL;
@@ -154,6 +154,17 @@ int main() {
             ManualTime Time; OidcVerifier Verifier(Time,Profile(Key)); std::unique_ptr<OidcExchange> Exchange;
             Check(Verifier.Begin(Recipient,Exchange)); auto C=Claims(*Exchange); C["azp"]="synthetic-client";
             OidcEvidence Evidence; Check(Exchange->Complete(Key.Sign(Header(),C),Recipient,Evidence));
+        });
+        Run("evidence age deadlines survive delayed session consumption",[&] {
+            for(unsigned Mode=0;Mode<2;++Mode) {
+                ManualTime Time; auto P=Profile(Key);
+                if(Mode==0)P.MaximumTokenAgeSeconds=1; else P.MaximumAuthenticationAgeSeconds=1;
+                OidcVerifier Verifier(Time,P); std::unique_ptr<OidcExchange> Exchange; Check(Verifier.Begin(Recipient,Exchange));
+                OidcEvidence Evidence; Check(Exchange->Complete(Key.Sign(Header(),Claims(*Exchange)),Recipient,Evidence));
+                Check(Evidence.Principal.ExpiresAtUtcMs==Time.Value.UtcMs+1000);
+                Time.Advance(1000); SessionStore Sessions(Time); Token Session{};
+                Check(Sessions.Create(Evidence.Principal,Evidence.Binding,1000,Session),Status::InvalidInput); Check(Session==Token{});
+            }
         });
         Run("duplicate keys and excessive nesting",[&] {
             for(unsigned Mode=0;Mode<3;++Mode) {

@@ -151,10 +151,11 @@ Status OidcExchange::Complete(const std::string& IdToken, const SessionBinding& 
         std::error_code Error; Verifier.verify(Decoded,Error); if(Error)return Status::Denied;
         // Library checks signature before calling our fresh clock. Add strict OIDC
         // expiry equality and this declared profile's authoritative age bounds.
-        if(!Current() || Now.UtcMs>=Exp || Iat>Now.UtcMs || Auth>Iat || Auth>Now.UtcMs || Exp<=Iat ||
-           Now.UtcMs-Iat>static_cast<int64_t>(State->Profile.MaximumTokenAgeSeconds)*1000 ||
-           Now.UtcMs-Auth>static_cast<int64_t>(State->Profile.MaximumAuthenticationAgeSeconds)*1000)return Status::Denied;
-        Output={{State->Profile.Provider,State->Profile.Issuer,Claims["sub"].get<std::string>(),std::min(Exp,State->Profile.ExpiresAtUtcMs)},
+        const auto EvidenceEnd=std::min({Exp,State->Profile.ExpiresAtUtcMs,
+            Iat+static_cast<int64_t>(State->Profile.MaximumTokenAgeSeconds)*1000,
+            Auth+static_cast<int64_t>(State->Profile.MaximumAuthenticationAgeSeconds)*1000});
+        if(!Current() || Now.UtcMs>=EvidenceEnd || Iat>Now.UtcMs || Auth>Iat || Auth>Now.UtcMs || Exp<=Iat)return Status::Denied;
+        Output={{State->Profile.Provider,State->Profile.Issuer,Claims["sub"].get<std::string>(),EvidenceEnd},
             Binding,State->Profile.Revision,Iat,Auth}; return Status::Ok;
     } catch(const ClockFailure&) { return Status::ClockUnavailable; }
       catch(const std::exception&) { return Status::Denied; }
