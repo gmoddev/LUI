@@ -179,16 +179,24 @@ int main() {
             }
         });
         Run("profile validation and no interactive private-key intake",[&] {
-            for(unsigned Mode=0;Mode<8;++Mode) {
+            for(unsigned Mode=0;Mode<9;++Mode) {
                 ManualTime Time; auto P=Profile(Key);
                 if(Mode==0)P.Keys.push_back(P.Keys.front()); if(Mode==1)P.Keys[0].PublicPem="-----BEGIN PRIVATE KEY-----";
                 if(Mode==2)P.Issuer="http://issuer.invalid"; if(Mode==3)P.MaximumTokenAgeSeconds=0;
                 if(Mode==4)P.ClientId.clear(); if(Mode==5)P.Keys[0].PublicPem="-----BEGIN PUBLIC KEY-----\ninvalid\n-----END PUBLIC KEY-----";
                 if(Mode==6)P.ExpiresAtUtcMs=0; if(Mode==7)P.Keys.clear();
+                if(Mode==8)P.Keys[0].PublicPem+="\n-----BEGIN PRIVATE KEY-----\nsynthetic-non-key-marker\n-----END PRIVATE KEY-----\n";
                 OidcVerifier Verifier(Time,P); std::unique_ptr<OidcExchange> Exchange; Check(Verifier.Begin(Recipient,Exchange),Status::InvalidInput); Check(!Exchange);
             }
             KeyPair Small(1024); ManualTime Time; OidcVerifier Weak(Time,Profile(Small)); std::unique_ptr<OidcExchange> Exchange;
             Check(Weak.Begin(Recipient,Exchange),Status::InvalidInput);
+        });
+        Run("captured profile unaffected by caller mutation",[&] {
+            ManualTime Time; auto P=Profile(Key); OidcVerifier Verifier(Time,P);
+            P.Provider="other"; P.Issuer="https://other.invalid"; P.Revision="changed"; P.Keys.clear();
+            std::unique_ptr<OidcExchange> Exchange; Check(Verifier.Begin(Recipient,Exchange)); OidcEvidence Evidence;
+            Check(Exchange->Complete(Key.Sign(Header(),Claims(*Exchange)),Recipient,Evidence));
+            Check(Evidence.Principal.Provider=="synthetic-idp" && Evidence.TrustRevision=="trust-1");
         });
         Run("immutable profile rollover and expiry",[&] {
             ManualTime Time; auto P=Profile(Key); P.ExpiresAtUtcMs=Time.Value.UtcMs+1000;
