@@ -106,17 +106,29 @@ function VirtualList.New(Viewport: ScrollingFrame, Options: any)
         end
     end
     function Value.SetItems(Self: any, Next: {any}, FollowEnd: boolean?)
-        assert(Alive and not Rendering and #Next <= 20000, '[LUI:Collection] ModelLimit')
+        assert(Alive and not Rendering and type(Next) == 'table', '[LUI:Collection] ModelLimit')
+        local Length = rawlen(Next)
+        assert(Length <= 20000, '[LUI:Collection] ModelLimit')
+        local Model: {any} = table.create(Length)
         local NextIndex: {[string]: number} = {}
-        for Index, Item in Next do local Id = Key(Item); assert(not NextIndex[Id], '[LUI:Collection] DuplicateKey'); NextIndex[Id] = Index end
+        local Count = 0
+        for Index, Item in next, Next do
+            assert(type(Index) == 'number' and Index % 1 == 0 and Index >= 1 and Index <= Length, '[LUI:Collection] InvalidModel')
+            local Id = Key(Item)
+            assert(not NextIndex[Id], '[LUI:Collection] DuplicateKey')
+            NextIndex[Id] = Index
+            Model[Index] = Item
+            Count += 1
+        end
+        assert(Count == Length, '[LUI:Collection] InvalidModel')
         local Offset = Viewport.AbsoluteCanvasPosition.Y
         local OldIndex = #Items > 0 and Find(Offset) or 0
         local Anchor = OldIndex > 0 and Key(Items[OldIndex]) or nil
         local Within = OldIndex > 0 and Offset - Prefix[OldIndex] or 0
         local AtEnd = Offset >= math.max(0, Viewport.AbsoluteCanvasSize.Y - Viewport.AbsoluteSize.Y) - 1
         local ViewHeight = Viewport.AbsoluteSize.Y
-        local NextHeights, NextPrefix, Width = Build(Next)
-        Items = table.clone(Next); IndexByKey = NextIndex; Heights = NextHeights; Prefix = NextPrefix
+        local NextHeights, NextPrefix, Width = Build(Model)
+        Items = Model; IndexByKey = NextIndex; Heights = NextHeights; Prefix = NextPrefix
         -- Place retained rows before the derived-layout read in Refresh. Their
         -- new offsets and restored canvas position must be observed together;
         -- otherwise the focused anchor can briefly leave the input viewport.
