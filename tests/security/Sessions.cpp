@@ -34,9 +34,18 @@ void Run(const char* Name, const std::function<void()>& Body) {
     Body(); ++Cases; std::cout<<"[LUI:Security] Passed "<<Name<<"\n";
 }
 }
-int main(int Argc, char**) {
+int main(int Argc, char** Argv) {
     try {
         if(Argc>1) {
+            if(std::string(Argv[1])=="--hash-unavailable") {
+                Fixture F;
+                Check(EVP_set_default_properties(nullptr,"provider=lui-unavailable-fixture")==1);
+                Check(F.Store.Validate(F.Session,Recipient,F.Result),Status::CryptoUnavailable);
+                Check(F.Result.Principal.Subject.empty());
+                Check(F.Store.Revoke(F.Session),Status::CryptoUnavailable);
+                F.Store.Clear(); Check(F.Store.GetStatistics().Sessions==0);
+                std::cout<<"[LUI:Security] HashUnavailable passed; assertions="<<Assertions<<"\n"; return 0;
+            }
             // Separate process: required crypto provider unavailable, no fallback.
             Check(EVP_set_default_properties(nullptr,"provider=lui-unavailable-fixture")==1);
             ManualTime Time; SessionStore Store(Time); Token Value{};

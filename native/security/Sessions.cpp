@@ -29,6 +29,10 @@ bool Hash(const Token& Input, Token& Output) {
     size_t Written=0;
     return EVP_Q_digest(nullptr,"SHA256",nullptr,Input.data(),Input.size(),Output.data(),&Written)==1 && Written==Output.size();
 }
+struct CandidateToken {
+    Token Value{};
+    ~CandidateToken() { OPENSSL_cleanse(Value.data(),Value.size()); }
+};
 }
 
 bool ReadSystemTime(TimeSample& Output) noexcept {
@@ -43,8 +47,8 @@ bool ReadSystemTime(TimeSample& Output) noexcept {
 #elif defined(__linux__)
     timespec Utc{}, Elapsed{};
     if(clock_gettime(CLOCK_REALTIME,&Utc) || clock_gettime(CLOCK_BOOTTIME,&Elapsed) ||
-       Utc.tv_sec<0 || Elapsed.tv_sec<0 || Utc.tv_sec>std::numeric_limits<int64_t>::max()/1000 ||
-       static_cast<uint64_t>(Elapsed.tv_sec)>std::numeric_limits<uint64_t>::max()/1000)return false;
+       Utc.tv_sec<0 || Elapsed.tv_sec<0 || Utc.tv_sec>(std::numeric_limits<int64_t>::max()-999)/1000 ||
+       static_cast<uint64_t>(Elapsed.tv_sec)>(std::numeric_limits<uint64_t>::max()-999)/1000)return false;
     Output={static_cast<int64_t>(Utc.tv_sec)*1000+Utc.tv_nsec/1000000,
         static_cast<uint64_t>(Elapsed.tv_sec)*1000+static_cast<uint64_t>(Elapsed.tv_nsec)/1000000};
     return true;
@@ -124,9 +128,9 @@ Status SessionStore::Create(const Identity& Principal, const SessionBinding& Bin
     TimeSample Time; auto Result=Now(Time); if(Result!=Status::Ok)return Result;
     Deadline EndAt{}; if(!End(Time,LifetimeMs,Principal.ExpiresAtUtcMs,EndAt))return Status::InvalidInput;
     Prune(Time); if(Sessions.size()>=Bounds.Sessions)return Status::Capacity;
-    Token Candidate{}, Digest{}; Result=Allocate(Candidate,Digest); if(Result!=Status::Ok)return Result;
+    CandidateToken Candidate; Token Digest{}; Result=Allocate(Candidate.Value,Digest); if(Result!=Status::Ok)return Result;
     Sessions.emplace(Digest,SessionRecord{{Principal,Binding,EndAt.UtcMs},EndAt});
-    Output=Candidate; OPENSSL_cleanse(Candidate.data(),Candidate.size()); return Status::Ok;
+    Output=Candidate.Value; return Status::Ok;
 }
 Status SessionStore::Validate(const Token& Session, const SessionBinding& Expected, Snapshot& Output) {
     Output={}; std::lock_guard<std::mutex> Lock(Mutex);
@@ -145,9 +149,9 @@ Status SessionStore::IssueHandle(const Token& Session, const SessionBinding& Exp
     Deadline EndAt{}; if(!End(Time,LifetimeMs,Item->End.UtcMs,EndAt))return Status::InvalidInput;
     EndAt.ElapsedMs=std::min(EndAt.ElapsedMs,Item->End.ElapsedMs);
     if(Handles.size()>=Bounds.Handles)return Status::Capacity;
-    Token Candidate{}, Digest{}; Result=Allocate(Candidate,Digest); if(Result!=Status::Ok)return Result;
+    CandidateToken Candidate; Token Digest{}; Result=Allocate(Candidate.Value,Digest); if(Result!=Status::Ok)return Result;
     Handles.emplace(Digest,HandleRecord{SessionDigest,Binding,EndAt});
-    Output=Candidate; OPENSSL_cleanse(Candidate.data(),Candidate.size()); return Status::Ok;
+    Output=Candidate.Value; return Status::Ok;
 }
 Status SessionStore::ResolveHandle(const Token& Handle, const Token& Session, const SessionBinding& Expected,
     const HandleBinding& Binding, Snapshot& Output) {

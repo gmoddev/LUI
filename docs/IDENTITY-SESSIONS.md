@@ -105,6 +105,10 @@ returning. Already copied snapshots do not become revocable objects or send
 permits. Source/IdP revocation delivery, cross-process/HA propagation and actual
 network release fencing remain absent. Process restart intentionally invalidates
 all tokens; acknowledged CAD command identity/recovery remains a separate concern.
+RevokeIdentity invalidates current local records, not future intake: it is not an
+account-disable denylist, challenge-consumption store or replay detector. Before
+any new Create, the host must obtain fresh acceptable evidence, including required
+revocation checks. Keeping an old identity struct does not satisfy that obligation.
 
 Capacity defaults to 256 sessions/1,024 handles, with hard maxima 4,096/16,384 and
 bounded string lengths; lifetime has a 24-hour hard maximum. Invalid configuration
@@ -150,8 +154,8 @@ Named fixtures cover exact bindings, expiry boundaries, after-wait checks, paren
 expiry, capacity/reclamation, token tampering, local/identity revocation, terminal
 clock faults and cumulative drift, integer bounds, restart, real random tokens,
 retirement while caller tokens remain retained, actual concurrent capacity and
-validation/revocation races. A separate process denies an unavailable OpenSSL
-provider. The system-time case is only an observation smoke test. Synthetic
+validation/revocation races. Separate processes deny unavailable random/hash
+providers. The system-time case is only an observation smoke test. Synthetic
 identity fixtures establish no operational authentication, device or time trust.
 Retain commands, actual dependency/toolchain versions, source hashes, full named
 results, failed runs and qualification limitations with the result receipt.
