@@ -47,6 +47,9 @@ qualification avoided the active CAD endurance and presentation hosts/fixtures.
 
 IS-02 is one maintained verifier adapter for one approved OIDC authorization-code/
 PKCE profile, using synthetic keys/tokens and negative transaction-binding cases.
+The successor [IS-02A result](OIDC-EVIDENCE-QUALIFICATION.md) now qualifies the
+bounded pinned-key ID-token adapter. Complete maintained flow and runtime intake
+remain separate from these historical IS-01 results.
 Before choosing its package, settle the concrete native versus existing OS/IdP
 broker boundary and exact dependency/license/platform evidence. No new CLR/service
 runtime, proprietary token protocol or handwritten JOSE/WebAuthn verifier is

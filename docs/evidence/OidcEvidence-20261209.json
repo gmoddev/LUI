@@ -1,0 +1,128 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "IS-02A Development host-only pinned-key ID-token evidence and single-use native nonce exchange",
+  "Baseline": "4601218b6b51cfc9a96521344f853959366e7346",
+  "TestedSource": "089fa00b7b61c27ea18727c024623dcb19bca465",
+  "Run": "https://github.com/gmoddev/LUI/actions/runs/48279105587",
+  "Result": "success",
+  "Profiles": [
+    "Ubuntu 24.04 x64 Release",
+    "Ubuntu 24.04 x64 Debug with ASan/UBSan"
+  ],
+  "Toolchain": {
+    "Compiler": "GNU 13.3.0",
+    "CMake": "3.31.6",
+    "OpenSsl": "3.0.13-0ubuntu3.16",
+    "BuildParallelism": 2
+  },
+  "Dependencies": {
+    "JwtCpp": {
+      "Version": "0.7.3",
+      "Revision": "f573f993c9a85cd919a430a5a7a2b7bbb9036a93",
+      "ArchiveSha256": "d24f49f05e18f283935f511af0f62f73a042d512123a1865a8ce929f56a52735",
+      "License": "MIT"
+    },
+    "Json": "Existing pinned nlohmann 3.12.0",
+    "Crypto": "Existing repository OpenSSL selection; no new implementation/runtime"
+  },
+  "ResultsPerProfile": {
+    "CTestProcesses": 4,
+    "SessionLifecycleGroups": 20,
+    "SessionLifecycleAssertions": 10479,
+    "RandomProviderRefusalAssertions": 4,
+    "HashProviderRefusalAssertions": 6,
+    "OidcGroups": 20,
+    "OidcAssertions": 266,
+    "TotalAssertions": 10755,
+    "OidcConcurrentSingleUseRaces": 16,
+    "UnexpectedFailures": 0
+  },
+  "EvidenceChecks": {
+    "SourceBlobsComparedWithActualGitPin": true,
+    "JUnitAndNamedCountsVerified": true,
+    "RedGreenOidcTestSourcesByteEqual": true,
+    "RedGreenFunctionalDiff": "Seven lines rejecting trailing PEM material in native/security/Oidc.cpp",
+    "RawReportsRetained": "OidcEvidence-20261209",
+    "OriginalDownloadedArtifacts": "build/identity-evidence/{48278054870,48278389514,48279105587}"
+  },
+  "Stages": [
+    {
+      "Source": "7fd4bcbf38df02f672399fece4ee5deeda4b21d4",
+      "RunId": 48277429850,
+      "Result": "Compile failure in signing fixture: missing required error_code argument",
+      "Retained": "CompileFailure.txt"
+    },
+    {
+      "Source": "4c6fc70b6dd51830d0703b116d5db484cc09f3f2",
+      "RunId": 48277697726,
+      "Result": "Initial verifier/session suite passed before added mixed-PEM regression"
+    },
+    {
+      "Source": "e9a854ee46699edfe47c2fd4034db2bd07fd2799",
+      "RunId": 48278054870,
+      "Result": "Red: both profiles fail OIDC case 14 assertion 151; original session processes pass",
+      "Retained": "Red"
+    },
+    {
+      "Source": "dc9c48437f1f4dc91de72bbdad5f1004af2b8e56",
+      "RunId": 48278389514,
+      "Result": "Green: same OIDC test source, 19 OIDC groups/256 assertions; original session processes pass",
+      "Retained": "Corrected"
+    },
+    {
+      "Source": "089fa00b7b61c27ea18727c024623dcb19bca465",
+      "RunId": 48279105587,
+      "Result": "Final: adds carried freshness deadlines/delayed-session-consumption test; all four processes pass",
+      "Retained": "Final"
+    }
+  ],
+  "SourceSha256": {
+    "native/security/Oidc.h": "4faf1294525511549a2c85610b4427c228bb451ff05744d40070549a2a7effcf",
+    "native/security/Sessions.h": "dfec03225195aec4dd9a0db81e12543a9dd7a88bacb98d623857f2851209b34e",
+    "native/security/Time.h": "a6f497b1eef794d5daeb66e3482d89d79c2f314a1459ebc520f8aeee013d9776",
+    "native/security/Oidc.cpp": "088288ca76b9340ab0012946991985dbedfc17b6a6fc3d6dc7240acc4fbd0771",
+    "native/security/Sessions.cpp": "47be5270d2d72cdcc0d0200035182fdba80b6e2ed2e13763ffb7e0ef83bea72a",
+    "native/security/Time.cpp": "ff02fc8a5a11135ac7744d27ffcbfa697298da92ce207f748e599d356caa3753",
+    "native/security/CMakeLists.txt": "71d68bca0c1d32aecf0825aa1a7148a5afc5ac6b1ce99e71b2b83d8c6909792c",
+    "native/security/IdentityDependencies.json": "9cc33f035633591029870b2c9cf3b367a10ead64eba25a3f4b03b0b48fa24aea",
+    "tests/security/Oidc.cpp": "ef075fea80ccb9cd228a335c6c0ec28ed04bd1c0eea30814ca92f7919c954982",
+    "tests/security/Sessions.cpp": "4c6d1ae012682a26f7f70eb4133eec55cfb37d26b62b55599f50bbf357de46a7",
+    "cmake/OpenSsl.cmake": "e41e0685939367798a0311c374219ef8d3fb480abd2a6476146fbc949b4be0a5",
+    "cmake/Dependencies.json": "24022083c36d8145649f29a01f8cee98754dc912e1da56baed99500dae230799",
+    "third_party/licenses/JwtCpp.txt": "35c2d7d6824a1e1ed2b266ec334b7862726ae593855c3cfa68b952bb75f082c4"
+  },
+  "ArtifactSha256": {
+    "Red/Release/Qualification.xml": "72b529b2461771cb4559c4491e73986d9e35f882682fc3bb47b9ae6105a1e761",
+    "Red/Release/LastTest.txt": "5f2d0da8fe10072085b654302bceb2217ed41151bdcdff11278c5620e93c1f0c",
+    "Red/Sanitized/Qualification.xml": "20eae391c4193779904688a72539187ee06b489ce2e70d9b0cb94cdc6da5798a",
+    "Red/Sanitized/LastTest.txt": "9ef2899809123165a6eeec97bd4d760adfd41eae9db7418e00e3fd728be8f5b1",
+    "Corrected/Release/Qualification.xml": "8b56c61c412a3d41b5523b709bf937703002ada226992925bc1fcc032a4cabd5",
+    "Corrected/Release/LastTest.txt": "884e93d392a470cbd9ec7b62ca46712e314ee9ef8981647a91440445256aa93e",
+    "Corrected/Sanitized/Qualification.xml": "89a947aa7af31d71a4688fc6e00afccc2d0e68e169fdbca3c1d7707eec018b20",
+    "Corrected/Sanitized/LastTest.txt": "537c332e76c59705695268be3f609f1ca91ed6d84d78f83d704dc10875d5d0c9",
+    "Final/Release/Qualification.xml": "2eaf13743ef1dd006f35f6e43a7baf2951dfd9ff059b048027421cf7a0fb717f",
+    "Final/Release/LastTest.txt": "a4200481a6a99cd51afcf4d07b922cc3f860846420ce0afc7375add1789e9ba3",
+    "Final/Release/Environment.txt": "0cf440fdc728e3f52168568f1c73a2b1ffc5379900f89c8398ba79b8bf49aa50",
+    "Final/Sanitized/Qualification.xml": "30e1cdee3abfbc81e7b33a8aa4000316c3a82e7efc5c03234d7b052a6b1bf0bd",
+    "Final/Sanitized/LastTest.txt": "6a94b8c8b0717e2f7047068473501a8d2712cd8436b91861b81cbb30e33f8197",
+    "Final/Sanitized/Environment.txt": "b65d3d447ea04f840393e658f9f5727460358f6bd07f3fc4b24253ef8c6d5f81",
+    "CompileFailure.txt": "8b641984f98dea5d472f7c12f65f1c0f902fdfccccae421c19beae6039c642e2"
+  },
+  "Boundaries": {
+    "Identity": "Synthetic .invalid issuer, generated disposable in-memory RSA signing keys; real signature verification",
+    "Device": "Exact supplied host binding only; no attestation",
+    "Time": "Injected health/time and original OS observation smoke; no deployed time-health qualification",
+    "Flow": "No browser, callback, state, PKCE, code exchange, live metadata or IdP integration",
+    "Authorization": "No CAD permissions, eligibility, agency or disclosure decisions",
+    "Revocation": "Local exchange Close and existing local session invalidation only; no external delivery/cross-process propagation",
+    "Credentials": "No signing/refresh-secret custody consumer added; no real or exposed credential used",
+    "Transport": "No listener, untrusted ingress or final byte-admission guard",
+    "Platforms": "Linux x64 only; Windows/other profiles open",
+    "Admission": "No CAD or SDK/V7 adoption; original provisional restrictions retained"
+  },
+  "FrozenV7Changed": false,
+  "CadFilesOrGatesChanged": false,
+  "EnduranceOrPresentationAccess": false,
+  "PhysicalWorkerLeaseAcquired": false,
+  "OperationalAuthenticationOrDeploymentReady": false
+}

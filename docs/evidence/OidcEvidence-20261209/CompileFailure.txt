@@ -1,0 +1,6 @@
+focused-linux (Release)	Build and qualify	2026-12-09T10:05:50.5446269Z /home/runner/work/LUI/LUI/tests/security/Oidc.cpp:47:80: error: no matching function for call to ‘jwt::algorithm::rsa::sign(const std::__cxx11::basic_string<char>&)’
+focused-linux (Release)	Build and qualify	2026-12-09T10:05:50.5449371Z /home/runner/work/LUI/LUI/build/security/_deps/luiidentityjwt-src/include/jwt-cpp/jwt.h:1492:37: note: candidate: ‘std::string jwt::algorithm::rsa::sign(const std::string&, std::error_code&) const’
+focused-linux (Release)	Build and qualify	2026-12-09T10:05:51.3053688Z ##[error]Process completed with exit code 2.
+focused-linux (Sanitized)	Build and qualify	2026-12-09T10:05:37.7180807Z /home/runner/work/LUI/LUI/tests/security/Oidc.cpp:47:80: error: no matching function for call to ‘jwt::algorithm::rsa::sign(const std::__cxx11::basic_string<char>&)’
+focused-linux (Sanitized)	Build and qualify	2026-12-09T10:05:37.7186086Z /home/runner/work/LUI/LUI/build/security/_deps/luiidentityjwt-src/include/jwt-cpp/jwt.h:1492:37: note: candidate: ‘std::string jwt::algorithm::rsa::sign(const std::string&, std::error_code&) const’
+focused-linux (Sanitized)	Build and qualify	2026-12-09T10:05:38.9079275Z ##[error]Process completed with exit code 2.

@@ -5,6 +5,8 @@ Development candidate on `identity-sessions`, following the
 single-use native nonce exchange, not a complete OIDC client, login service or
 CAD authorization boundary. Frozen V7 and downstream admission remain unchanged.
 
+Actual results and retained failures: [IS-02A qualification](OIDC-EVIDENCE-QUALIFICATION.md).
+
 ## Dependency choice and implementation boundary
 
 Use **jwt-cpp 0.7.3**, immutable revision
