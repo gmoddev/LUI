@@ -60,6 +60,12 @@ FetchContent_MakeAvailable(Asio)
 
 include(cmake/OpenSsl.cmake)
 
+option(LUI_BUILD_IDENTITY_FOUNDATION "Build Development host-only session/handle foundation and focused tests" OFF)
+if(LUI_BUILD_IDENTITY_FOUNDATION)
+    enable_testing()
+    add_subdirectory(native/security)
+endif()
+
 add_library(LuiReflection STATIC runtime/reflection/Schema.cpp)
 target_include_directories(LuiReflection PUBLIC runtime/reflection)
 add_library(LuiProject STATIC ${LuiProjectSources} runtime/project/Files.cpp runtime/project/HashOpenSsl.cpp runtime/project/Package.cpp)

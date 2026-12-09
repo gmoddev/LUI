@@ -1,0 +1,37 @@
+name: Identity session foundation
+on:
+  push:
+    branches: [identity-sessions]
+  pull_request:
+    paths:
+      - 'native/security/**'
+      - 'tests/security/**'
+      - '.github/workflows/security-sessions.yml'
+permissions:
+  contents: read
+jobs:
+  focused-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [Release, Sanitized]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Configure
+        shell: bash
+        run: |
+          if [ '${{ matrix.profile }}' = Sanitized ]; then
+            cmake -S native/security -B build/security -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined'
+          else
+            cmake -S native/security -B build/security -DCMAKE_BUILD_TYPE=Release
+          fi
+          cmake --version
+          c++ --version
+          openssl version -a
+      - name: Build and qualify
+        shell: bash
+        run: |
+          cmake --build build/security --parallel 2
+          ctest --test-dir build/security --verbose --output-junit Qualification.xml
