@@ -50,6 +50,9 @@ jobs:
           cp tests/identity-managed/packages.lock.json build/security/ManagedTestPackages.lock.json
           sha256sum backends/managed/Identity/packages.lock.json tests/identity-managed/packages.lock.json >> build/security/SourceSha256.txt
           dotnet run --no-restore --project tests/identity-managed/Identity.Tests.csproj --configuration Release -- '${{ github.workspace }}/build/security/LuiOidcFlowOracle' '${{ github.workspace }}/build/security/ManagedQualification.json'
+          test -f tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DuendeFoss.txt
+          test -f tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DotNetExtensions.txt
+          sha256sum build/security/LuiOidcFlowOracle tests/identity-managed/bin/Release/net10.0/Lui.Identity.dll tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.dll tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.runtimeconfig.json tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/*.txt > build/security/ManagedArtifactSha256.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -63,4 +66,5 @@ jobs:
             build/security/ManagedQualification.json
             build/security/ManagedPackages.lock.json
             build/security/ManagedTestPackages.lock.json
+            build/security/ManagedArtifactSha256.txt
           retention-days: 90
