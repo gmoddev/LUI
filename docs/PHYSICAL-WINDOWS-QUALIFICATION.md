@@ -1,5 +1,7 @@
 # Physical Windows qualification reassessment
 
+The subsequent [executed batch 1](PHYSICAL-WINDOWS-BATCH1.md) records normal worker recovery, both stronger HOSTPC recipients, current-user lifecycle, direct fiber transports, current V7 timing controls and the actual retained WinUI startup failure. Historical admission observations below remain the state of this reassessment, not the latest worker state.
+
 December 8, 2026. This supersedes the fresh-OS prerequisite interpretation in [the earlier gate handoff](V7-ADMISSION-GATES.md). It does not change V7, erase historical failures, promote CAD gates or broaden the SDK's supported profile. [New observations and hashes](evidence/PhysicalWindowsQualification-20261208.json) supplement the frozen V7 ledger.
 
 ## Contract finding

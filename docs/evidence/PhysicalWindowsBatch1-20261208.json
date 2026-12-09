@@ -1,0 +1,1179 @@
+{
+  "SchemaVersion": 1,
+  "LocalDate": "2026-12-08",
+  "Timezone": "America/New_York",
+  "Scope": "Frozen V7 physical Windows recipient/current-user lifecycle/direct fiber transport and client timing controls; native Stage2 attempts separate and blocked",
+  "V7SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+  "FrozenArtifactsVerifiedUnchanged": 4,
+  "FrozenRawReportsVerifiedUnchanged": 206,
+  "WorkerLease": {
+    "Generation": 1013,
+    "OwnerReconciledPrior": 1012,
+    "ActualOwnedNativeWorkObservedBeforeRelease": true,
+    "Release": {
+      "Version": 1,
+      "Outcome": "Released",
+      "Resource": "worker-heavy",
+      "State": "Free",
+      "Generation": 1013,
+      "ObservedUtc": "2026-12-09T00:23:07.276760+00:00",
+      "ChatId": null,
+      "Owner": null,
+      "Mode": null,
+      "AcquiredUtc": null,
+      "HeartbeatUtc": null,
+      "ExpiresUtc": null
+    },
+    "Closeout": {
+      "ObservedUtc": "2026-12-09T00:23:07.2057681Z",
+      "NativeProcesses": [],
+      "TaskAbsent": true,
+      "FirewallRuleAbsent": true
+    }
+  },
+  "Recipient": {
+    "Passed": true,
+    "Flavors": [
+      {
+        "Flavor": "Service",
+        "Passed": true,
+        "ArchiveSha256": "6d222a37ec2d1734a6b90c4a22afcb1198f9083d479135265dc6ec1c3292815b",
+        "ManifestSha256": "3977137a16365399e14bb3bf2d229d837a50d75d8686150cb1d91e5431a59a64",
+        "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+        "ProbeSha256": "5494e9a28e0c46a600ba13e803dd032b2a390eb61e0417478d6f1267123f6a6c",
+        "ReportSha256": "2c31c656e85f1e005337b1e450492bb35e296a9e71ff19e775e948abd49d95c0",
+        "SystemModules": [
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+            "Sha256": "a74f7482085eab125ccc09152ab7e0b5994bcb13e1a7b29880bdbb24179ecb8b",
+            "Bytes": 2522080
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+            "Sha256": "8f8629741558b5df71def4e1dd8ef9645d4f806b949762c47757c50fea1a9e6d",
+            "Bytes": 844496
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+            "Sha256": "becad014fb8efa8cb5e314931cca92778ad42c649b12a6909632cacd68af4f40",
+            "Bytes": 4212112
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\apphelp.dll",
+            "Sha256": "6915f018bd5261cccbbda0f50d8585a0d86172e8aac54b2642cdd3efeca75e74",
+            "Bytes": 662640
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\SHELL32.dll",
+            "Sha256": "57231c16611c536a5905395858af37120bce730092786238b1a9dfab0db7afac",
+            "Bytes": 8009440
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\msvcp_win.dll",
+            "Sha256": "c50165e6aaf74395c059564d65fa78b0911844828cbcf791d78f80d964a60f4e",
+            "Bytes": 642016
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+            "Sha256": "5c52e3a303baaac0e0af8bd9b96134993da34bc9d834a31ef37e1d2cdc7fe192",
+            "Bytes": 1377512
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\USER32.dll",
+            "Sha256": "93a4310e66a47fa359f588c2ebda64fe3651771c6f9ff30d462a77215a2e558e",
+            "Bytes": 1914656
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\win32u.dll",
+            "Sha256": "9cd636e8a1b300e2f4b16f339d650eda71fa02b92b100e4b2f89ce7c04811767",
+            "Bytes": 170952
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\GDI32.dll",
+            "Sha256": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+            "Bytes": 187456
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\gdi32full.dll",
+            "Sha256": "bde2077a56c90f68c5fa1ce5ebd4a40755c97a5080b91a87d2beff47349dd01e",
+            "Bytes": 1220496
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140.dll",
+            "Sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+            "Bytes": 178616
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\MSVCP140.dll",
+            "Sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+            "Bytes": 643512
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140_1.dll",
+            "Sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+            "Bytes": 50112
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\WS2_32.dll",
+            "Sha256": "535d7a8336ddbae77b1f2c68339e5e7dbeb5f06445d6e42b19c794ef0e26f6a3",
+            "Bytes": 534592
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\RPCRT4.dll",
+            "Sha256": "89af87b6387bde4243306036fce2be89c67a328f93c25c53542e4c665b114747",
+            "Bytes": 1162656
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\CRYPT32.dll",
+            "Sha256": "c720af58976a3624dbc5b74ec4e470d8fec8a4645dc06947906c49e929862dc3",
+            "Bytes": 1559296
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\ADVAPI32.dll",
+            "Sha256": "e036c9baecd170d7ef4759a5a7eb76036158cacc4cd9e3f697dbf410a3457224",
+            "Bytes": 778344
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\MSWSOCK.dll",
+            "Sha256": "1229de88fce9fd1a3dad4d61ed6c047eaa3e10edeed2bf00a0819b7950425d5e",
+            "Bytes": 451920
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\msvcrt.dll",
+            "Sha256": "a1bd0acd64e1a60368b8878d3987f603d966ed45be2252d2d4d0f92feb10fa8e",
+            "Bytes": 699848
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\sechost.dll",
+            "Sha256": "c760d6c0dfa2705446aa7a2260206c9076182d92231854c04aa526403217eb9a",
+            "Bytes": 704008
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\shcore.dll",
+            "Sha256": "e7b47e7b381849dd1b32fd67deedd16ad46b50aaf614cdd28e03a7bac7fd72c8",
+            "Bytes": 1022152
+          }
+        ],
+        "EnvironmentKeys": [
+          "COMSPEC",
+          "HOMEDRIVE",
+          "HOMEPATH",
+          "PATH",
+          "PROCESSOR_ARCHITECTURE",
+          "PYTHONUTF8",
+          "SYSTEMDRIVE",
+          "SYSTEMROOT",
+          "TEMP",
+          "TMP",
+          "USERPROFILE",
+          "WINDIR"
+        ],
+        "Path": "C:/Windows/System32;C:/Windows",
+        "Cwd": "C:\\Sandbox\\Codex\\Artifacts\\LUIPhysical-20261208-Batch1\\Controlled\\Cwd",
+        "Prerequisite": "Existing Windows/VC++ x64 runtime; versions separately inventoried",
+        "PristineOsClaim": false
+      },
+      {
+        "Flavor": "PostgreSQL",
+        "Passed": true,
+        "ArchiveSha256": "e6e844aa870517a73c241918294612a22d243a2a81603a4319fd09bbf333f435",
+        "ManifestSha256": "0e890e8c9e2240b0169eadb925319d24c893c97fc212e6e04fc19a15b775f65c",
+        "SourceRevision": "5e1a6cc979cc9c6a62aa88f1d0f6383318263baf",
+        "ProbeSha256": "5494e9a28e0c46a600ba13e803dd032b2a390eb61e0417478d6f1267123f6a6c",
+        "ReportSha256": "e152963aee095dfa68ad9612ee0f7e148586488cf4bd360705fded842ba4a162",
+        "SystemModules": [
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+            "Sha256": "a74f7482085eab125ccc09152ab7e0b5994bcb13e1a7b29880bdbb24179ecb8b",
+            "Bytes": 2522080
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+            "Sha256": "8f8629741558b5df71def4e1dd8ef9645d4f806b949762c47757c50fea1a9e6d",
+            "Bytes": 844496
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+            "Sha256": "becad014fb8efa8cb5e314931cca92778ad42c649b12a6909632cacd68af4f40",
+            "Bytes": 4212112
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\apphelp.dll",
+            "Sha256": "6915f018bd5261cccbbda0f50d8585a0d86172e8aac54b2642cdd3efeca75e74",
+            "Bytes": 662640
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\SHELL32.dll",
+            "Sha256": "57231c16611c536a5905395858af37120bce730092786238b1a9dfab0db7afac",
+            "Bytes": 8009440
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\msvcp_win.dll",
+            "Sha256": "c50165e6aaf74395c059564d65fa78b0911844828cbcf791d78f80d964a60f4e",
+            "Bytes": 642016
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+            "Sha256": "5c52e3a303baaac0e0af8bd9b96134993da34bc9d834a31ef37e1d2cdc7fe192",
+            "Bytes": 1377512
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\USER32.dll",
+            "Sha256": "93a4310e66a47fa359f588c2ebda64fe3651771c6f9ff30d462a77215a2e558e",
+            "Bytes": 1914656
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\win32u.dll",
+            "Sha256": "9cd636e8a1b300e2f4b16f339d650eda71fa02b92b100e4b2f89ce7c04811767",
+            "Bytes": 170952
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\GDI32.dll",
+            "Sha256": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+            "Bytes": 187456
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\gdi32full.dll",
+            "Sha256": "bde2077a56c90f68c5fa1ce5ebd4a40755c97a5080b91a87d2beff47349dd01e",
+            "Bytes": 1220496
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\WS2_32.dll",
+            "Sha256": "535d7a8336ddbae77b1f2c68339e5e7dbeb5f06445d6e42b19c794ef0e26f6a3",
+            "Bytes": 534592
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\RPCRT4.dll",
+            "Sha256": "89af87b6387bde4243306036fce2be89c67a328f93c25c53542e4c665b114747",
+            "Bytes": 1162656
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\CRYPT32.dll",
+            "Sha256": "c720af58976a3624dbc5b74ec4e470d8fec8a4645dc06947906c49e929862dc3",
+            "Bytes": 1559296
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140.dll",
+            "Sha256": "d1f4225df2cd877dbf130d5668a021dce3f94118455ff5ec952061c30afc9ce7",
+            "Bytes": 178616
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\MSVCP140.dll",
+            "Sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+            "Bytes": 643512
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\VCRUNTIME140_1.dll",
+            "Sha256": "a7146c08f89fe5b04541ab507cdb59ff7b44534d4ba3c668a426c6450a03434e",
+            "Bytes": 50112
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\WLDAP32.dll",
+            "Sha256": "8b3dac4804397f102ccde4f6685ca0ee5a50ee2158171f9b32f5874a2510b813",
+            "Bytes": 471040
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\ADVAPI32.dll",
+            "Sha256": "e036c9baecd170d7ef4759a5a7eb76036158cacc4cd9e3f697dbf410a3457224",
+            "Bytes": 778344
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\msvcrt.dll",
+            "Sha256": "a1bd0acd64e1a60368b8878d3987f603d966ed45be2252d2d4d0f92feb10fa8e",
+            "Bytes": 699848
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\sechost.dll",
+            "Sha256": "c760d6c0dfa2705446aa7a2260206c9076182d92231854c04aa526403217eb9a",
+            "Bytes": 704008
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\Secur32.dll",
+            "Sha256": "4050dfd0d4e04e8d013cb16c09d90c2177e2b7e4f102f5931187b2bd0c9d14fc",
+            "Bytes": 53248
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\MSWSOCK.dll",
+            "Sha256": "1229de88fce9fd1a3dad4d61ed6c047eaa3e10edeed2bf00a0819b7950425d5e",
+            "Bytes": 451920
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\SSPICLI.DLL",
+            "Sha256": "45b06eb4050fb92d859664d98aa3bc89f732d87f72fbb721e0c99af3d2d2c807",
+            "Bytes": 307328
+          },
+          {
+            "Path": "C:\\WINDOWS\\System32\\shcore.dll",
+            "Sha256": "e7b47e7b381849dd1b32fd67deedd16ad46b50aaf614cdd28e03a7bac7fd72c8",
+            "Bytes": 1022152
+          },
+          {
+            "Path": "C:\\WINDOWS\\SYSTEM32\\kernel.appcore.dll",
+            "Sha256": "ed6d62f2555d260547cc94a5cdfe2a6fcb684f18b8e182f78f9e4de224321fc9",
+            "Bytes": 121360
+          }
+        ],
+        "EnvironmentKeys": [
+          "COMSPEC",
+          "HOMEDRIVE",
+          "HOMEPATH",
+          "PATH",
+          "PROCESSOR_ARCHITECTURE",
+          "PYTHONUTF8",
+          "SYSTEMDRIVE",
+          "SYSTEMROOT",
+          "TEMP",
+          "TMP",
+          "USERPROFILE",
+          "WINDIR"
+        ],
+        "Path": "C:/Windows/System32;C:/Windows",
+        "Cwd": "C:\\Sandbox\\Codex\\Artifacts\\LUIPhysical-20261208-Batch1\\Controlled\\Cwd",
+        "Prerequisite": "Existing Windows/VC++ x64 runtime; versions separately inventoried",
+        "PristineOsClaim": false
+      }
+    ],
+    "CurrentUserLifecycle": {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CurrentUserLifecycle.json",
+      "Sha256": "f215b6b0441ccac111fe2d352c73f2fc2cc7480edbc025eec99c46ae11b70add",
+      "Bytes": 985,
+      "Exit": 0,
+      "Seconds": 1.1902532000094652,
+      "Stdout": "{\n  \"Cases\": [\n    {\n      \"Name\": \"ready-stop\",\n      \"Exit\": 0\n    },\n    {\n      \"Name\": \"above-one-hour\",\n      \"Exit\": 0\n    },\n    {\n      \"Name\": \"opt-in-resource-samples\",\n      \"Exit\": 0\n    },\n    {\n      \"Name\": \"uint64-saturation\",\n      \"Exit\": 0\n    },\n    {\n      \"Name\": \"drain-deadline\",\n      \"Exit\": 124\n    },\n    {\n      \"Name\": \"public-library-types-and-lifecycle\",\n      \"Exit\": 0\n    },\n    {\n      \"Name\": \"zero-budget\",\n      \"Exit\": 1\n    },\n    {\n      \"Name\": \"unknown-budget\",\n      \"Exit\": 1\n    },\n    {\n      \"Name\": \"duplicate-budget\",\n      \"Exit\": 1\n    },\n    {\n      \"Name\": \"partial-budget-override\",\n      \"Exit\": 0\n    },\n    {\n      \"Name\": \"100-http-overload-drain\",\n      \"Exit\": 0\n    }\n  ]\n}\n",
+      "Stderr": "",
+      "Identity": "host",
+      "NoScmClaim": true
+    }
+  },
+  "Fiber": {
+    "Client": {
+      "Scope": "Direct fiber synthetic transport and drain; no pristine OS, CAD, SCM or line-rate claim",
+      "Local": "10.253.3.1",
+      "Remote": "10.253.3.2",
+      "Passed": true,
+      "StatsBeforeStop": "500,65,128,1",
+      "HttpStopAcknowledged": true,
+      "StopWebSocketOpcode": 8,
+      "StopWebSocketReplySent": true,
+      "PendingTcpOutcome": "ResetDuringDeliberateShutdown",
+      "DrainObservedMs": 45.17379999742843,
+      "Http": {
+        "Samples": 500,
+        "MedianMs": 18.070100020850077,
+        "P95Ms": 25.714500021422282,
+        "P99Ms": 27.050100034102798,
+        "MaxMs": 30.89600001112558
+      },
+      "Tcp": {
+        "Samples": 64,
+        "MedianMs": 1.1519999825395644,
+        "P95Ms": 15.280899999197572,
+        "P99Ms": 16.006799996830523,
+        "MaxMs": 16.010499995900318
+      },
+      "WebSocket": {
+        "Samples": 128,
+        "MedianMs": 0.08410000009462237,
+        "P95Ms": 0.11860000086016953,
+        "P99Ms": 0.14230000670067966,
+        "MaxMs": 0.45969997881911695
+      },
+      "WebSocketSessions": 16,
+      "CanceledTcpRecovered": true,
+      "OutstandingWorkDrained": true
+    },
+    "Server": {
+      "Exit": 0,
+      "Seconds": 20.128559700009646,
+      "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+      "NativeZeroAtExit": true,
+      "ManifestFilesUnchanged": true,
+      "Scope": "Direct fiber synthetic HTTP/WebSocket/TCP and current-user drain, not CAD/SCM/throughput qualification"
+    },
+    "HostAddress": "10.253.3.2",
+    "ClientAddress": "10.253.3.1",
+    "ExplicitSourceBind": true,
+    "StatsBeforeStopMeaning": [
+      "500 HTTP echoes",
+      "65 TCP echoes including recovery",
+      "128 WebSocket echoes",
+      "1 intentionally truncated TCP request"
+    ],
+    "NoLineRateOrCadClaim": true,
+    "FirstAttemptRetained": {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Attempt1-NetworkClient.json",
+      "Sha256": "6f271860ca78d0c39f9807e470a44e5afe30a23bd6b3c3673d2e9622720ad5e1",
+      "Bytes": 334
+    },
+    "Correction": "Client now records EOF or reset only during deliberate shutdown of unread TCP input; strict echo and WebSocket close assertions preserved"
+  },
+  "Performance": {
+    "Requests": 6000,
+    "Controls": [
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Async-Pair1.json",
+        "Sha256": "b9a6b7f7e43c52fa71ff834225efad7a664b8b8e32a754a27832a7511518599a",
+        "Bytes": 189407,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "ConnectionApi": "AsioAsyncConnect",
+        "Planned": 1000,
+        "Admitted": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "Connect": {
+          "MaxMs": 0.8769,
+          "MedianMs": 0.3293,
+          "P95Ms": 0.4014,
+          "P99Ms": 0.472,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2699,
+          "MedianMs": 0.131,
+          "P95Ms": 0.1796,
+          "P99Ms": 0.2242,
+          "Samples": 1000
+        },
+        "EndToEnd": {
+          "MaxMs": 16.7991,
+          "MedianMs": 8.4665,
+          "P95Ms": 15.3915,
+          "P99Ms": 16.2387,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.3913,
+          "MedianMs": 7.9845,
+          "P95Ms": 14.9244,
+          "P99Ms": 15.778,
+          "Samples": 1000
+        }
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Async-Pair2.json",
+        "Sha256": "83097c775a1509f6d569694b39799ec3ecf0c1867f2cfed9cd62a18227e4360a",
+        "Bytes": 189453,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "ConnectionApi": "AsioAsyncConnect",
+        "Planned": 1000,
+        "Admitted": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "Connect": {
+          "MaxMs": 1.1175,
+          "MedianMs": 0.3744,
+          "P95Ms": 0.4562,
+          "P99Ms": 0.6355,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.435,
+          "MedianMs": 0.1236,
+          "P95Ms": 0.1577,
+          "P99Ms": 0.1938,
+          "Samples": 1000
+        },
+        "EndToEnd": {
+          "MaxMs": 16.6655,
+          "MedianMs": 8.2631,
+          "P95Ms": 15.5646,
+          "P99Ms": 16.4346,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.1429,
+          "MedianMs": 7.7374,
+          "P95Ms": 15.0637,
+          "P99Ms": 15.9479,
+          "Samples": 1000
+        }
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Async-Pair3.json",
+        "Sha256": "cf99aecd33a4028346a86c29d2b5b57dd447b9dfa09ccb1ade51a7af8f145e3c",
+        "Bytes": 189448,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "ConnectionApi": "AsioAsyncConnect",
+        "Planned": 1000,
+        "Admitted": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "Connect": {
+          "MaxMs": 1.2767,
+          "MedianMs": 0.379,
+          "P95Ms": 0.5177,
+          "P99Ms": 0.7109,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2247,
+          "MedianMs": 0.1218,
+          "P95Ms": 0.1555,
+          "P99Ms": 0.1989,
+          "Samples": 1000
+        },
+        "EndToEnd": {
+          "MaxMs": 16.9242,
+          "MedianMs": 8.1928,
+          "P95Ms": 15.2005,
+          "P99Ms": 16.6741,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.3904,
+          "MedianMs": 7.712,
+          "P95Ms": 14.6931,
+          "P99Ms": 16.1676,
+          "Samples": 1000
+        }
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Select-Pair1.json",
+        "Sha256": "f3a056c39b2664a55612c66927db24abfca8fd2a742b9e0a67297e166615805c",
+        "Bytes": 189773,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "ConnectionApi": "WinSockConnectSelect",
+        "Planned": 1000,
+        "Admitted": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "Connect": {
+          "MaxMs": 16.5983,
+          "MedianMs": 0.3445,
+          "P95Ms": 16.2102,
+          "P99Ms": 16.4745,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.2164,
+          "MedianMs": 0.1218,
+          "P95Ms": 0.154,
+          "P99Ms": 0.1847,
+          "Samples": 1000
+        },
+        "EndToEnd": {
+          "MaxMs": 32.5378,
+          "MedianMs": 10.3781,
+          "P95Ms": 27.6816,
+          "P99Ms": 31.4231,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.2589,
+          "MedianMs": 7.9542,
+          "P95Ms": 14.7302,
+          "P99Ms": 16.1318,
+          "Samples": 1000
+        }
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Select-Pair2.json",
+        "Sha256": "2ae2430f67ec6f09f45f1f9ed75cab1c46ed389254e1ef3fd1d209a4f6462e8c",
+        "Bytes": 189852,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "ConnectionApi": "WinSockConnectSelect",
+        "Planned": 1000,
+        "Admitted": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "Connect": {
+          "MaxMs": 16.6159,
+          "MedianMs": 0.374,
+          "P95Ms": 16.2395,
+          "P99Ms": 16.5375,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.3879,
+          "MedianMs": 0.12,
+          "P95Ms": 0.1535,
+          "P99Ms": 0.1887,
+          "Samples": 1000
+        },
+        "EndToEnd": {
+          "MaxMs": 31.7521,
+          "MedianMs": 10.7128,
+          "P95Ms": 28.4841,
+          "P99Ms": 31.4164,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.2767,
+          "MedianMs": 8.1896,
+          "P95Ms": 15.1055,
+          "P99Ms": 16.0811,
+          "Samples": 1000
+        }
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Select-Pair3.json",
+        "Sha256": "eea8ba242eb870c0d0c998119193b970ae590aaa2b44e4ab7141b5a26531351a",
+        "Bytes": 189875,
+        "Passed": true,
+        "HostSha256": "2441a20bf04bc7b7cf5d4bb14713f5424b3a15707677f15fb460a5c0223d1637",
+        "RuntimeSha256": "c19c132cbc509efb0f31533ef6f03e0cbb7730ba6f44c6d175fb455b3bd33b59",
+        "ClientSha256": "46849cf0e41f89cf0bd01d9569adf291452dd17c467c3b968dd1fb1197d25772",
+        "ConnectionApi": "WinSockConnectSelect",
+        "Planned": 1000,
+        "Admitted": 1000,
+        "Failed": 0,
+        "Rejected": 0,
+        "Connect": {
+          "MaxMs": 16.6624,
+          "MedianMs": 0.4318,
+          "P95Ms": 16.261,
+          "P99Ms": 16.5465,
+          "Samples": 1000
+        },
+        "ConnectToBody": {
+          "MaxMs": 0.4471,
+          "MedianMs": 0.1152,
+          "P95Ms": 0.1521,
+          "P99Ms": 0.1832,
+          "Samples": 1000
+        },
+        "EndToEnd": {
+          "MaxMs": 31.9477,
+          "MedianMs": 11.3359,
+          "P95Ms": 28.9986,
+          "P99Ms": 30.6061,
+          "Samples": 1000
+        },
+        "Queue": {
+          "MaxMs": 16.2728,
+          "MedianMs": 8.0875,
+          "P95Ms": 15.112,
+          "P99Ms": 16.0105,
+          "Samples": 1000
+        }
+      }
+    ],
+    "Disposition": "Current exact V7 confirms connect/select tail; native scheduled latency differs from historical Python metric. Original +3.6092 ms remains unattributed."
+  },
+  "NativePresentation": {
+    "Qualified": false,
+    "Attempts": [
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/BaselineNativeCommand-Retry1.json",
+        "Sha256": "5220b7cc6e44a0ed77d115f11afb6a8cc133ea5bc8be16258e6192e796a6b29d",
+        "Bytes": 51093,
+        "Phase": "Baseline",
+        "Exit": 3221225794,
+        "Seconds": 0.5805156000133138,
+        "FilesUnchanged": true,
+        "FrozenFiles": 460,
+        "Profile": "Existing Stage2 prebuilt from recorded 10.0.201 build; self-contained .NET10.0.5; not V7/pinned source-build qualification"
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/BaselineNativeCommand-Retry2.json",
+        "Sha256": "f51679734b7b9b6c979ae6a6f48b109bade182603d8bc435f874924a04d061c6",
+        "Bytes": 51092,
+        "Phase": "Baseline",
+        "Exit": 3221226107,
+        "Seconds": 3.968850499979453,
+        "FilesUnchanged": true,
+        "FrozenFiles": 460,
+        "Profile": "Existing Stage2 prebuilt from recorded 10.0.201 build; self-contained .NET10.0.5; not V7/pinned source-build qualification"
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/BaselineNativeCommand.json",
+        "Sha256": "0e5493c0658cbcfe97231012fb412160a9041b003106be0fc0752b1baa9984f6",
+        "Bytes": 50815,
+        "Phase": "Baseline",
+        "Exit": 1,
+        "Seconds": 0.36629639999591745,
+        "FilesUnchanged": true,
+        "FrozenFiles": 460,
+        "Profile": "Existing Stage2 prebuilt from recorded 10.0.201 build; self-contained .NET10.0.5; not V7/pinned source-build qualification"
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CandidateNativeCommand-Retry1.json",
+        "Sha256": "8405550eed466a86022f6afe1e0ceb02153798e817294d2ea793c37215c74c6f",
+        "Bytes": 51094,
+        "Phase": "Candidate",
+        "Exit": 3221225794,
+        "Seconds": 0.5478295999928378,
+        "FilesUnchanged": true,
+        "FrozenFiles": 460,
+        "Profile": "Existing Stage2 prebuilt from recorded 10.0.201 build; self-contained .NET10.0.5; not V7/pinned source-build qualification"
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CandidateNativeCommand-Retry2.json",
+        "Sha256": "9ea33adfaba10d184117dcb226194b12b040c783d1977ee315b5b575554791a0",
+        "Bytes": 51094,
+        "Phase": "Candidate",
+        "Exit": 3221226107,
+        "Seconds": 3.2823564000136685,
+        "FilesUnchanged": true,
+        "FrozenFiles": 460,
+        "Profile": "Existing Stage2 prebuilt from recorded 10.0.201 build; self-contained .NET10.0.5; not V7/pinned source-build qualification"
+      },
+      {
+        "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CandidateNativeCommand.json",
+        "Sha256": "031d2605ecbc35abc1debf766a0dcfc85b76b7851d72d7b890449d62345dae42",
+        "Bytes": 50815,
+        "Phase": "Candidate",
+        "Exit": 1,
+        "Seconds": 0.3642493000079412,
+        "FilesUnchanged": true,
+        "FrozenFiles": 460,
+        "Profile": "Existing Stage2 prebuilt from recorded 10.0.201 build; self-contained .NET10.0.5; not V7/pinned source-build qualification"
+      }
+    ],
+    "SshExit": "0xc0000142 before XAML report",
+    "InteractiveExit": "0xc000027b in retained Microsoft.UI.Xaml.dll, both phases; no XAML report",
+    "CurrentUserTaskLaunch": {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeTaskLaunch.json",
+      "Sha256": "ca52300127b37930090dd59a3f84e20be7f0b08f1df9d0e9479d7c260955436c",
+      "Bytes": 2099
+    },
+    "Cleanup": {
+      "Removed": true,
+      "Task": "Codex-LUIAppearance-Physical-20261208"
+    },
+    "ApplicationEvents": {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/NativeApplicationEvents.json",
+      "Sha256": "f638783494a4d92e54b960fdf9b8861853765174083f208e266c6c5651c76388",
+      "Bytes": 1884
+    },
+    "V7Substituted": false,
+    "ManagedBuildProfile": "Historical prebuilt SDK10.0.201, self-contained .NET10.0.5 and WindowsAppSDK, not pinned-source rebuild",
+    "FullSourceBuildRequirement": "SDK10.0.402 remains separate; not prerequisite of attempted prebuilt execution",
+    "FollowUpDiagnostic": {
+      "State": "PreparedNotExecuted",
+      "AdmissionDeniedBy": {
+        "Generation": 1014,
+        "Owner": "EngineIntegration1"
+      },
+      "Scope": "One frozen-baseline startup debugger capture on existing approved interactive-parent/private desktop",
+      "NoQueuedSlotReservation": true,
+      "CoordinationReview": {
+        "State": "StoppedByAutomaticReview",
+        "ThreadId": "01a25536-a875-7f52-afbf-3680c353d95d",
+        "Reason": "Content flagged for possible cybersecurity risk",
+        "DebuggerDiagnosticExecuted": false,
+        "RetriedOrBypassed": false
+      }
+    }
+  },
+  "AuthorizedChanges": {
+    "TemporaryFirewallRule": {
+      "Exit": 0,
+      "Stdout": "{\n    \"Name\":  \"Codex-LUIV7-Fiber-Qualification-20261208\",\n    \"Enabled\":  1,\n    \"Direction\":  1,\n    \"Action\":  2,\n    \"Profile\":  4\n}\n",
+      "Stderr": "",
+      "UserAuthorized": true
+    },
+    "FirewallCleanup": {
+      "Removed": true,
+      "Absent": true,
+      "Name": "Codex-LUIV7-Fiber-Qualification-20261208"
+    },
+    "TemporaryNativeTask": true,
+    "RoutineReversibleQualificationAuthorizedByUser": true,
+    "Reboot": false,
+    "MachineWideRuntimeOrToolchainInstalled": false
+  },
+  "Deployment": {
+    "Choice": "Continue current-user tests; keep deployment gates open",
+    "WindowsIdentity": "HOSTPC\\host",
+    "ScmQualified": false,
+    "MissingSelection": [
+      "Intended deployment host",
+      "Account/logon/profile",
+      "Service name and startup policy",
+      "Credential source/provisioning/rotation authority"
+    ],
+    "NoNewAccountOrPersistentService": true
+  },
+  "GatePromotions": [],
+  "Remaining": [
+    "Native startup diagnosis and usable frozen presentation pairing, followed by required WinUI matrix",
+    "Native GTK/Linux evidence and retained tail gate",
+    "Historical p95 absolute regression attribution",
+    "Full bounded DX/CLI SDK completion and LUI-01/02 review before M-01",
+    "Actual deployment identity/provisioning; no SCM/boot/logout claim",
+    "Human AT, physical display/DPI/input evidence and any still-uncovered support profiles"
+  ],
+  "RawEvidence": [
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Attempt0-NetworkClient.json",
+      "Sha256": "051a73583f9564795aef104b2be3024783d0df9a150b8b547cf5c17d09a868b4",
+      "Bytes": 219
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Attempt0-NetworkClient.rows.json",
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "Bytes": 2
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Attempt1-NetworkClient.json",
+      "Sha256": "6f271860ca78d0c39f9807e470a44e5afe30a23bd6b3c3673d2e9622720ad5e1",
+      "Bytes": 334
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Attempt1-NetworkClient.rows.json",
+      "Sha256": "c2df1fb524f55992095ee0439c334b0fbb12970897a107c44ad1244f19d555b5",
+      "Bytes": 40395
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/FirewallCreate-Retry1.json",
+      "Sha256": "ffe43703f98860f5c8cb95297e6b7563bebf18368d9728140e6ea2f875d32a7e",
+      "Bytes": 234
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/NativeApplicationEvents.json",
+      "Sha256": "f638783494a4d92e54b960fdf9b8861853765174083f208e266c6c5651c76388",
+      "Bytes": 1884
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/NetworkClient.json",
+      "Sha256": "3b1f87fbb9c61e567304e0ff154d0851483214146b1fad2c2ac865cb299c99d2",
+      "Bytes": 1047
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/NetworkClient.rows.json",
+      "Sha256": "156fecd1cc8855a2644c599a4cca2f0a7fdbef260eb2f7b93d3e5ad744300171",
+      "Bytes": 40401
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Release.json",
+      "Sha256": "3e962be6610440e5c8a11ce755181271069b5c3840477319150fec066d88d8d4",
+      "Bytes": 300
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/BaselineNativeCommand-Retry1.json",
+      "Sha256": "5220b7cc6e44a0ed77d115f11afb6a8cc133ea5bc8be16258e6192e796a6b29d",
+      "Bytes": 51093
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/BaselineNativeCommand-Retry2.json",
+      "Sha256": "f51679734b7b9b6c979ae6a6f48b109bade182603d8bc435f874924a04d061c6",
+      "Bytes": 51092
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/BaselineNativeCommand.json",
+      "Sha256": "0e5493c0658cbcfe97231012fb412160a9041b003106be0fc0752b1baa9984f6",
+      "Bytes": 50815
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CandidateNativeCommand-Retry1.json",
+      "Sha256": "8405550eed466a86022f6afe1e0ceb02153798e817294d2ea793c37215c74c6f",
+      "Bytes": 51094
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CandidateNativeCommand-Retry2.json",
+      "Sha256": "9ea33adfaba10d184117dcb226194b12b040c783d1977ee315b5b575554791a0",
+      "Bytes": 51094
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CandidateNativeCommand.json",
+      "Sha256": "031d2605ecbc35abc1debf766a0dcfc85b76b7851d72d7b890449d62345dae42",
+      "Bytes": 50815
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Closeout.json",
+      "Sha256": "093be80ced1e7b8c81a6671687805c214cf8ff81faf17e160eb96f5d7597627b",
+      "Bytes": 175
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/CurrentUserLifecycle.json",
+      "Sha256": "f215b6b0441ccac111fe2d352c73f2fc2cc7480edbc025eec99c46ae11b70add",
+      "Bytes": 985
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/FirewallCleanup.json",
+      "Sha256": "0b55063c3bf6027abbacd2d531d04554351f020d70782e58f60c14035eab9161",
+      "Bytes": 108
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry1/Baseline/Process.json",
+      "Sha256": "45dd91a13939236ec978d90191bdd1ef5875dbf577a65064822d25a6ed5a5ed4",
+      "Bytes": 114
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry1/Baseline/Report.json",
+      "Sha256": "ec14bd3c2f70678eb25850b6a4e937a899064d98ab5475d49d7162291dffaaf6",
+      "Bytes": 79
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry1/Candidate/Process.json",
+      "Sha256": "45dd91a13939236ec978d90191bdd1ef5875dbf577a65064822d25a6ed5a5ed4",
+      "Bytes": 114
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry1/Candidate/Report.json",
+      "Sha256": "ec14bd3c2f70678eb25850b6a4e937a899064d98ab5475d49d7162291dffaaf6",
+      "Bytes": 79
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry2/Baseline/Process.json",
+      "Sha256": "8e5677a347578c3a8a47d82f1b5cd55992a2ea0f2b368b89ac16a94fdee13972",
+      "Bytes": 114
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry2/Baseline/Report.json",
+      "Sha256": "100ab68db5434a8a828f66e8583b9d05d2af6de088c618b16a9edf85a6cdc18a",
+      "Bytes": 79
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry2/Candidate/Process.json",
+      "Sha256": "8e5677a347578c3a8a47d82f1b5cd55992a2ea0f2b368b89ac16a94fdee13972",
+      "Bytes": 114
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeRetry2/Candidate/Report.json",
+      "Sha256": "100ab68db5434a8a828f66e8583b9d05d2af6de088c618b16a9edf85a6cdc18a",
+      "Bytes": 79
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeTask.stderr",
+      "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Bytes": 0
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeTask.stdout",
+      "Sha256": "574a897ea7a9dbc5109bea69a55effe74345989b6a78ccecc592c245ef5182d4",
+      "Bytes": 148
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeTaskChild.json",
+      "Sha256": "d01cb135114cef85c208a53d32439db2c679fc2e05bb1362375c994e2a09b398",
+      "Bytes": 93
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeTaskCleanup.json",
+      "Sha256": "c517bee1ff2039ea2ee7f6950d776bec3b9cadfb3a808124f9cfb0b9b78e2d44",
+      "Bytes": 83
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NativeTaskLaunch.json",
+      "Sha256": "ca52300127b37930090dd59a3f84e20be7f0b08f1df9d0e9479d7c260955436c",
+      "Bytes": 2099
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkApp/lui.json",
+      "Sha256": "091408c35446e3f3b0f7655ac52aa987376e1bc34650a13c3190c797e6bf115e",
+      "Bytes": 485
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkApp/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkApp/Src/Main.luau",
+      "Sha256": "d7a932a7c94d24bde7657f095909f8427fa3cff2c79b5db2ff2dc54f00c89ddc",
+      "Bytes": 1854
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkRetry1/NetworkApp/lui.json",
+      "Sha256": "091408c35446e3f3b0f7655ac52aa987376e1bc34650a13c3190c797e6bf115e",
+      "Bytes": 485
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkRetry1/NetworkApp/Service.json",
+      "Sha256": "80b7601343258f8fde519e13aa542ba9ff3ad0517174e94839778c91d3fea77f",
+      "Bytes": 395
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkRetry1/NetworkApp/Src/Main.luau",
+      "Sha256": "d7a932a7c94d24bde7657f095909f8427fa3cff2c79b5db2ff2dc54f00c89ddc",
+      "Bytes": 1854
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkRetry1/NetworkServer.stderr",
+      "Sha256": "b276a2d4ebdbcc9dc56d4d800acfb1fbf4690d1fc227c3fda4649af08dd0ec5e",
+      "Bytes": 9688
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkRetry1/NetworkServer.stdout",
+      "Sha256": "ffac309f86c9927159f8199b740a33f9fbc1d48bce11dd78fa6a765236a53b8f",
+      "Bytes": 125
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkRetry1/NetworkServerResult.json",
+      "Sha256": "4b0313f980e65e28e0fd65d2ea33feafbda4d66a05ef566e9b330d6d8ed54900",
+      "Bytes": 318
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkRetry1/NetworkServerStarted.json",
+      "Sha256": "b52d1eff4debd1e56e0c4f27c8bdc6796cc09e3218b6546014422511986769dd",
+      "Bytes": 701
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkServer.stderr",
+      "Sha256": "d5024bf25a3d4fd37549f3b5dfab1e95fd79e6a9756544b850b74ba6dfe7c575",
+      "Bytes": 9205
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkServer.stdout",
+      "Sha256": "ffac309f86c9927159f8199b740a33f9fbc1d48bce11dd78fa6a765236a53b8f",
+      "Bytes": 125
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkServerResult.json",
+      "Sha256": "37529dad856c4245716c9b523a9b96d02b82e2784bd1b65caa192526f77fb7e0",
+      "Bytes": 318
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/NetworkServerStarted.json",
+      "Sha256": "0997c62a094de21bdaf2b1248e43a0630ac50f3504a70e9448fad325a571d8ed",
+      "Bytes": 686
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Async-Pair1.json",
+      "Sha256": "b9a6b7f7e43c52fa71ff834225efad7a664b8b8e32a754a27832a7511518599a",
+      "Bytes": 189407
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Async-Pair2.json",
+      "Sha256": "83097c775a1509f6d569694b39799ec3ecf0c1867f2cfed9cd62a18227e4360a",
+      "Bytes": 189453
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Async-Pair3.json",
+      "Sha256": "cf99aecd33a4028346a86c29d2b5b57dd447b9dfa09ccb1ade51a7af8f145e3c",
+      "Bytes": 189448
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Select-Pair1.json",
+      "Sha256": "f3a056c39b2664a55612c66927db24abfca8fd2a742b9e0a67297e166615805c",
+      "Bytes": 189773
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Select-Pair2.json",
+      "Sha256": "2ae2430f67ec6f09f45f1f9ed75cab1c46ed389254e1ef3fd1d209a4f6462e8c",
+      "Bytes": 189852
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/C-Select-Pair3.json",
+      "Sha256": "eea8ba242eb870c0d0c998119193b970ae590aaa2b44e4ab7141b5a26531351a",
+      "Bytes": 189875
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Performance/Commands.json",
+      "Sha256": "2500b323f4688b7a471dd983bab3d71d728720d894d9e8b0b3f6335cf04cd50d",
+      "Bytes": 6639
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/PostgreSQLRecipient.json",
+      "Sha256": "e152963aee095dfa68ad9612ee0f7e148586488cf4bd360705fded842ba4a162",
+      "Bytes": 40956
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/Recipients.json",
+      "Sha256": "5e2a719cdb590f31a0b5316a81a22d380c3c35cab7fa2f067c6994b8b1fde073",
+      "Bytes": 11070
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Worker/ServiceRecipient.json",
+      "Sha256": "2c31c656e85f1e005337b1e450492bb35e296a9e71ff19e775e948abd49d95c0",
+      "Bytes": 38321
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalRecipientsWorker.py",
+      "Sha256": "76c9eaeca8d07cf75280ef01d31d30938f960fb419dd089c35ed93a4c01053f4",
+      "Bytes": 3330
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNativeLauncher.ps1",
+      "Sha256": "81545c5764b76493e1b73322599c563c8a8422f8ed4a4d3e404ab19378cfcebc",
+      "Bytes": 3561
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNativeWorker.py",
+      "Sha256": "54fdfe5ac9c91bf78723b27308b5c080e0e3be77c07aa3052c560a445380b739",
+      "Bytes": 1812
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNativeTask.ps1",
+      "Sha256": "0a7ef16c1fa30d6e8a7be97def746ab9f9dcc73b8401f200335f6cdc5a5317d2",
+      "Bytes": 3105
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNetworkWorker.py",
+      "Sha256": "9595dd7a868d45c0170bbe76ad258bd45da9eb2a6903429aa270ad4bfef17ab5",
+      "Bytes": 4327
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNetworkClient.py",
+      "Sha256": "4bca074bb8d9fe3f9a76a8479f0546ac215eafaedbce14ea26281e7a81bce0ae",
+      "Bytes": 4888
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalPerformanceWorker.py",
+      "Sha256": "8a017dc33a29bfa0a00dc0b7f14ea19d75375a297a4f344b2b182645e1bb59f1",
+      "Bytes": 1646
+    }
+  ],
+  "QualificationDrivers": [
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalRecipientsWorker.py",
+      "Sha256": "76c9eaeca8d07cf75280ef01d31d30938f960fb419dd089c35ed93a4c01053f4",
+      "Bytes": 3330
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNativeLauncher.ps1",
+      "Sha256": "81545c5764b76493e1b73322599c563c8a8422f8ed4a4d3e404ab19378cfcebc",
+      "Bytes": 3561
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNativeWorker.py",
+      "Sha256": "54fdfe5ac9c91bf78723b27308b5c080e0e3be77c07aa3052c560a445380b739",
+      "Bytes": 1812
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNativeTask.ps1",
+      "Sha256": "0a7ef16c1fa30d6e8a7be97def746ab9f9dcc73b8401f200335f6cdc5a5317d2",
+      "Bytes": 3105
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNetworkWorker.py",
+      "Sha256": "9595dd7a868d45c0170bbe76ad258bd45da9eb2a6903429aa270ad4bfef17ab5",
+      "Bytes": 4327
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalNetworkClient.py",
+      "Sha256": "4bca074bb8d9fe3f9a76a8479f0546ac215eafaedbce14ea26281e7a81bce0ae",
+      "Bytes": 4888
+    },
+    {
+      "Path": "build/infrastructure/PhysicalQualification/Batch1/Drivers/PhysicalPerformanceWorker.py",
+      "Sha256": "8a017dc33a29bfa0a00dc0b7f14ea19d75375a297a4f344b2b182645e1bb59f1",
+      "Bytes": 1646
+    }
+  ],
+  "KnownFixtureSetupFailures": [
+    {
+      "Case": "Inline SSH payload exceeded command-line limit",
+      "Disposition": "Transferred owned script bytes with existing SSH/tar instead; no application result inferred"
+    },
+    {
+      "Case": "File-based PowerShell launcher execution-policy rejection",
+      "Disposition": "Retained attempt; ordinary inline PowerShell commands used without changing execution policy"
+    },
+    {
+      "Case": "First firewall rule command used forward slashes",
+      "Disposition": "API rejected it before creation; identical approved target retried with Windows path separators"
+    },
+    {
+      "Case": "First direct-fiber client required EOF for unread TCP input at deliberate shutdown",
+      "Disposition": "Retained failure and full HTTP rows; stage-specific outcome now records reset or EOF only for deliberate shutdown, without relaxing ordinary echo or WebSocket close assertions"
+    }
+  ]
+}
