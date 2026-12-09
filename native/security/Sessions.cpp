@@ -4,13 +4,6 @@
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
 #include <openssl/rand.h>
-#if defined(_WIN32)
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
-#else
-#include <time.h>
-#endif
 
 namespace Lui::Security {
 namespace {
@@ -35,47 +28,14 @@ struct CandidateToken {
 };
 }
 
-bool ReadSystemTime(TimeSample& Output) noexcept {
-    Output={};
-#if defined(_WIN32)
-    FILETIME Raw{}; GetSystemTimePreciseAsFileTime(&Raw);
-    ULARGE_INTEGER Ticks{}; Ticks.LowPart=Raw.dwLowDateTime; Ticks.HighPart=Raw.dwHighDateTime;
-    constexpr uint64_t Epoch=116444736000000000ULL;
-    if(Ticks.QuadPart<Epoch)return false;
-    Output={static_cast<int64_t>((Ticks.QuadPart-Epoch)/10000),GetTickCount64()};
-    return true;
-#elif defined(__linux__)
-    timespec Utc{}, Elapsed{};
-    if(clock_gettime(CLOCK_REALTIME,&Utc) || clock_gettime(CLOCK_BOOTTIME,&Elapsed) ||
-       Utc.tv_sec<0 || Elapsed.tv_sec<0 || Utc.tv_sec>(std::numeric_limits<int64_t>::max()-999)/1000 ||
-       static_cast<uint64_t>(Elapsed.tv_sec)>(std::numeric_limits<uint64_t>::max()-999)/1000)return false;
-    Output={static_cast<int64_t>(Utc.tv_sec)*1000+Utc.tv_nsec/1000000,
-        static_cast<uint64_t>(Elapsed.tv_sec)*1000+static_cast<uint64_t>(Elapsed.tv_nsec)/1000000};
-    return true;
-#else
-    return false; // No silent fallback to a clock that might exclude suspend.
-#endif
-}
-
-SessionStore::SessionStore(TimeSource& Source, Limits Bounds):Source(Source),Bounds(Bounds) {
+SessionStore::SessionStore(TimeSource& Source, Limits Bounds):Clock(Source,Bounds.ClockDriftMs),Bounds(Bounds) {
     ValidLimits=Bounds.Sessions>0 && Bounds.Sessions<=4096 && Bounds.Handles>0 && Bounds.Handles<=16384 &&
         Bounds.LifetimeMs>0 && Bounds.LifetimeMs<=86400000 && Bounds.ClockDriftMs<=60000;
 }
 Status SessionStore::Now(TimeSample& Output) {
-    if(ClockFaulted)return Status::ClockUnavailable;
-    if(!Source.Read(Output) || Output.UtcMs<=0 ||
-       (HasAnchor && (Output.UtcMs<Previous.UtcMs || Output.ElapsedMs<Previous.ElapsedMs))) {
-        ClockFaulted=true; Sessions.clear(); Handles.clear(); return Status::ClockUnavailable;
-    }
-    if(HasAnchor) {
-        const auto UtcDelta=static_cast<uint64_t>(Output.UtcMs-Anchor.UtcMs);
-        const auto ElapsedDelta=Output.ElapsedMs-Anchor.ElapsedMs;
-        const auto Difference=UtcDelta>ElapsedDelta?UtcDelta-ElapsedDelta:ElapsedDelta-UtcDelta;
-        if(Difference>Bounds.ClockDriftMs) {
-            ClockFaulted=true; Sessions.clear(); Handles.clear(); return Status::ClockUnavailable;
-        }
-    } else { Anchor=Output; HasAnchor=true; }
-    Previous=Output; return Status::Ok;
+    const auto Result=Clock.Read(Output);
+    if(Result!=Status::Ok) { Sessions.clear(); Handles.clear(); }
+    return Result;
 }
 bool SessionStore::Expired(const Deadline& End, const TimeSample& Now) const {
     return Now.UtcMs>=End.UtcMs || Now.ElapsedMs>=End.ElapsedMs;
@@ -186,6 +146,6 @@ void SessionStore::Clear() {
     // A clock fault is terminal for this store; Clear must not restore admission.
 }
 Statistics SessionStore::GetStatistics() const {
-    std::lock_guard<std::mutex> Lock(Mutex); return {Sessions.size(),Handles.size(),ClockFaulted};
+    std::lock_guard<std::mutex> Lock(Mutex); return {Sessions.size(),Handles.size(),Clock.IsFaulted()};
 }
 }

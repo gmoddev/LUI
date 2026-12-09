@@ -23,14 +23,14 @@ jobs:
         shell: bash
         run: |
           if [ '${{ matrix.profile }}' = Sanitized ]; then
-            cmake -S native/security -B build/security -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined'
+            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined'
           else
-            cmake -S native/security -B build/security -DCMAKE_BUILD_TYPE=Release
+            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DCMAKE_BUILD_TYPE=Release
           fi
           { cmake --version; c++ --version; openssl version -a; dpkg-query -W libssl-dev libssl3t64; } > build/security/Environment.txt
           cat build/security/Environment.txt
           git rev-parse HEAD > build/security/Source.txt
-          sha256sum native/security/Sessions.h native/security/Sessions.cpp native/security/CMakeLists.txt tests/security/Sessions.cpp cmake/OpenSsl.cmake cmake/Dependencies.json > build/security/SourceSha256.txt
+          sha256sum native/security/*.h native/security/*.cpp native/security/CMakeLists.txt native/security/IdentityDependencies.json tests/security/*.cpp cmake/OpenSsl.cmake cmake/Dependencies.json third_party/licenses/JwtCpp.txt > build/security/SourceSha256.txt
       - name: Build and qualify
         shell: bash
         run: |

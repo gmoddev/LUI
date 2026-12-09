@@ -1,0 +1,7 @@
+{
+  "JwtVersion": "0.7.3",
+  "JwtRevision": "f573f993c9a85cd919a430a5a7a2b7bbb9036a93",
+  "JwtUrl": "https://codeload.github.com/Thalhammer/jwt-cpp/tar.gz/refs/tags/v0.7.3",
+  "JwtSha256": "d24f49f05e18f283935f511af0f62f73a042d512123a1865a8ce929f56a52735",
+  "License": "MIT; retained at third_party/licenses/JwtCpp.txt"
+}

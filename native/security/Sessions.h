@@ -1,4 +1,5 @@
 #pragma once
+#include "Time.h"
 #include <array>
 #include <cstdint>
 #include <map>
@@ -9,18 +10,6 @@
 // protocol or application permission engine. See docs/IDENTITY-SESSIONS.md.
 namespace Lui::Security {
 using Token = std::array<unsigned char,32>;
-enum class Status { Ok, InvalidInput, Denied, Capacity, ClockUnavailable, CryptoUnavailable };
-struct TimeSample { int64_t UtcMs=0; uint64_t ElapsedMs=0; };
-class TimeSource {
-public:
-    virtual ~TimeSource() = default;
-    // Fresh, bounded, noninteractive; false when required time health is unknown.
-    // ElapsedMs must include suspend. Source must outlive its SessionStore.
-    virtual bool Read(TimeSample& Output) noexcept = 0;
-};
-// OS observation only: does not establish synchronization/accuracy/time health.
-bool ReadSystemTime(TimeSample& Output) noexcept;
-
 struct Identity {
     std::string Provider, Issuer, Subject;
     int64_t ExpiresAtUtcMs=0;
@@ -56,10 +45,9 @@ private:
     struct Deadline { int64_t UtcMs; uint64_t ElapsedMs; };
     struct SessionRecord { Snapshot Value; Deadline End; };
     struct HandleRecord { Token Session; HandleBinding Binding; Deadline End; };
-    TimeSource& Source;
+    Detail::TimeGuard Clock;
     Limits Bounds;
-    bool ValidLimits=false, ClockFaulted=false, HasAnchor=false;
-    TimeSample Anchor{}, Previous{};
+    bool ValidLimits=false;
     mutable std::mutex Mutex;
     // SHA-256 digests only; bearer bytes are not retained in the registry.
     std::map<Token,SessionRecord> Sessions;
