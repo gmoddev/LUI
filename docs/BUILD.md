@@ -34,6 +34,14 @@ its bytes must match cmake/WindowsCppRuntime.json. The package includes those
 runtime DLLs and their Microsoft notices beside the executable.
 Run `Start-LUI.cmd` in the resulting folder. Select a fresh output path for each staging operation.
 
+WinUI construction commands that override the output directory must retain its
+terminal directory separator (for example `-o ./WinUI/`). The supported publish
+scripts normalize that path and inspect the generated application PRI for
+`App.xbf` and the self-contained WinUI theme resources. This is a source-packaging
+check using the Windows SDK's existing MakePri tool; it adds no SDK execution
+prerequisite. A successful compiler exit alone does not verify that resource
+index. See the [retained resource correction](NATIVE-WINUI-RESOURCE-CLOSURE.md).
+
 ## Linux headless
 
 Requirements: CMake 3.24+, a C++17 compiler, Git, OpenSSL 3 development files, .NET 10 and Node.js 24 for managed/editor tests. Python 3.12+ is used by qualification scripts and selected fixtures. Install the exact SDK/Node versions in global.json and .node-version; qualification rejects other versions.

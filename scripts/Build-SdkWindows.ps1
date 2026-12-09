@@ -26,13 +26,15 @@ foreach ($Part in @(
     @{ Project='tools/preview-host/Lui.PreviewHost.csproj'; Directory='Preview' },
     @{ Project='backends/winui3/Lui.WinUI.csproj'; Directory='Native' }
 )) {
+    $PartOutput = (Join-Path $Output $Part.Directory) + [IO.Path]::DirectorySeparatorChar
     # Keep SDK resources separate from ordinary builds. A reused framework-dependent
     # WinUI PRI can omit the self-contained theme resources despite a successful publish.
     & dotnet publish (Join-Path $Root $Part.Project) --configuration Release --runtime win-x64 --self-contained true --artifacts-path $ManagedBuild -m:2 `
         -p:Platform=x64 -p:LuiProductionPackage=true -p:WindowsAppSDKSelfContained=true `
         -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -p:DebugType=None -p:DebugSymbols=false `
-        "-p:LuiNativeDll=$(Join-Path $Native 'LuiRuntime.dll')" --output (Join-Path $Output $Part.Directory)
+        "-p:LuiNativeDll=$(Join-Path $Native 'LuiRuntime.dll')" --output $PartOutput
     if ($LASTEXITCODE -ne 0) { throw '[LUI:SDK] Managed publish failed; preserve partial output for diagnosis' }
+    if ($Part.Directory -eq 'Native') { & (Join-Path $Root 'scripts/Test-WinUIResources.ps1') -HostDirectory $PartOutput }
 }
 New-Item -ItemType Directory -Path (Join-Path $Output 'Tools') | Out-Null
 Copy-Item -LiteralPath (Join-Path $Native 'LuiTypeCheck.exe'),(Join-Path $Native 'LuiProjectTool.exe') -Destination (Join-Path $Output 'Tools')
