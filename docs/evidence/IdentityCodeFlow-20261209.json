@@ -1,0 +1,188 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "IS-02B optional managed desktop-host manual code-flow composition; native verifier via qualification-only local oracle",
+  "Baseline": "9dc835233d94f6476165d23c32837fc3364ec609",
+  "TestedSource": "b959719eb7e6f13abf7182843a97c0123bf9af96",
+  "Run": "https://github.com/gmoddev/LUI/actions/runs/48285451805",
+  "Result": "success",
+  "Profiles": [
+    "Managed Release + native Release, Ubuntu 24.04 x64",
+    "Managed Release + native ASan/UBSan, Ubuntu 24.04 x64"
+  ],
+  "Toolchain": {
+    "DotNetSdk": "10.0.402 (repository global.json)",
+    "TestRuntime": ".NET 10.0.16",
+    "RuntimeRollForward": "Disable",
+    "NativeCompiler": "GNU 13.3.0",
+    "CMake": "3.31.6",
+    "OpenSsl": "3.0.13-0ubuntu3.16",
+    "BuildParallelism": 2
+  },
+  "Packages": [
+    {
+      "Name": "Duende.IdentityModel.OidcClient",
+      "Version": "7.1.1",
+      "License": "Apache-2.0",
+      "RepositoryRevision": "ab00474eb5311c3b4431b992e7296e779f5904aa",
+      "RawArchiveSha256": "47cac9437a7e533a497e3b644328d995962221f1b02381c2a94cd27814435ff0"
+    },
+    {
+      "Name": "Duende.IdentityModel",
+      "Version": "8.1.0",
+      "License": "Apache-2.0",
+      "RawArchiveSha256": "6f89a8c2f40a54f173a2c1d0503a9c9f3f9676ab4a0f1b89580460af8b99bad4"
+    },
+    {
+      "Name": "Microsoft.Extensions.Logging.Abstractions",
+      "Version": "10.0.13",
+      "License": "MIT",
+      "RawArchiveSha256": "8c09f4328a801716b8997707fb567013db193935b4ef9e69897c83dc9c56c8b1"
+    },
+    {
+      "Name": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "Version": "10.0.13",
+      "License": "MIT",
+      "RawArchiveSha256": "676f9bb47a23af349f85b6f45f71d7a634db60a71b5c9f370d037215a8f3ac8c"
+    }
+  ],
+  "DependencyEvidence": {
+    "LockedRestore": true,
+    "CommittedLocksMatchedArtifacts": true,
+    "SourceMapping": "nuget.org only",
+    "NugetContentHashes": "Recorded by locked restore; not equated to raw archive hash schemes",
+    "OutputLicenseCopiesChecked": true
+  },
+  "ResultsPerProfile": {
+    "ManagedGroups": 19,
+    "ManagedAssertions": 202,
+    "ManagedNativeOwnedProcessesAtEnd": 0,
+    "ManagedEachCaseChecksOwnedProcessesZero": true,
+    "NativeSessionGroups": 20,
+    "NativeOidcGroups": 20,
+    "NativeRefusalProcesses": 2,
+    "NativeAssertions": 10755,
+    "SanitizerFindings": "None reported in native tests/oracle; no managed ASan or whole-runtime claim",
+    "NativeOracleCleanExitAndEmptyStderrRequired": true,
+    "UnexpectedFailures": 0
+  },
+  "Cohorts": [
+    {
+      "Source": "6579eb32a7caf421ff177dc40223c0d1fe37ef3a",
+      "Run": 48283356743,
+      "Result": "Exploratory functional pass, 19 groups/200 assertions; before strict native exit checks"
+    },
+    {
+      "Source": "81a6c27bc1e69ffb808250a2a4366c13a96bb0e6",
+      "Run": 48283553765,
+      "Result": "Pass with clean native oracle exit/diagnostic checks and shared disposal drain"
+    },
+    {
+      "Source": "2a17b53ae61c2f04cfc7af9f4cbc5f9dbc0c6383",
+      "Run": 48284520901,
+      "Result": "Locked restore and explicit test runtime pass"
+    },
+    {
+      "Source": "4471034410776cd95942f500d0392add3f602cac",
+      "Run": 48284875246,
+      "Result": "Pass with retired-flow reference release, 202 assertions"
+    },
+    {
+      "Source": "b959719eb7e6f13abf7182843a97c0123bf9af96",
+      "Run": 48285451805,
+      "Result": "Final pass; binary/runtimeconfig/license output hash capture"
+    }
+  ],
+  "SourceSha256": {
+    "native/security/Oidc.h": "4faf1294525511549a2c85610b4427c228bb451ff05744d40070549a2a7effcf",
+    "native/security/Sessions.h": "dfec03225195aec4dd9a0db81e12543a9dd7a88bacb98d623857f2851209b34e",
+    "native/security/Time.h": "a6f497b1eef794d5daeb66e3482d89d79c2f314a1459ebc520f8aeee013d9776",
+    "native/security/Oidc.cpp": "088288ca76b9340ab0012946991985dbedfc17b6a6fc3d6dc7240acc4fbd0771",
+    "native/security/Sessions.cpp": "47be5270d2d72cdcc0d0200035182fdba80b6e2ed2e13763ffb7e0ef83bea72a",
+    "native/security/Time.cpp": "ff02fc8a5a11135ac7744d27ffcbfa697298da92ce207f748e599d356caa3753",
+    "native/security/CMakeLists.txt": "10cfb8f911aa7349ca353cb800cbb6da14575ed82a68c1103df5513a0ed9b1bc",
+    "native/security/IdentityDependencies.json": "9cc33f035633591029870b2c9cf3b367a10ead64eba25a3f4b03b0b48fa24aea",
+    "tests/security/Oidc.cpp": "ef075fea80ccb9cd228a335c6c0ec28ed04bd1c0eea30814ca92f7919c954982",
+    "tests/security/OidcFlowOracle.cpp": "ac3a090886d9c0ff59b48a86b1b1aaeb0b4ec3b3bb031612998503321894bed6",
+    "tests/security/Sessions.cpp": "4c6d1ae012682a26f7f70eb4133eec55cfb37d26b62b55599f50bbf357de46a7",
+    "backends/managed/Identity/CodeFlow.cs": "78d536be6963b46fd87f32645a51bf6c6fee4015a312db45d1714ba3a14caf69",
+    "backends/managed/Identity/Identity.csproj": "3623a0bd0b63c4ea3c8a3bc1b6dbd76dc0862229f2050040b1f764895e2d1ac3",
+    "backends/managed/Identity/NuGet.Config": "f3e92825429f465c03e51046653fdc565cf21002dca977afbdab34ccf728d159",
+    "tests/identity-managed/Program.cs": "18978d67b26aa8c61dbeb133cb96f5cd35b15b553b5b347fa2aba5bcbcb6333e",
+    "tests/identity-managed/Identity.Tests.csproj": "fc256d5f2cc08c9b450d1143d198ae922b15b0e9c28c4d4f7bd95da35eb1b59b",
+    "cmake/OpenSsl.cmake": "e41e0685939367798a0311c374219ef8d3fb480abd2a6476146fbc949b4be0a5",
+    "cmake/Dependencies.json": "24022083c36d8145649f29a01f8cee98754dc912e1da56baed99500dae230799",
+    "third_party/licenses/JwtCpp.txt": "35c2d7d6824a1e1ed2b266ec334b7862726ae593855c3cfa68b952bb75f082c4",
+    "global.json": "81ae2087dbfb46027fd94748351fb4b1ab24145fbb52544a2822bf128e2e48f1",
+    "backends/managed/Identity/packages.lock.json": "ba22f0d3b92739b5a66511ce30eaac790aa94867f1d138fd1c45be2c67700eb4",
+    "tests/identity-managed/packages.lock.json": "b38236ff7c6d97f7c568a5530f3b34f132108aa655c957fa083feee35251e7a1"
+  },
+  "ArtifactSha256": {
+    "Release/Environment.txt": "7c76478327c1346fc413734914e24e9abfd7c8969333c41a48c339f478c3c2fa",
+    "Release/NativeQualification.xml": "96119f61b6fa782a1af7aa740ad1bdba04a4aec9bdc89289e88f4e5f4959999d",
+    "Release/NativeLastTest.txt": "07ce20d376da065be96f8f4003134e7edb23f931654f279f0575f857743ba87a",
+    "Release/ManagedQualification.json": "1d6d1be23ce87f83b22e09a7fe093274b822f13b18c40fb2d1b9460f928d5666",
+    "Release/ManagedArtifactSha256.txt": "8e5ce57a6d21ac16ce3987620acf41c94ecac3ea4ad81ae29d12f96e4e22f0ce",
+    "Sanitized/Environment.txt": "19cef55a54ed290620f9c8100984f503a73bfaf7b3cee108d1f46183c6228fe2",
+    "Sanitized/NativeQualification.xml": "d24bae97e418cdce664b2a69c384b54b415d997bcdaa56c9f4ce2c856ec3e3af",
+    "Sanitized/NativeLastTest.txt": "7e3297521dc8de5e3334cfb44a939cdbc0049e025e60738be149ae4a75be8218",
+    "Sanitized/ManagedQualification.json": "1d6d1be23ce87f83b22e09a7fe093274b822f13b18c40fb2d1b9460f928d5666",
+    "Sanitized/ManagedArtifactSha256.txt": "bb9ba923eabfcdb7508e1d5b2d7fb25ee6dfdb55a2b289233924757c24fa1acf"
+  },
+  "ExecutedArtifactSha256": {
+    "Release": {
+      "build/security/LuiOidcFlowOracle": "50b5e8cf2f259dd0e7c051411c17403d894c60007a4c6ea27b858a239f7f13d2",
+      "tests/identity-managed/bin/Release/net10.0/Lui.Identity.dll": "a2a722b9403f12e04ccba7026ffa04c3e211e09312db1c02c9d9a21f3b1445d6",
+      "tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.dll": "bed274e21dc65138ed1851e93762452ca654edeba07de564e34a30b785011aa8",
+      "tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.runtimeconfig.json": "3ccf3db99f596f5e1e73ac615bc8f8d4014fbe8fa873fc7c27b69529d709e103",
+      "tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DotNetExtensions.txt": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+      "tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DuendeFoss.txt": "3a074f07adba36ee9c76ec2c99ffa305ee86d9d3d98342c05806ec6ce67de6d1"
+    },
+    "Sanitized": {
+      "build/security/LuiOidcFlowOracle": "9eba6883c10b8c37d12b6fbfb6434a44469617abd9affa14aa695212b3fc8d98",
+      "tests/identity-managed/bin/Release/net10.0/Lui.Identity.dll": "a2a722b9403f12e04ccba7026ffa04c3e211e09312db1c02c9d9a21f3b1445d6",
+      "tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.dll": "bed274e21dc65138ed1851e93762452ca654edeba07de564e34a30b785011aa8",
+      "tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.runtimeconfig.json": "3ccf3db99f596f5e1e73ac615bc8f8d4014fbe8fa873fc7c27b69529d709e103",
+      "tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DotNetExtensions.txt": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+      "tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DuendeFoss.txt": "3a074f07adba36ee9c76ec2c99ffa305ee86d9d3d98342c05806ec6ce67de6d1"
+    }
+  },
+  "EvidenceVerification": {
+    "SourceBlobsComparedWithGitPin": true,
+    "NativeJUnitAndManagedNamedCasesChecked": true,
+    "ActualRuntimeChecked": true,
+    "LicenseOutputHashesComparedWithGit": true,
+    "RetainedReports": "IdentityCodeFlow-20261209",
+    "OriginalArtifacts": "build/identity-evidence/48285451805"
+  },
+  "Boundaries": {
+    "Flow": "In-memory synthetic provider; actual maintained state/PKCE client plus real native signature verifier",
+    "Identity": "Synthetic .invalid issuer, disposable in-memory RSA signing key; no real credentials",
+    "Transport": "No browser, callback listener, live TLS/IdP or production native/managed bridge",
+    "Authority": "Client-local composition only; no ID-token forwarding protocol or authoritative CAD intake",
+    "DeviceAndTime": "Supplied bindings and injected clocks; no attestation/deployed health evidence",
+    "RevocationAndCustody": "No external revocation or protected refresh-token/signing-secret consumer",
+    "UI": "No account switching, active-human or focus/accessibility claim",
+    "Performance": "No operational SLO, soak or resource sizing claim",
+    "Admission": "V7, native ABI, CAD source and all provisional gates unchanged",
+    "Agency": "Personnel approvals/configuration remain agency duties; software verification is not delegated away"
+  },
+  "NativeCadServerClrDependencyAdded": false,
+  "WinuiOrGtkSourceIntegrated": false,
+  "EnduranceOrPresentationAccess": false,
+  "PhysicalWorkerLeaseAcquired": false,
+  "OperationalAuthenticationOrDeploymentReady": false,
+  "CredentialIncident": "Kept separate; exposed value not accessed, reproduced, used or rotated",
+  "OriginalDownloadedArtifactSha256": {
+    "Release/Environment.txt": "7c76478327c1346fc413734914e24e9abfd7c8969333c41a48c339f478c3c2fa",
+    "Release/NativeQualification.xml": "96119f61b6fa782a1af7aa740ad1bdba04a4aec9bdc89289e88f4e5f4959999d",
+    "Release/NativeLastTest.txt": "07ce20d376da065be96f8f4003134e7edb23f931654f279f0575f857743ba87a",
+    "Release/ManagedQualification.json": "cc728de5926f326c973f304effa9d736bf0476d38db8d62a34de52aff767b764",
+    "Release/ManagedArtifactSha256.txt": "8e5ce57a6d21ac16ce3987620acf41c94ecac3ea4ad81ae29d12f96e4e22f0ce",
+    "Sanitized/Environment.txt": "19cef55a54ed290620f9c8100984f503a73bfaf7b3cee108d1f46183c6228fe2",
+    "Sanitized/NativeQualification.xml": "d24bae97e418cdce664b2a69c384b54b415d997bcdaa56c9f4ce2c856ec3e3af",
+    "Sanitized/NativeLastTest.txt": "7e3297521dc8de5e3334cfb44a939cdbc0049e025e60738be149ae4a75be8218",
+    "Sanitized/ManagedQualification.json": "cc728de5926f326c973f304effa9d736bf0476d38db8d62a34de52aff767b764",
+    "Sanitized/ManagedArtifactSha256.txt": "bb9ba923eabfcdb7508e1d5b2d7fb25ee6dfdb55a2b289233924757c24fa1acf"
+  },
+  "RetainedFormat": "ManagedQualification.json adds one terminal LF for repository text storage; original download/hash retained separately, byte difference and parsed JSON equality verified. Other retained reports are byte-identical."
+}

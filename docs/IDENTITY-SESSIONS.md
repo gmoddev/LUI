@@ -7,6 +7,8 @@ and the active CAD endurance fixture are unchanged.
 Actual focused results and limitations: [IS-01 qualification](IDENTITY-SESSIONS-QUALIFICATION.md).
 The successor [IS-02 evidence adapter](OIDC-EVIDENCE.md) selects the maintained
 native verifier; its own qualification is separate from the frozen IS-01 receipt.
+The [managed-host flow successor](IDENTITY-CODE-FLOW.md) qualifies bounded client
+composition, while the native authoritative server's complete intake remains open.
 
 ## Requirements and existing capabilities
 

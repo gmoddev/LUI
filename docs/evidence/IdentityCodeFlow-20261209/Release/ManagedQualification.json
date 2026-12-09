@@ -1,0 +1,105 @@
+{
+  "Passed": true,
+  "Cases": 19,
+  "Assertions": 202,
+  "NativeOwnedProcesses": 0,
+  "Framework": ".NET 10.0.16",
+  "Architecture": "X64",
+  "Results": [
+    {
+      "Name": "maintained PKCE/state flow into actual native evidence verifier",
+      "Passed": true,
+      "Assertions": 11
+    },
+    {
+      "Name": "wrong state burns attempt without token request",
+      "Passed": true,
+      "Assertions": 6
+    },
+    {
+      "Name": "exact callback origin port and path",
+      "Passed": true,
+      "Assertions": 17
+    },
+    {
+      "Name": "wrong recipient binding before code disclosure",
+      "Passed": true,
+      "Assertions": 5
+    },
+    {
+      "Name": "duplicate callback parameters and wrong response issuer",
+      "Passed": true,
+      "Assertions": 21
+    },
+    {
+      "Name": "provider rejection does not disclose descriptions",
+      "Passed": true,
+      "Assertions": 5
+    },
+    {
+      "Name": "cancellation before send",
+      "Passed": true,
+      "Assertions": 5
+    },
+    {
+      "Name": "in-flight cancellation reports uncertain redemption without retry",
+      "Passed": true,
+      "Assertions": 6
+    },
+    {
+      "Name": "concurrent disposal drains owned cancellation",
+      "Passed": true,
+      "Assertions": 7
+    },
+    {
+      "Name": "redirect and malformed token responses refused",
+      "Passed": true,
+      "Assertions": 37
+    },
+    {
+      "Name": "no identity token cannot become implicit success",
+      "Passed": true,
+      "Assertions": 10
+    },
+    {
+      "Name": "wrong signature and nonce fail in native authority",
+      "Passed": true,
+      "Assertions": 19
+    },
+    {
+      "Name": "native expiry after token response withholds evidence",
+      "Passed": true,
+      "Assertions": 10
+    },
+    {
+      "Name": "expired managed attempt refuses before send",
+      "Passed": true,
+      "Assertions": 5
+    },
+    {
+      "Name": "trust revision mismatch cannot reuse native evidence",
+      "Passed": true,
+      "Assertions": 10
+    },
+    {
+      "Name": "ambiguous network outcome is not retried",
+      "Passed": true,
+      "Assertions": 5
+    },
+    {
+      "Name": "concurrent callbacks have one code-redemption winner",
+      "Passed": true,
+      "Assertions": 10
+    },
+    {
+      "Name": "abandoned attempts retire native ownership",
+      "Passed": true,
+      "Assertions": 11
+    },
+    {
+      "Name": "invalid profile disposes transferred ownership",
+      "Passed": true,
+      "Assertions": 2
+    }
+  ]
+}

@@ -7,6 +7,8 @@ synthetic provider and the actual [IS-02A native verifier](OIDC-EVIDENCE.md) thr
 a **test-only** owned process oracle. That oracle is not a production IPC/authentication
 protocol, listener or alternate server implementation.
 
+Actual source-matched results: [IS-02B qualification](IDENTITY-CODE-FLOW-QUALIFICATION.md).
+
 ## Inspected options and selected boundary
 
 | Inspected option | Decision for this slice |
@@ -72,6 +74,10 @@ token. Even if the maintained library returns success without an ID token, the
 wrapper requires successful independent verification. A result has no CAD grants,
 agency linkage, eligibility, purpose, device attestation or disclosure authority.
 A workstation cannot send this record or a Boolean and become server-authorized.
+The local native-verifier fixture is not a standard or approved mechanism for
+forwarding desktop ID tokens to a CAD server. No proprietary token-exchange
+protocol is proposed. The authoritative server still needs its own reviewed
+standards-based relying-party/API-token profile and verified transport/intake.
 
 ## Enforced profile and truthful failures
 

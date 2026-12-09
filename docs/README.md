@@ -24,6 +24,7 @@ feature in this checkout exists in an older downloaded SDK.
 | Build a supervised headless service or use PostgreSQL | [Service runtime](SERVICE-RUNTIME.md), [implementation evidence](INFRASTRUCTURE-IMPLEMENTATION.md), [Service](../libraries/Service/README.md) and [PostgreSQL](../libraries/PostgreSQL/README.md) |
 | Review Development identity/session infrastructure | [Bounded implementation plan and host contract](IDENTITY-SESSIONS.md), [focused qualification and remaining gates](IDENTITY-SESSIONS-QUALIFICATION.md); no operational authentication or downstream admission implied |
 | Review Development OIDC evidence verification | [Pinned-key adapter contract](OIDC-EVIDENCE.md), [source-matched qualification and retained failures](OIDC-EVIDENCE-QUALIFICATION.md); complete login/device/transport qualification remains open |
+| Review Development managed-host code flow | [Maintained client and ownership contract](IDENTITY-CODE-FLOW.md), [native-verifier composition evidence](IDENTITY-CODE-FLOW-QUALIFICATION.md); no CAD server intake or deployment admission |
 
 Public Luau APIs and public integration interfaces serve different audiences.
 An opaque NativeHandle is an app-visible resource with a defined lifetime; it is

@@ -74,8 +74,10 @@ vulnerability claim. The later freshness tests have their own final source pin.
 IS-02B is a maintained complete authorization-code intake path for one declared
 provider profile: state/redirect/PKCE binding, approved token endpoint/metadata,
 ownership/cancellation and rotation/outage behavior. Nonce validation here does
-not implement that flow. Actual device/channel evidence, time-health acquisition,
-source revocation delivery and protected refresh/key consumers still require
+not implement that flow. The successor [managed-host composition](IDENTITY-CODE-FLOW-QUALIFICATION.md)
+now qualifies a bounded client-local path; authoritative server intake remains open.
+Actual device/channel evidence, time-health acquisition, source revocation delivery
+and protected refresh/key consumers still require
 reproducible profiles. No source selection or timestamp becomes trusted through a
 caller flag. Publisher trust remains separate from operator identity.
 

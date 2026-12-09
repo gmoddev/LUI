@@ -1,0 +1,6 @@
+9eba6883c10b8c37d12b6fbfb6434a44469617abd9affa14aa695212b3fc8d98  build/security/LuiOidcFlowOracle
+a2a722b9403f12e04ccba7026ffa04c3e211e09312db1c02c9d9a21f3b1445d6  tests/identity-managed/bin/Release/net10.0/Lui.Identity.dll
+bed274e21dc65138ed1851e93762452ca654edeba07de564e34a30b785011aa8  tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.dll
+3ccf3db99f596f5e1e73ac615bc8f8d4014fbe8fa873fc7c27b69529d709e103  tests/identity-managed/bin/Release/net10.0/Lui.Identity.Tests.runtimeconfig.json
+cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310  tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DotNetExtensions.txt
+3a074f07adba36ee9c76ec2c99ffa305ee86d9d3d98342c05806ec6ce67de6d1  tests/identity-managed/bin/Release/net10.0/THIRD-PARTY-LICENSES/DuendeFoss.txt
