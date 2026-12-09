@@ -19,23 +19,34 @@ jobs:
         profile: [Release, Sanitized]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: global.json
       - name: Configure
         shell: bash
         run: |
           if [ '${{ matrix.profile }}' = Sanitized ]; then
-            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined'
+            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_BUILD_IDENTITY_FLOW_ORACLE=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined'
           else
-            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DCMAKE_BUILD_TYPE=Release
+            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_BUILD_IDENTITY_FLOW_ORACLE=ON -DCMAKE_BUILD_TYPE=Release
           fi
           { cmake --version; c++ --version; openssl version -a; dpkg-query -W libssl-dev libssl3t64; } > build/security/Environment.txt
           cat build/security/Environment.txt
           git rev-parse HEAD > build/security/Source.txt
-          sha256sum native/security/*.h native/security/*.cpp native/security/CMakeLists.txt native/security/IdentityDependencies.json tests/security/*.cpp cmake/OpenSsl.cmake cmake/Dependencies.json third_party/licenses/JwtCpp.txt > build/security/SourceSha256.txt
+          sha256sum native/security/*.h native/security/*.cpp native/security/CMakeLists.txt native/security/IdentityDependencies.json tests/security/*.cpp backends/managed/Identity/*.cs backends/managed/Identity/*.csproj backends/managed/Identity/NuGet.Config tests/identity-managed/*.cs tests/identity-managed/*.csproj cmake/OpenSsl.cmake cmake/Dependencies.json third_party/licenses/JwtCpp.txt global.json > build/security/SourceSha256.txt
       - name: Build and qualify
         shell: bash
         run: |
           cmake --build build/security --parallel 2
           ctest --test-dir build/security --verbose --output-junit '${{ github.workspace }}/build/security/Qualification.xml'
+      - name: Qualify managed flow against native oracle
+        shell: bash
+        run: |
+          dotnet --version >> build/security/Environment.txt
+          dotnet restore tests/identity-managed/Identity.Tests.csproj --configfile backends/managed/Identity/NuGet.Config
+          dotnet run --no-restore --project tests/identity-managed/Identity.Tests.csproj --configuration Release -- '${{ github.workspace }}/build/security/LuiOidcFlowOracle' '${{ github.workspace }}/build/security/ManagedQualification.json'
+          cp backends/managed/Identity/packages.lock.json build/security/ManagedPackages.lock.json
+          cp tests/identity-managed/packages.lock.json build/security/ManagedTestPackages.lock.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -46,4 +57,7 @@ jobs:
             build/security/SourceSha256.txt
             build/security/Qualification.xml
             build/security/Testing/Temporary/LastTest.log
+            build/security/ManagedQualification.json
+            build/security/ManagedPackages.lock.json
+            build/security/ManagedTestPackages.lock.json
           retention-days: 90
