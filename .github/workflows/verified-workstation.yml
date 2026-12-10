@@ -8,6 +8,15 @@ jobs:
   linux-host:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres@sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3
+        env:
+          POSTGRES_PASSWORD: LUI_Qualification_Only
+          POSTGRES_DB: luiqualification
+        ports:
+          - 5432/tcp
+        options: --cpus 1 --memory 512m --pids-limit 128 --health-cmd pg_isready --health-interval 2s --health-timeout 2s --health-retries 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - name: Extract existing pinned private PostgreSQL dependency
@@ -24,7 +33,7 @@ jobs:
       - name: Build affected native products
         shell: bash
         run: |
-          cmake --build build/verified --parallel 2 --target LuiHeadlessHost LuiSchemaDump LuiTypeCheck LuiNativeServiceTests LuiNativeRuntimeTests LuiHttpTests LuiSecurityTests LuiAccessTokenTests LuiWorkstationTests LuiOidcTests
+          cmake --build build/verified --parallel 2 --target LuiHeadlessHost LuiSchemaDump LuiTypeCheck LuiProjectTool LuiNativeServiceTests LuiNativeRuntimeTests LuiHttpTests LuiSecurityTests LuiAccessTokenTests LuiWorkstationTests LuiOidcTests
       - name: Existing affected runtime regressions
         shell: bash
         run: |
@@ -34,6 +43,9 @@ jobs:
       - name: Actual synthetic workstation transport and release
         shell: bash
         run: python3 tests/workstation/Qualification.py "$PWD/build/verified/LuiHeadlessHost" "$PWD/build/verified/WorkstationQualification.json"
+      - name: Existing public PostgreSQL conformance and strict modules
+        shell: bash
+        run: python3 tests/postgresql/Qualification.py "$PWD/build/verified/LuiHeadlessHost" '${{ job.services.postgres.ports[5432] }}' "$PWD/build/verified/WorkstationPostgreSQL.json" "$PWD/build/verified/LuiTypeCheck" "$PWD/build/verified/LuiProjectTool"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

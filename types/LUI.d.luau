@@ -414,7 +414,6 @@ export type HttpRequestOptions = {
     Method: string?,
     Headers: {HttpHeader}?,
     Body: (string | buffer)?,
-    Release: NativeHandle?,
     TimeoutMs: number?,
     MaxResponseBytes: number?,
     CancellationToken: HttpCancellationToken?,
@@ -445,6 +444,7 @@ export type HttpReplyOptions = {
     StatusMessage: string?,
     Headers: {HttpHeader}?,
     Body: (string | buffer)?,
+    Release: NativeHandle?,
 }
 
 export type HttpRequest = {
@@ -466,6 +466,7 @@ export type HttpServer = {
     read BoundEndpoints: {NetworkEndpoint},
     read RouteWebSocket: (Self: HttpServer, Path: string, Handler: (Socket: WebSocket, Request: HttpRequest) -> (), Options: WebSocketServerOptions?) -> (),
     read Route: (Self: HttpServer, Method: string, Path: string, Handler: (Request: HttpRequest) -> HttpReplyOptions) -> (),
+    read RouteAsync: (Self: HttpServer, Method: string, Path: string, Handler: (Request: HttpRequest, Respond: (Reply: HttpReplyOptions) -> boolean) -> ()) -> (),
     read Start: (Self: HttpServer) -> (),
     read Close: (Self: HttpServer) -> (),
 }

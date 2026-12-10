@@ -452,7 +452,6 @@ Base: `Frame`. Creatable: `true`.
 - `Method`: `string?`
 - `Headers`: `{HttpHeader}?`
 - `Body`: `(string | buffer)?`
-- `Release`: `NativeHandle?`
 - `TimeoutMs`: `number?`
 - `MaxResponseBytes`: `number?`
 - `CancellationToken`: `HttpCancellationToken?`
@@ -483,6 +482,7 @@ Base: `Frame`. Creatable: `true`.
 - `StatusMessage`: `string?`
 - `Headers`: `{HttpHeader}?`
 - `Body`: `(string | buffer)?`
+- `Release`: `NativeHandle?`
 
 ### HttpRequest
 
@@ -504,6 +504,7 @@ Base: `Frame`. Creatable: `true`.
 - `BoundEndpoints`: `{NetworkEndpoint}`
 - `RouteWebSocket`: `(Self: HttpServer, Path: string, Handler: (Socket: WebSocket, Request: HttpRequest) -> (), Options: WebSocketServerOptions?) -> ()`
 - `Route`: `(Self: HttpServer, Method: string, Path: string, Handler: (Request: HttpRequest) -> HttpReplyOptions) -> ()`
+- `RouteAsync`: `(Self: HttpServer, Method: string, Path: string, Handler: (Request: HttpRequest, Respond: (Reply: HttpReplyOptions) -> boolean) -> ()) -> ()`
 - `Start`: `(Self: HttpServer) -> ()`
 - `Close`: `(Self: HttpServer) -> ()`
 

@@ -62,6 +62,7 @@ def Main():
     Build = Options.Build.resolve()
     Cache = (Build / "CMakeCache.txt").read_text()
     Enabled = bool(re.search(r"^LUI_POSTGRESQL:(?:BOOL|UNINITIALIZED)=ON$", Cache, re.M))
+    Workstation = bool(re.search(r"^LUI_BUILD_VERIFIED_WORKSTATION:(?:BOOL|UNINITIALIZED)=ON$", Cache, re.M))
     if Enabled != (Options.Flavor == "PostgreSQL"):
         Parser.error("Build flavor differs from requested capability")
     if Options.Output.exists():
@@ -108,12 +109,12 @@ def Main():
         shutil.copy2(Notice, Destination / "PostgreSQL.txt")
         if Windows:
             shutil.copy2(Dependency / "commandlinetools_3rd_party_licenses.txt", Destination / "PostgreSQLClientDependencies.txt")
-    for Name in ("Service", "Json", *(('PostgreSQL',) if Enabled else ())):
+    for Name in ("Service", "Json", *(('PostgreSQL',) if Enabled else ()), *(('Workstation',) if Workstation else ())):
         Source = Root / "libraries" / Name
         _, Modules = Libraries.GetFiles(Source)
         Destination = Sdk / "libraries" / Name
         Destination.mkdir(parents=True)
-        for File in ("Library.json", "README.md", *Modules, *(("Host.json",) if (Source / "Host.json").is_file() else ())):
+        for File in ("Library.json", "README.md", *Modules, *(File.name for File in sorted(Source.glob("Host*.json")))):
             shutil.copy2(Source / File, Destination / File)
     for Directory in ("types", "native/abi"):
         shutil.copytree(Root / Directory, Sdk / Directory)
@@ -145,6 +146,10 @@ def Main():
     shutil.copy2(Root / "examples/headless-websocket/Fixture.py", Destination)
     if Enabled:
         shutil.copytree(Root / "tests/postgresql", Sdk / "tests/postgresql", ignore=shutil.ignore_patterns("__pycache__"))
+    if Workstation:
+        shutil.copytree(Root / "tests/workstation", Sdk / "tests/workstation", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(Root / "docs/VERIFIED-WORKSTATION.md", Sdk / "docs/VERIFIED-WORKSTATION.md")
+        shutil.copy2(Root / "third_party/licenses/JwtCpp.txt", Sdk / "THIRD-PARTY-LICENSES/JwtCpp.txt")
     (Sdk / "README.md").write_text(
         "# LUI service SDK milestone\n\nNative development capability artifact. Use the exact manifest digest and source pin. "
         "Run Native/" + Options.Target + "/LuiHeadlessHost directly. Full desktop SDK / LuiToolchain.json entry gates remain independent. "
@@ -153,6 +158,7 @@ def Main():
     Files = {File.relative_to(Sdk).as_posix(): Packager.Hash(File) for File in sorted(Sdk.rglob("*")) if File.is_file()}
     Manifest = {"SchemaVersion": 1, "Profile": "LUIServiceMilestoneV1", "BaseSdkVersion": "0.1.0-preview.3",
         "SourceRevision": Options.SourceRevision, "Target": Options.Target, "Flavor": Options.Flavor,
+        "VerifiedWorkstation": Workstation,
         "Admission": "Staged; qualification report must identify these exact bytes and permitted use",
         "Dependencies": DependencyRecord, "SourceInputs": SourceInventory, "Files": Files}
     ManifestPath = Sdk / "MilestoneManifest.json"

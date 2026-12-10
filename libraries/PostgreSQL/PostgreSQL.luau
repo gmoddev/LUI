@@ -30,7 +30,7 @@ local function QueryPacket(Sql: string, Parameters: {Parameter}): buffer
     assert(#Sql > 0 and #Sql <= 65536 and #Parameters <= 64, "[LUI:PostgreSQL] InvalidQuery")
     return Packet({Sql = Sql, Parameters = Json.Array(Parameters)})
 end
-local function WrapTransaction(Handle: NativeHandle): Transaction
+local function WrapTransaction(Handle: NativeHandle, ServiceName: string): Transaction
     local Owned: NativeHandle? = Handle
     local function Invoke(Method: string, Data: buffer, Complete: Completion, Terminal: boolean): NativeRequest
         local Current = assert(Owned, "[LUI:PostgreSQL] Closed")
@@ -46,7 +46,7 @@ local function WrapTransaction(Handle: NativeHandle): Transaction
             end
             Complete(Result, Error)
         end
-        local Native = app:GetService("PostgreSQL")
+        local Native = app:GetService(ServiceName)
         if Method == "TransactionQuery" then return Native:TransactionQuery(Data, Current, Finish)
         elseif Method == "Commit" then return Native:Commit(Data, Current, Finish)
         else return Native:Rollback(Data, Current, Finish) end
@@ -60,33 +60,36 @@ local function WrapTransaction(Handle: NativeHandle): Transaction
         Close = function(_Self: Transaction) local Current = Owned; Owned = nil; if Current then Current:Close() end end,
     }) :: Transaction
 end
-local function WrapPool(Handle: NativeHandle): Pool
+local function WrapPool(Handle: NativeHandle, ServiceName: string): Pool
     local Owned: NativeHandle? = Handle
     return table.freeze({
         Query = function(_Self: Pool, Sql: string, Parameters: {Parameter}, Complete: Completion): NativeRequest
-            return app:GetService("PostgreSQL"):Query(QueryPacket(Sql, Parameters), assert(Owned, "[LUI:PostgreSQL] Closed"), function(Bytes, _, Failure)
+            return app:GetService(ServiceName):Query(QueryPacket(Sql, Parameters), assert(Owned, "[LUI:PostgreSQL] Closed"), function(Bytes, _, Failure)
                 local Result, Error = Decode(Bytes, Failure); Complete(Result, Error)
             end)
         end,
         Begin = function(_Self: Pool, Options: {Isolation: string?, ReadOnly: boolean?}?, Complete: (Transaction?, any?, string?) -> ()): NativeRequest
-            return app:GetService("PostgreSQL"):Begin(Packet(Options or Json.Object({})), assert(Owned, "[LUI:PostgreSQL] Closed"), function(Bytes, Opened, Failure)
+            return app:GetService(ServiceName):Begin(Packet(Options or Json.Object({})), assert(Owned, "[LUI:PostgreSQL] Closed"), function(Bytes, Opened, Failure)
                 local Result, Error = Decode(Bytes, Failure)
-                if Result and Result.Ok and Opened then Complete(WrapTransaction(Opened), Result, nil)
+                if Result and Result.Ok and Opened then Complete(WrapTransaction(Opened, ServiceName), Result, nil)
                 else if Opened then Opened:Close() end; Complete(nil, Result, Error) end
             end)
         end,
         GetStats = function(_Self: Pool, Complete: Completion): NativeRequest
-            return app:GetService("PostgreSQL"):Stats(buffer.fromstring("{}"), assert(Owned, "[LUI:PostgreSQL] Closed"), function(Bytes, _, Failure)
+            return app:GetService(ServiceName):Stats(buffer.fromstring("{}"), assert(Owned, "[LUI:PostgreSQL] Closed"), function(Bytes, _, Failure)
                 local Result, Error = Decode(Bytes, Failure); Complete(Result, Error)
             end)
         end,
         Close = function(_Self: Pool) local Current = Owned; Owned = nil; if Current then Current:Close() end end,
     }) :: Pool
 end
-function PostgreSQL.Open(Profile: string, Complete: (Pool?, string?) -> ()): NativeRequest
-    return app:GetService("PostgreSQL"):OpenPool(Packet({Profile = Profile}), nil, function(Bytes, Opened, Failure)
+function PostgreSQL.Open(Profile: string, Complete: (Pool?, string?) -> (), CapturedServiceName: string?): NativeRequest
+    -- Trusted composition selects once. Pool/transaction methods retain this
+    -- provider; workstation JSON never chooses a service, profile or credential.
+    local ServiceName = CapturedServiceName or "PostgreSQL"
+    return app:GetService(ServiceName):OpenPool(Packet({Profile = Profile}), nil, function(Bytes, Opened, Failure)
         local Result, Error = Decode(Bytes, Failure)
-        if Result and Result.Ok and Opened then Complete(WrapPool(Opened), nil)
+        if Result and Result.Ok and Opened then Complete(WrapPool(Opened, ServiceName), nil)
         else if Opened then Opened:Close() end; Complete(nil, Error or "ProviderFailure") end
     end)
 end

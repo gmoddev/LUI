@@ -151,8 +151,10 @@ local function Handler(Request,Respond)
    W:ObserveRelease(Empty,Request.Context,function(Data,_Ignored,ObserveError)
     assert(not ObserveError)
     print('[LUI:WorkstationTest] Release '..buffer.tostring(Data))
-    Lease:Close();Request.Context:Close();if Change then Change:Close() end
-    S:Stop()
+    Lease:Close();print('[LUI:WorkstationTest] LeaseClosed')
+    Request.Context:Close();print('[LUI:WorkstationTest] ContextClosed')
+    if Change then Change:Close() end
+    S:Stop();print('[LUI:WorkstationTest] StopRequested')
    end)
    local function Send() assert(Respond({{Body='synthetic-protected-output',Release=Lease}})) end
    print('[LUI:WorkstationTest] Projected')
@@ -172,7 +174,7 @@ local function Handler(Request,Respond)
  end)
 end
 Server:RouteAsync('GET','/entries',Handler);Server:RouteAsync('POST','/note',Handler)
-S.Stopping:Connect(function() Server:Stop() end)
+S.Stopping:Connect(function() print('[LUI:WorkstationTest] Stopping');Server:Stop();print('[LUI:WorkstationTest] ServerStopped') end)
 Server:Start();S:Ready()
 """
 
