@@ -1,0 +1,11 @@
+{
+  "Run": "48545463210",
+  "SourceRevision": "bfb87b2c57c48f92ba9fa3f6d5b079fb893352cb",
+  "DownloadedReportSha256": "057677949851cdf4ea9c49321b7e7f476af295789e2ccaaa174ecdb38e220049",
+  "Acceptance": "Failed; no host or SDK qualification",
+  "Report": {
+    "Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD",
+    "Cases": [],
+    "ControlThreadRetired": true
+  }
+}

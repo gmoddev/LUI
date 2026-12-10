@@ -1,0 +1,36 @@
+{
+  "Run": "48545242996",
+  "SourceRevision": "036489f5b5034e6c37814017bb15dbe1a97100fb",
+  "DownloadedReportSha256": "bc73135a88f093bcd54a1d3b07acf8481091f9ad7efe9dfddb4c6df81ddeaf95",
+  "Acceptance": "Failed; no host or SDK qualification",
+  "Report": {
+    "Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD",
+    "Cases": [],
+    "FailedAttempt": {
+      "Name": "normal",
+      "HttpStatus": 200,
+      "ResponseSha256": "d2c83eaf8bd3198b3c5b2adbae2d79f650c28701dd184025541adc99de6a29ff",
+      "Exit": 1,
+      "OwnedCleanupRequired": false,
+      "ControlQueries": 3,
+      "NativeOutput": [
+        "{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Draining\"}\n",
+        "{\"Code\":\"DevelopmentRuntimeError\",\"Message\":\"[LUI:Diagnostics] OperationFailed\",\"System\":\"LUI:Headless\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"RuntimeFailed\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"ResourceSnapshot\",\"Exit\":1,\"TcpRetained\":0,\"TcpAdmitted\":0,\"HttpRetained\":0,\"HttpReservedBytes\":0,\"RejectedTcp\":0,\"RejectedHttp\":0,\"PendingOperations\":0}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"StoppedClean\"}\n",
+        "[LUI:Application] [LUI:WorkstationTest] Projected\n",
+        "[LUI:Application] [LUI:WorkstationTest] Release {\"BytesAdmitted\":87,\"Outcome\":\"Submitted\",\"RequestId\":\"75710c77-06b3-47b7-80ab-0222173c7b6d\"}\n",
+        "[LUI:Application] [LUI:WorkstationTest] LeaseClosed\n",
+        "[LUI:Application] [LUI:WorkstationTest] ContextClosed\n",
+        "[LUI:Application] [LUI:WorkstationTest] StopRequested\n",
+        "[LUI:Application] [LUI:WorkstationTest] Stopping\n",
+        "[LUI:Headless] Exit=1 NativeResources=0 HttpLiveBeforeShutdown=0 HttpReservedBeforeShutdown=0 HttpPeak=0 HttpPeakReserved=0\n"
+      ]
+    },
+    "ControlThreadRetired": true
+  }
+}

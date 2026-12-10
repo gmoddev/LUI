@@ -116,6 +116,8 @@ class Control(http.server.BaseHTTPRequestHandler):
         with Owner.Lock:
             Owner.Queries += 1
             Count, Mode = Owner.Queries, Owner.Mode
+            if Count>=3 and Owner.ReleaseMode:
+                Mode=Owner.ReleaseMode
         if Owner.PauseRelease and Count >= 3:
             time.sleep(0.08)
         Match = Values.get("token") == [Owner.Token] and Values.get("token_type_hint") == ["access_token"]
@@ -220,6 +222,7 @@ def Main():
                 with ControlServer.Lock:
                     ControlServer.Token, ControlServer.Claims, ControlServer.Mode, ControlServer.Queries = Wire, Claims, "active", 0
                     ControlServer.PauseRelease = Case == "queue"
+                    ControlServer.ReleaseMode = 'inactive' if Case=='revoked' else 'unavailable' if Case=='unavailable' else None
                 with socket.socket() as Probe:
                     Probe.bind(("127.0.0.1", 0))
                     Port = Probe.getsockname()[1]
@@ -268,29 +271,29 @@ def Main():
                     (Project/'profile.json').write_text(json.dumps(Profile))
                 Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000", "--diagnostics", "development",*Flags], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 Lines, Ready, DatabaseObserved = [], threading.Event(), threading.Event()
+                MonitorStop, Monitor = threading.Event(), None
                 def Collect():
                     for Line in Process.stdout:
                         Lines.append(Line)
                         if '"Code":"Ready"' in Line:
                             Ready.set()
-                        if "[LUI:WorkstationTest] Projected" in Line and Case in ("revoked", "unavailable"):
-                            with ControlServer.Lock:
-                                ControlServer.Mode = "inactive" if Case == "revoked" else "unavailable"
-                        if '[LUI:WorkstationTest] DatabaseWaiting' in Line:
-                            Until=time.monotonic()+1
-                            while time.monotonic()<Until:
-                                if Database.SQL("SELECT count(*) FROM pg_stat_activity WHERE application_name='LUIPostgreSQL' AND state='active' AND (query='SELECT pg_sleep(2)' OR query='COMMIT')")!='0':
-                                    DatabaseObserved.set()
-                                    if Case=='database-revoked':
-                                        with ControlServer.Lock:ControlServer.Mode='inactive'
-                                    break
-                                time.sleep(0.01)
                 Reader = threading.Thread(target=Collect)
                 Reader.start()
                 Body, Status = b"", None
                 try:
                     if not Ready.wait(5):
                         raise RuntimeError(f"[LUI:WorkstationFixture] {Case}: host not ready; exit={Process.poll()}; sanitized output=" + "".join(Lines))
+                    if IsDatabase and Case!='database':
+                        def ObserveDatabase():
+                            Until=time.monotonic()+5
+                            while not MonitorStop.is_set() and time.monotonic()<Until:
+                                if Database.SQL("SELECT count(*) FROM pg_stat_activity WHERE application_name='LUIPostgreSQL' AND state='active' AND (query='SELECT pg_sleep(2)' OR query='COMMIT')")!='0':
+                                    DatabaseObserved.set()
+                                    if Case=='database-revoked':
+                                        with ControlServer.Lock:ControlServer.Mode='inactive'
+                                    return
+                                MonitorStop.wait(0.01)
+                        Monitor=threading.Thread(target=ObserveDatabase);Monitor.start()
                     Client = ssl.create_default_context(cafile=str(Folder / "ca.pem"))
                     Client.load_cert_chain(Folder / ("other.pem" if Case == "device" else "device.pem"), Folder / ("other.key" if Case == "device" else "device.key"))
                     Connection = http.client.HTTPSConnection("localhost", Port, timeout=5, context=Client)
@@ -322,6 +325,9 @@ def Main():
                         if Case=='database-commit-expiry':assert 'UnknownCommit' in Output,(Case,Output)
                     Report["Cases"].append({"Name": Case, "Exit": Exit, "ProtectedOutput": not (Withheld or PreDenied), "ControlQueries": ControlServer.Queries, "NativeResources": 0,"ConfirmedDatabaseWait":DatabaseObserved.is_set()})
                 finally:
+                    MonitorStop.set()
+                    if Monitor:
+                        Monitor.join(timeout=3)
                     Forced = Process.poll() is None
                     if Process.poll() is None:
                         Process.terminate()
@@ -333,6 +339,7 @@ def Main():
                     Reader.join(timeout=2)
                     if not Report["Cases"] or Report["Cases"][-1]["Name"] != Case:
                         Report["FailedAttempt"] = {"Name":Case,"HttpStatus":Status,"ResponseSha256":hashlib.sha256(Body).hexdigest(),"Exit":Process.returncode,"OwnedCleanupRequired":Forced,"ControlQueries":ControlServer.Queries,"NativeOutput":Lines[-40:]}
+                    assert not Monitor or not Monitor.is_alive(),'Owned database observer did not retire'
             Report["Passed"] = True
         finally:
             ControlServer.shutdown()

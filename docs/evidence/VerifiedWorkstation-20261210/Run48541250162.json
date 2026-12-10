@@ -1,0 +1,30 @@
+{
+  "Run": "48541250162",
+  "SourceRevision": "d7bc50d97ae158e56714eb0260ddb79e731b002e",
+  "DownloadedReportSha256": "a32f2adb5b44c794287f740c773dac357a29b95814aa049ba1ffeacd65e9e10b",
+  "Acceptance": "Failed; no host or SDK qualification",
+  "Report": {
+    "Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD",
+    "Cases": [],
+    "FailedAttempt": {
+      "Name": "normal",
+      "HttpStatus": null,
+      "ResponseSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Exit": 1,
+      "OwnedCleanupRequired": true,
+      "ControlQueries": 1,
+      "NativeOutput": [
+        "{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}\n",
+        "[LUI:Workstation] RevocationSourceUnavailableOrDenied\n",
+        "{\"Code\":\"DevelopmentRuntimeError\",\"Message\":\"[LUI:Diagnostics] OperationFailed\",\"System\":\"LUI:Headless\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"RuntimeFailed\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"ResourceSnapshot\",\"Exit\":1,\"TcpRetained\":0,\"TcpAdmitted\":0,\"HttpRetained\":1,\"HttpReservedBytes\":2359296,\"RejectedTcp\":0,\"RejectedHttp\":0,\"PendingOperations\":0}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"StoppedClean\"}\n",
+        "[LUI:Headless] Exit=1 NativeResources=0 HttpLiveBeforeShutdown=0 HttpReservedBeforeShutdown=0 HttpPeak=0 HttpPeakReserved=0\n"
+      ]
+    },
+    "ControlThreadRetired": true
+  }
+}

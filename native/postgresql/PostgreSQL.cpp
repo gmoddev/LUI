@@ -201,7 +201,7 @@ template<typename EffectType>
 int Admit(const Work& Item,EffectType&& Effect) {
     int Result=0;
     if(Item.Admission) {
-        if(!Item.Permit || !Item.Admission->Admit(Item.Permit,Effect,Result))throw uint32_t(LUI_NATIVE_CAPABILITY_DENIED);
+        if(!Item.Permit || !Item.Admission->Admit(Item.Permit,[&]{Check(Item);return Effect();},Result))throw uint32_t(LUI_NATIVE_CAPABILITY_DENIED);
     } else Result=Effect();
     return Result;
 }

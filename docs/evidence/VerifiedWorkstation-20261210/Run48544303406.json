@@ -1,0 +1,32 @@
+{
+  "Run": "48544303406",
+  "SourceRevision": "416ef6e96aab7bb22c539006b3ddf0bd06189b88",
+  "DownloadedReportSha256": "df51ba88fa262b986ca33a3d9aaf512961736340e8ccb68d6e2b33d4429eab7f",
+  "Acceptance": "Failed; no host or SDK qualification",
+  "Report": {
+    "Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD",
+    "Cases": [],
+    "FailedAttempt": {
+      "Name": "normal",
+      "HttpStatus": 200,
+      "ResponseSha256": "d2c83eaf8bd3198b3c5b2adbae2d79f650c28701dd184025541adc99de6a29ff",
+      "Exit": 1,
+      "OwnedCleanupRequired": false,
+      "ControlQueries": 3,
+      "NativeOutput": [
+        "{\"System\":\"LUI:Service\",\"Code\":\"ResourceBudgetsAboveCompatibilityDefaults\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Starting\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Ready\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"Draining\"}\n",
+        "{\"Code\":\"DevelopmentRuntimeError\",\"Message\":\"[LUI:Diagnostics] OperationFailed\",\"System\":\"LUI:Headless\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"RuntimeFailed\"}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"ResourceSnapshot\",\"Exit\":1,\"TcpRetained\":0,\"TcpAdmitted\":0,\"HttpRetained\":0,\"HttpReservedBytes\":0,\"RejectedTcp\":0,\"RejectedHttp\":0,\"PendingOperations\":0}\n",
+        "{\"System\":\"LUI:Service\",\"Code\":\"StoppedClean\"}\n",
+        "[LUI:Application] [LUI:WorkstationTest] Projected\n",
+        "[LUI:Application] [LUI:WorkstationTest] Release {\"BytesAdmitted\":87,\"Outcome\":\"Submitted\",\"RequestId\":\"73b005d8-d9a2-482a-a55b-d37dd14ccd62\"}\n",
+        "[LUI:Headless] Exit=1 NativeResources=0 HttpLiveBeforeShutdown=0 HttpReservedBeforeShutdown=0 HttpPeak=0 HttpPeakReserved=0\n"
+      ]
+    },
+    "ControlThreadRetired": true
+  }
+}

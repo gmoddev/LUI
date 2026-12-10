@@ -65,6 +65,20 @@ jobs:
         run: |
           python3 scripts/Package-ServiceMilestone.py --build build/verified --output build/VerifiedWorkstationSdk --source-revision "$GITHUB_SHA" --target LinuxX64 --flavor PostgreSQL --dependency-root build/deps/PostgreSQL-18.7 > build/verified/WorkstationSdk.json
           ldd build/VerifiedWorkstationSdk/Native/LinuxX64/LuiHeadlessHost > build/verified/WorkstationSdkDependencies.txt
+      - name: Isolated prebuilt recipient with producer paths absent
+        if: ${{ success() && matrix.profile == 'Release' }}
+        shell: bash
+        run: |
+          sdk="$PWD/build/VerifiedWorkstationSdk"
+          mv build/verified build/verified-producer-sealed
+          mv build/deps/PostgreSQL-18.7 build/deps/PostgreSQL-18.7-producer-sealed
+          trap 'mv build/deps/PostgreSQL-18.7-producer-sealed build/deps/PostgreSQL-18.7; mv build/verified-producer-sealed build/verified' EXIT
+          export PATH=/usr/bin:/bin
+          export LD_LIBRARY_PATH="$sdk/Native/LinuxX64"
+          export PYTHONDONTWRITEBYTECODE=1
+          ldd "$sdk/Native/LinuxX64/LuiHeadlessHost" > build/verified-producer-sealed/WorkstationRecipientDependencies.txt
+          /usr/bin/python3 "$sdk/tests/workstation/Qualification.py" "$sdk/Native/LinuxX64/LuiHeadlessHost" "$PWD/build/verified-producer-sealed/WorkstationRecipient.json" "$sdk/Native/LinuxX64/LuiTypeCheck" '${{ job.services.postgres.ports[5432] }}' "$sdk/Native/LinuxX64"
+          /usr/bin/python3 -c 'import hashlib,json,pathlib; p=pathlib.Path("build/VerifiedWorkstationSdk"); m=json.loads((p/"MilestoneManifest.json").read_text()); assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==h for n,h in m["Files"].items()); print("[LUI:Workstation] Recipient manifest unchanged")'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
