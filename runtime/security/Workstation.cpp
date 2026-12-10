@@ -344,10 +344,10 @@ void Owner::Run() {
         uint32_t Code=0; Json Result; LuiNativeIdV2 Returned{};
         try {
             if(Item->Canceled)Code=LUI_NATIVE_CANCELED;
-            else if(!Introspect(*this,Item->Value,&Item->Canceled)) { Invalidate(*this,Item->Value); Code=LUI_NATIVE_CAPABILITY_DENIED; }
+            else if(!Introspect(*this,Item->Value,&Item->Canceled)) { std::fputs("[LUI:Workstation] RevocationSourceUnavailableOrDenied\n",stderr); Invalidate(*this,Item->Value); Code=LUI_NATIVE_CAPABILITY_DENIED; }
             else {
                 Result=Describe(*this,Item->Value);
-                if(Result.is_null())Code=LUI_NATIVE_CAPABILITY_DENIED;
+                if(Result.is_null()){std::fputs("[LUI:Workstation] ContextUnavailable\n",stderr);Code=LUI_NATIVE_CAPABILITY_DENIED;}
                 else if(Item->Method==1) {
                     auto Value=std::make_shared<Resource>(); Value->Kind=2; Value->OutputValue=std::make_shared<struct Output>(); Value->OutputValue->Request=Item->Value;
                     Gate.Synchronize([&]{Value->OutputValue->ProofGeneration=Item->Value->ProofGeneration;});
@@ -377,9 +377,9 @@ std::shared_ptr<Context> Capture(LuiRuntime* Runtime,std::shared_ptr<Lui::Tls::S
     }
     if(Token.empty())return {};
     std::unique_ptr<TlsPeer> Peer;
-    if(Owner->Trust->Capture(Transport->Socket.native_handle(),Peer)!=Status::Ok)return {};
+    if(Owner->Trust->Capture(Transport->Socket.native_handle(),Peer)!=Status::Ok){std::fputs("[LUI:Workstation] PeerRejected\n",stderr);return {};}
     auto Value=std::make_shared<Context>(); Value->OwnerRef=Owner; Value->Transport=std::move(Transport); Value->Peer=std::move(Peer);
-    if(Owner->Tokens->OpenCertificateBound(Token,Owner->Trust,Value->Peer,Owner->LifetimeMs,Value->Session)!=Status::Ok)return {};
+    if(Owner->Tokens->OpenCertificateBound(Token,Owner->Trust,Value->Peer,Owner->LifetimeMs,Value->Session)!=Status::Ok){std::fputs("[LUI:Workstation] AccessTokenRejected\n",stderr);return {};}
     Value->Binding={Owner->Profile.Audience,Value->Peer->GetCertificateThumbprint(),Value->Peer->GetChannelBinding()};
     Value->Token=std::move(Token); Value->RequestId=Identifier(); Value->SessionId=Identifier();
     const auto Decoded=jwt::decode<Lui::Security::Detail::Jwt::StrictTraits>(Value->Token);

@@ -234,13 +234,13 @@ def Main():
                                 ControlServer.Mode = "inactive" if Case == "revoked" else "unavailable"
                 Reader = threading.Thread(target=Collect)
                 Reader.start()
+                Body, Status = b"", None
                 try:
                     if not Ready.wait(5):
                         raise RuntimeError(f"[LUI:WorkstationFixture] {Case}: host not ready; exit={Process.poll()}; sanitized output=" + "".join(Lines))
                     Client = ssl.create_default_context(cafile=str(Folder / "ca.pem"))
                     Client.load_cert_chain(Folder / ("other.pem" if Case == "device" else "device.pem"), Folder / ("other.key" if Case == "device" else "device.key"))
                     Connection = http.client.HTTPSConnection("localhost", Port, timeout=5, context=Client)
-                    Body, Status = b"", None
                     try:
                         Connection.request("POST" if Case == "note" else "GET", "/note" if Case == "note" else "/entries", headers={"Authorization": "Bearer " + Wire})
                         Response = Connection.getresponse()
@@ -256,7 +256,7 @@ def Main():
                     elif Withheld:
                         assert b"synthetic-protected-output" not in Body and Status is None, Case
                     else:
-                        assert Status == 200 and Body == b"synthetic-protected-output", Case
+                        assert Status == 200 and Body == b"synthetic-protected-output", (Case,Status,hashlib.sha256(Body).hexdigest(),"".join(Lines))
                     Exit = Process.wait(timeout=5)
                     Reader.join(timeout=2)
                     Output = "".join(Lines)
@@ -265,6 +265,7 @@ def Main():
                         assert ('"Outcome":"Withheld"' if Withheld else '"Outcome":"Submitted"') in Output, (Case, Output)
                     Report["Cases"].append({"Name": Case, "Exit": Exit, "ProtectedOutput": not (Withheld or PreDenied), "ControlQueries": ControlServer.Queries, "NativeResources": 0})
                 finally:
+                    Forced = Process.poll() is None
                     if Process.poll() is None:
                         Process.terminate()
                         try:
@@ -273,6 +274,8 @@ def Main():
                             Process.kill()
                             Process.wait(timeout=3)
                     Reader.join(timeout=2)
+                    if not Report["Cases"] or Report["Cases"][-1]["Name"] != Case:
+                        Report["FailedAttempt"] = {"Name":Case,"HttpStatus":Status,"ResponseSha256":hashlib.sha256(Body).hexdigest(),"Exit":Process.returncode,"OwnedCleanupRequired":Forced,"ControlQueries":ControlServer.Queries,"NativeOutput":Lines[-40:]}
             Report["Passed"] = True
         finally:
             ControlServer.shutdown()
