@@ -1,0 +1,145 @@
+Start testing: Dec 10 10:36 UTC
+----------------------------------------------------------
+1/5 Testing: LuiSecurityTests
+1/5 Test: LuiSecurityTests
+Command: "/home/runner/work/LUI/LUI/build/security/LuiSecurityTests"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiSecurityTests" start time: Dec 10 10:36 UTC
+Output:
+----------------------------------------------------------
+[LUI:Security] Passed exact identity and recipient binding
+[LUI:Security] Passed input and lifetime bounds
+[LUI:Security] Passed exact expiry and after-wait check
+[LUI:Security] Passed identity expiry caps session and handle
+[LUI:Security] Passed elapsed deadline independently expires
+[LUI:Security] Passed resource purpose revision and session binding
+[LUI:Security] Passed handle expiry and reuse of bounded capacity
+[LUI:Security] Passed session capacity and expired pruning
+[LUI:Security] Passed local session revocation retires child handles
+[LUI:Security] Passed identity revocation preserves other issuer and provider
+[LUI:Security] Passed unavailable time fails closed and cannot be cleared away
+[LUI:Security] Passed UTC rollback elapsed rollback and forward discontinuity
+[LUI:Security] Passed clock drift is cumulative from anchor
+[LUI:Security] Passed deadline overflow and upper UTC boundary
+[LUI:Security] Passed restart invalidates retained tokens
+[LUI:Security] Passed real CSPRNG tokens unique in fixture sample
+[LUI:Security] Passed retirement independent of retained caller tokens
+[LUI:Security] Passed concurrent capacity bound
+[LUI:Security] Passed revocation versus validation serialization
+[LUI:Security] Passed system time observation smoke only
+[LUI:Security] Completed cases=20 assertions=10479; synthetic identity only
+<end of output>
+Test time =   0.39 sec
+----------------------------------------------------------
+Test Passed.
+"LuiSecurityTests" end time: Dec 10 10:36 UTC
+"LuiSecurityTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/5 Testing: LuiSecurityCryptoUnavailable
+2/5 Test: LuiSecurityCryptoUnavailable
+Command: "/home/runner/work/LUI/LUI/build/security/LuiSecurityTests" "--crypto-unavailable"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiSecurityCryptoUnavailable" start time: Dec 10 10:36 UTC
+Output:
+----------------------------------------------------------
+[LUI:Security] CryptoUnavailable passed; assertions=4
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"LuiSecurityCryptoUnavailable" end time: Dec 10 10:36 UTC
+"LuiSecurityCryptoUnavailable" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/5 Testing: LuiSecurityHashUnavailable
+3/5 Test: LuiSecurityHashUnavailable
+Command: "/home/runner/work/LUI/LUI/build/security/LuiSecurityTests" "--hash-unavailable"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiSecurityHashUnavailable" start time: Dec 10 10:36 UTC
+Output:
+----------------------------------------------------------
+[LUI:Security] HashUnavailable passed; assertions=6
+<end of output>
+Test time =   0.02 sec
+----------------------------------------------------------
+Test Passed.
+"LuiSecurityHashUnavailable" end time: Dec 10 10:36 UTC
+"LuiSecurityHashUnavailable" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: LuiAccessTokenTests
+4/5 Test: LuiAccessTokenTests
+Command: "/home/runner/work/LUI/LUI/build/security/LuiAccessTokenTests"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiAccessTokenTests" start time: Dec 10 10:36 UTC
+Output:
+----------------------------------------------------------
+[LUI:AccessTokens] Passed real access signature to private session reference and cleanup
+[LUI:AccessTokens] Passed explicit access media types and bounded audience arrays
+[LUI:AccessTokens] Passed ID token and other token-kind substitution denial
+[LUI:AccessTokens] Passed wrong issuer audience signature algorithm and trusted key
+[LUI:AccessTokens] Passed all RFC9068 mandatory claims required
+[LUI:AccessTokens] Passed date and string types and integer conversion bounds
+[LUI:AccessTokens] Passed strict expiration age lifetime and not-before
+[LUI:AccessTokens] Passed malformed audience arrays
+[LUI:AccessTokens] Passed duplicate keys nesting and UTF8 refusal
+[LUI:AccessTokens] Passed bounded compact encoding and no unsigned tokens
+[LUI:AccessTokens] Passed missing host time unavailable and terminal
+[LUI:AccessTokens] Passed post-signature expiry and clock failure
+[LUI:AccessTokens] Passed second fresh read at session creation
+[LUI:AccessTokens] Passed binding mismatch does not yield a snapshot
+[LUI:AccessTokens] Passed post-wait expiry and retained snapshot is no permit
+[LUI:AccessTokens] Passed validation clock failure clears records and cannot recover by flag
+[LUI:AccessTokens] Passed bearer reuse is not local revoke or JWT-ID replay protection
+[LUI:AccessTokens] Passed failure clears prior output and releases capacity
+[LUI:AccessTokens] Passed immutable trust and owner close invalidates outstanding references
+[LUI:AccessTokens] Passed trust expiry and local token age bound session lifetime
+[LUI:AccessTokens] Passed invalid profiles refuse without session allocation
+[LUI:AccessTokens] Passed actual concurrent capacity and local revocation ordering
+[LUI:AccessTokens] Completed cases=22 assertions=192; synthetic host inputs, no deployed resource server
+<end of output>
+Test time =   0.70 sec
+----------------------------------------------------------
+Test Passed.
+"LuiAccessTokenTests" end time: Dec 10 10:36 UTC
+"LuiAccessTokenTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: LuiOidcTests
+5/5 Test: LuiOidcTests
+Command: "/home/runner/work/LUI/LUI/build/security/LuiOidcTests"
+Directory: /home/runner/work/LUI/LUI/build/security
+"LuiOidcTests" start time: Dec 10 10:36 UTC
+Output:
+----------------------------------------------------------
+[LUI:Identity] Passed real signature and narrow evidence into existing sessions
+[LUI:Identity] Passed single use and nonce uniqueness
+[LUI:Identity] Passed rejection burns exchange and clears evidence
+[LUI:Identity] Passed wrong issuer client nonce subject and authorized party
+[LUI:Identity] Passed signature key id algorithm and token type
+[LUI:Identity] Passed required date claims type and conversion bounds
+[LUI:Identity] Passed strict expiry future dates and authentication freshness
+[LUI:Identity] Passed expiry during signature verification clock callback
+[LUI:Identity] Passed clock failure after signature and terminal fault
+[LUI:Identity] Passed single audience profile matching authorized party
+[LUI:Identity] Passed evidence age deadlines survive delayed session consumption
+[LUI:Identity] Passed duplicate keys and excessive nesting
+[LUI:Identity] Passed oversized invalid encoding and unsigned tokens
+[LUI:Identity] Passed exact audience device channel binding
+[LUI:Identity] Passed profile validation and no interactive private-key intake
+[LUI:Identity] Passed captured profile unaffected by caller mutation
+[LUI:Identity] Passed immutable profile rollover and expiry
+[LUI:Identity] Passed pending expiry close and destruction
+[LUI:Identity] Passed bounded pending capacity and abandoned retirement
+[LUI:Identity] Passed actual concurrent single-use completion
+[LUI:Identity] Completed cases=20 assertions=266; synthetic issuer, real signatures; no operational login
+<end of output>
+Test time =   0.71 sec
+----------------------------------------------------------
+Test Passed.
+"LuiOidcTests" end time: Dec 10 10:36 UTC
+"LuiOidcTests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 10 10:36 UTC

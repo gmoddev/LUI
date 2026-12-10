@@ -7,6 +7,9 @@ ID-token exchange or a protocol for forwarding desktop verification results.
 It changes neither frozen V7 nor CAD admission. No listener or headless-host
 integration is installed by this component.
 
+Actual results and pinned Development artifacts:
+[component qualification](ACCESS-TOKENS-QUALIFICATION.md).
+
 ## Implemented native boundary
 
 `native/security/AccessTokens.h` exposes trusted C++ host APIs only:

@@ -10,6 +10,12 @@ native verifier; its own qualification is separate from the frozen IS-01 receipt
 The [managed-host flow successor](IDENTITY-CODE-FLOW.md) qualifies bounded client
 composition, while the native authoritative server's complete intake remains open.
 
+The intended native service owner is now selected as an OAuth2 resource server.
+The separate [signed access-token/session component](ACCESS-TOKENS.md) has a
+[bounded Linux result](ACCESS-TOKENS-QUALIFICATION.md); actual host producers,
+runtime bridge/SDK and byte-release enforcement remain independent open gates.
+It does not reuse the desktop ID token as an API bearer or change frozen V7.
+
 ## Requirements and existing capabilities
 
 Primary downstream requirements: PSAP-CAD `fbcda97f5c2366f27cf9308e0d47dd40b8a3c6df`,

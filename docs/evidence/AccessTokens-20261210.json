@@ -1,0 +1,169 @@
+{
+  "SchemaVersion": 1,
+  "Scope": "Development trusted C++ resource-server signed JWT access-token verification and private local session ownership; no installed headless bridge",
+  "Baseline": "774978351fe1930954022ddbd2dc2c6e96b8d291",
+  "TestedSource": "32a60c98dda536bdef6a77c2b5b217bcb44ca14a",
+  "Run": "https://github.com/gmoddev/LUI/actions/runs/48526670093",
+  "Result": "success",
+  "Profiles": [
+    "Release, Ubuntu 24.04 x64",
+    "Debug with ASan/UBSan, Ubuntu 24.04 x64"
+  ],
+  "ResultsPerProfile": {
+    "NativeCTestProcesses": 5,
+    "AccessTokenGroups": 22,
+    "AccessTokenAssertions": 192,
+    "SessionGroups": 20,
+    "SessionAssertions": 10479,
+    "IdTokenGroups": 20,
+    "IdTokenAssertions": 266,
+    "CryptoRefusalAssertions": 10,
+    "NativeAssertions": 10947,
+    "ManagedGroups": 19,
+    "ManagedAssertions": 202,
+    "ManagedNativeOwnedProcessesAtExit": 0,
+    "UnexpectedFailures": 0,
+    "SanitizerScope": "No reported native ASan/UBSan finding in the exercised Sanitized fixtures; not TSan, full-runtime or operational qualification"
+  },
+  "Cohorts": [
+    {
+      "Source": "a13babae755a3f93e8548b61b8bbea40bfb4d3ab",
+      "Run": "https://github.com/gmoddev/LUI/actions/runs/48526410005",
+      "Result": "Both profiles pass, 20 access-token groups/180 assertions; prior to terminal-clock diagnostic coverage and component archive capture"
+    },
+    {
+      "Source": "32a60c98dda536bdef6a77c2b5b217bcb44ca14a",
+      "Run": "https://github.com/gmoddev/LUI/actions/runs/48526670093",
+      "Result": "Both profiles pass, 22 access-token groups/192 assertions; exact-source reports and Development component archives captured"
+    }
+  ],
+  "SourceSha256": {
+    "native/security/AccessTokens.h": "0a679dd4c6cd55f9955a076156c960b1d0f7ebb8814025fc56a0d551efe31f26",
+    "native/security/JwtValidation.h": "a4c983ebf058f46239b0244c1bd5aaae75c1fc14148aa7bc23792e81798f02d1",
+    "native/security/Oidc.h": "4faf1294525511549a2c85610b4427c228bb451ff05744d40070549a2a7effcf",
+    "native/security/Sessions.h": "dfec03225195aec4dd9a0db81e12543a9dd7a88bacb98d623857f2851209b34e",
+    "native/security/Time.h": "a6f497b1eef794d5daeb66e3482d89d79c2f314a1459ebc520f8aeee013d9776",
+    "native/security/AccessTokens.cpp": "9f2b4712529a7ba45ef46a461068aacccb233035ca0cc08512d13c4ed3f784af",
+    "native/security/Oidc.cpp": "64b2f3f4b8cccc0590635d63f478daa2365d6a8590377fdea1d2cee63ea2bd55",
+    "native/security/Sessions.cpp": "47be5270d2d72cdcc0d0200035182fdba80b6e2ed2e13763ffb7e0ef83bea72a",
+    "native/security/Time.cpp": "ff02fc8a5a11135ac7744d27ffcbfa697298da92ce207f748e599d356caa3753",
+    "native/security/CMakeLists.txt": "059de3c145caa2fd640a1937f2f0e70d620720f13669bf7705acc4c053f40150",
+    "native/security/IdentityDependencies.json": "9cc33f035633591029870b2c9cf3b367a10ead64eba25a3f4b03b0b48fa24aea",
+    "tests/security/AccessTokens.cpp": "b7ab290a78195c769d0c1986d3e962f57a943b0ef1e5dbefca9ebd094160ff5c",
+    "tests/security/Oidc.cpp": "ef075fea80ccb9cd228a335c6c0ec28ed04bd1c0eea30814ca92f7919c954982",
+    "tests/security/OidcFlowOracle.cpp": "ac3a090886d9c0ff59b48a86b1b1aaeb0b4ec3b3bb031612998503321894bed6",
+    "tests/security/Sessions.cpp": "4c6d1ae012682a26f7f70eb4133eec55cfb37d26b62b55599f50bbf357de46a7",
+    "backends/managed/Identity/CodeFlow.cs": "78d536be6963b46fd87f32645a51bf6c6fee4015a312db45d1714ba3a14caf69",
+    "backends/managed/Identity/Identity.csproj": "3623a0bd0b63c4ea3c8a3bc1b6dbd76dc0862229f2050040b1f764895e2d1ac3",
+    "backends/managed/Identity/NuGet.Config": "f3e92825429f465c03e51046653fdc565cf21002dca977afbdab34ccf728d159",
+    "tests/identity-managed/Program.cs": "18978d67b26aa8c61dbeb133cb96f5cd35b15b553b5b347fa2aba5bcbcb6333e",
+    "tests/identity-managed/Identity.Tests.csproj": "fc256d5f2cc08c9b450d1143d198ae922b15b0e9c28c4d4f7bd95da35eb1b59b",
+    "cmake/OpenSsl.cmake": "e41e0685939367798a0311c374219ef8d3fb480abd2a6476146fbc949b4be0a5",
+    "cmake/Dependencies.json": "24022083c36d8145649f29a01f8cee98754dc912e1da56baed99500dae230799",
+    "third_party/licenses/JwtCpp.txt": "35c2d7d6824a1e1ed2b266ec334b7862726ae593855c3cfa68b952bb75f082c4",
+    "global.json": "81ae2087dbfb46027fd94748351fb4b1ab24145fbb52544a2822bf128e2e48f1",
+    "backends/managed/Identity/packages.lock.json": "ba22f0d3b92739b5a66511ce30eaac790aa94867f1d138fd1c45be2c67700eb4",
+    "tests/identity-managed/packages.lock.json": "b38236ff7c6d97f7c568a5530f3b34f132108aa655c957fa083feee35251e7a1"
+  },
+  "Artifacts": {
+    "Release": {
+      "PackageFile": "build/identity-evidence/48526670093/IdentitySession-Release/AccessTokenComponent.tar.gz",
+      "PackageSha256": "4eb85d99f6f5ce7f49ee4c899e70f6d3b7f8c9b1e525dc2a21836297404efb55",
+      "PackageBytes": 178740,
+      "Reports": {
+        "Environment.txt": {
+          "OriginalSha256": "7c76478327c1346fc413734914e24e9abfd7c8969333c41a48c339f478c3c2fa",
+          "RetainedSha256": "7c76478327c1346fc413734914e24e9abfd7c8969333c41a48c339f478c3c2fa"
+        },
+        "Source.txt": {
+          "OriginalSha256": "20c995655a422c0a3bf15a40a23dff238703c09c191cb6dceba6962e35223929",
+          "RetainedSha256": "20c995655a422c0a3bf15a40a23dff238703c09c191cb6dceba6962e35223929"
+        },
+        "SourceSha256.txt": {
+          "OriginalSha256": "2a53c2ae28e601fefcca2a06a582d52d5da9720ac5abd163c98077d277e49852",
+          "RetainedSha256": "2a53c2ae28e601fefcca2a06a582d52d5da9720ac5abd163c98077d277e49852"
+        },
+        "Qualification.xml": {
+          "OriginalSha256": "26be266beef2f181fab6c96165e0ff660f7ae78ad5870e2d2c1b6506154df8a4",
+          "RetainedSha256": "26be266beef2f181fab6c96165e0ff660f7ae78ad5870e2d2c1b6506154df8a4"
+        },
+        "LastTest.txt": {
+          "OriginalSha256": "c8e2157dd0187194340d8ebea189ec982a1abf5acea21581ef0ab1998da4d65d",
+          "RetainedSha256": "c8e2157dd0187194340d8ebea189ec982a1abf5acea21581ef0ab1998da4d65d"
+        },
+        "ManagedQualification.json": {
+          "OriginalSha256": "cc728de5926f326c973f304effa9d736bf0476d38db8d62a34de52aff767b764",
+          "RetainedSha256": "1d6d1be23ce87f83b22e09a7fe093274b822f13b18c40fb2d1b9460f928d5666"
+        },
+        "AccessTokenArtifactSha256.txt": {
+          "OriginalSha256": "d6f0501249aa6960b283bea54a0bc7d36ff09760d69fd11fbc5663cb535efc2d",
+          "RetainedSha256": "d6f0501249aa6960b283bea54a0bc7d36ff09760d69fd11fbc5663cb535efc2d"
+        }
+      }
+    },
+    "Sanitized": {
+      "PackageFile": "build/identity-evidence/48526670093/IdentitySession-Sanitized/AccessTokenComponent.tar.gz",
+      "PackageSha256": "96cfbeeadf1abbe14421638a9a714991cb6d6b2885eab3b119dc99cfc4037d39",
+      "PackageBytes": 1973436,
+      "Reports": {
+        "Environment.txt": {
+          "OriginalSha256": "29c5bddbbc41a5eed7f3d11376d0acb3819730d3fdafab407bac75e9543ee249",
+          "RetainedSha256": "29c5bddbbc41a5eed7f3d11376d0acb3819730d3fdafab407bac75e9543ee249"
+        },
+        "Source.txt": {
+          "OriginalSha256": "20c995655a422c0a3bf15a40a23dff238703c09c191cb6dceba6962e35223929",
+          "RetainedSha256": "20c995655a422c0a3bf15a40a23dff238703c09c191cb6dceba6962e35223929"
+        },
+        "SourceSha256.txt": {
+          "OriginalSha256": "2a53c2ae28e601fefcca2a06a582d52d5da9720ac5abd163c98077d277e49852",
+          "RetainedSha256": "2a53c2ae28e601fefcca2a06a582d52d5da9720ac5abd163c98077d277e49852"
+        },
+        "Qualification.xml": {
+          "OriginalSha256": "da82405ac07865be4494635340bff307740f8e75f851dc4999e1dd62947ab081",
+          "RetainedSha256": "da82405ac07865be4494635340bff307740f8e75f851dc4999e1dd62947ab081"
+        },
+        "LastTest.txt": {
+          "OriginalSha256": "f700070a15d268c4ffc802dc995c4851368a029cf251753822afb3f513c9713f",
+          "RetainedSha256": "f700070a15d268c4ffc802dc995c4851368a029cf251753822afb3f513c9713f"
+        },
+        "ManagedQualification.json": {
+          "OriginalSha256": "cc728de5926f326c973f304effa9d736bf0476d38db8d62a34de52aff767b764",
+          "RetainedSha256": "1d6d1be23ce87f83b22e09a7fe093274b822f13b18c40fb2d1b9460f928d5666"
+        },
+        "AccessTokenArtifactSha256.txt": {
+          "OriginalSha256": "17ac586417d311856f6401125eab265590ec7b990ad9c499b9d754c4fd6d7554",
+          "RetainedSha256": "17ac586417d311856f6401125eab265590ec7b990ad9c499b9d754c4fd6d7554"
+        }
+      }
+    }
+  },
+  "Verification": {
+    "SourceHashesComparedToTestedGitBlobs": 26,
+    "ComponentManifestMembersCheckedPerProfile": 15,
+    "ComponentPublicHeadersMatchTestedGitBlobs": true,
+    "NestedSourceArchiveMatchesTestedGitBlobs": true,
+    "ArchiveSafety": "Regular files/directories only, no symlink/hardlink/absolute/traversal member",
+    "QualificationRawArtifacts": "build/identity-evidence/48526670093; GitHub artifact retention 90 days",
+    "RetainedReports": "docs/evidence/AccessTokens-20261210",
+    "TextStorage": "Only ManagedQualification.json receives a terminal LF where absent; original and retained hashes are distinct. Other report bytes unchanged."
+  },
+  "Boundaries": {
+    "Identity": "Real signatures with disposable synthetic RSA keys and .invalid issuer; sub may identify a client, not a human",
+    "HostFacts": "Injected synthetic binding/time; no actual device/channel evidence, time-health or external revocation delivery",
+    "Tokens": "Separate access-token rules; no desktop ID-token forwarding, token endpoint or live IdP",
+    "Session": "Local lifetime/revocation/ownership only; bearer reuse remains possible while valid; jti is not a replay cache",
+    "Transport": "No listener, public endpoint, TLS intake or final byte-admission fence",
+    "Runtime": "No LuiHeadlessHost linkage, public Luau/native ABI, installed SDK capability or consumer admission",
+    "Packaging": "Static Development component and exact source closure only; no independent recipient/operational package qualification",
+    "Windows": "No Windows/native presentation qualification inferred",
+    "V7": "Frozen V7 untouched; no private runtime modifications or repin",
+    "CAD": "No CAD source, ledger, admission or milestone promotion",
+    "Deployment": "No actual issuer/client registration, account mapping, custody, provisioning, service identity or operational qualification",
+    "Performance": "No latency, scaling, endurance or sizing claim",
+    "CredentialIncident": "Separate; exposed value not accessed, reproduced, used or rotated"
+  },
+  "PhysicalWorkerLeaseAcquired": false,
+  "CadOrPresentationFixturesAccessed": false,
+  "MachineWideChanges": false,
+  "OperationalAuthenticationOrDeploymentReady": false
+}
