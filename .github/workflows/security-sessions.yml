@@ -28,9 +28,9 @@ jobs:
         shell: bash
         run: |
           if [ '${{ matrix.profile }}' = Sanitized ]; then
-            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_BUILD_IDENTITY_FLOW_ORACLE=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined'
+            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_BUILD_ACCESS_TOKENS=ON -DLUI_BUILD_IDENTITY_FLOW_ORACLE=ON -DCMAKE_BUILD_TYPE=Debug '-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined'
           else
-            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_BUILD_IDENTITY_FLOW_ORACLE=ON -DCMAKE_BUILD_TYPE=Release
+            cmake -S native/security -B build/security -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_BUILD_ACCESS_TOKENS=ON -DLUI_BUILD_IDENTITY_FLOW_ORACLE=ON -DCMAKE_BUILD_TYPE=Release
           fi
           { cmake --version; c++ --version; openssl version -a; dpkg-query -W libssl-dev libssl3t64; } > build/security/Environment.txt
           cat build/security/Environment.txt
