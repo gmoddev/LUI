@@ -174,7 +174,7 @@ local function Handler(Request,Respond)
  end)
 end
 Server:RouteAsync('GET','/entries',Handler);Server:RouteAsync('POST','/note',Handler)
-S.Stopping:Connect(function() print('[LUI:WorkstationTest] Stopping');Server:Stop();print('[LUI:WorkstationTest] ServerStopped') end)
+S.Stopping:Connect(function() print('[LUI:WorkstationTest] Stopping');Server:Close();print('[LUI:WorkstationTest] ServerClosed') end)
 Server:Start();S:Ready()
 """
 
@@ -224,6 +224,9 @@ def Main():
                            "ControlCaFile": str(Folder / "ca.pem"), "ControlPkcs12File": str(Folder / "control.p12"), "ControlPassword": Password, "IntrospectionEndpoint": f"https://localhost:{ControlServer.server_port}/introspect", "ControlAddress": "127.0.0.1", "Routes": [{"Method": "GET", "Path": "/entries"}, {"Method": "POST", "Path": "/note"}]}
                 (Project / "profile.json").write_text(json.dumps(Profile))
                 (Project / "profile.json").chmod(0o600)
+                if len(sys.argv) > 3:
+                    Checked = subprocess.run([str(pathlib.Path(sys.argv[3]).resolve()), str(Root / "types/LUI.d.luau"), "--project", str(Project / "lui.json"), "--diagnostics", "development"], capture_output=True, text=True, timeout=15)
+                    assert Checked.returncode == 0, {"Name":Case,"Stage":"FixtureTypeCheck","Output":Checked.stdout + Checked.stderr}
                 Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000", "--diagnostics", "development"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 Lines, Ready = [], threading.Event()
                 def Collect():
