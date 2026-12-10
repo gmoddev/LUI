@@ -319,7 +319,13 @@ void Worker::Run() noexcept {
                 (!Owner->Queue.empty() && (Owner->Queue.front()->Canceled || Clock::now()>=Owner->Queue.front()->Deadline));};
             while(!Ready()) {
                 if(Owner->Queue.empty()) Owner->Changed.wait(Lock);
-                else Owner->Changed.wait_until(Lock,Owner->Queue.front()->Deadline);
+                else {
+                    // wait_until releases the mutex. Another executor may pop
+                    // and retire this Work before it returns; never borrow a
+                    // field from the queue across that unlocked interval.
+                    const auto Deadline=Owner->Queue.front()->Deadline;
+                    Owner->Changed.wait_until(Lock,Deadline);
+                }
             }
             if(Owner->Closed) break;
             if(Owner->PoolClosed && !Transaction && Exclusive.empty() && Owner->Queue.empty()) break;

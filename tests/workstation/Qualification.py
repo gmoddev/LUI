@@ -87,7 +87,7 @@ def Token(Folder, Case):
     Der = ssl.PEM_cert_to_DER_cert((Folder / "device.pem").read_text())
     Now = int(time.time())
     Claims = {"iss": "https://issuer.invalid", "aud": "https://resource.invalid", "sub": "synthetic-operator",
-              "client_id": "synthetic-client", "jti": "synthetic-token", "iat": Now, "exp": Now + (1 if Case == "expiry" else 120),
+              "client_id": "synthetic-client", "jti": "synthetic-token", "iat": Now, "exp": Now + (3 if Case == "expiry" else 120),
               "cnf": {"x5t#S256": Encode(hashlib.sha256(Der).digest())}}
     if Case == "issuer":
         Claims["iss"] = "https://wrong.invalid"
@@ -167,7 +167,7 @@ local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boole
    end
    print('[LUI:WorkstationTest] Projected')
    if '{Case}'=='revoked' or '{Case}'=='unavailable' then task.delay(0.15,Send)
-   elseif '{Case}'=='expiry' then task.delay(1.3,Send)
+   elseif '{Case}'=='expiry' then task.delay(3.2,Send)
    elseif '{Case}'=='authority' or '{Case}'=='rollback' then
     W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError)
      assert(Changed and not ChangeError);Change=Changed
@@ -222,9 +222,8 @@ def Main():
                 IsDatabase = Case.startswith('database')
                 Withheld = Case in ("missing-release", "revoked", "unavailable", "expiry", "authority", "rollback", "queue") or (IsDatabase and Case!='database')
                 PreDenied = Case in ("signature", "issuer", "audience", "device")
-                Wire, Claims = Token(Folder, Case)
                 with ControlServer.Lock:
-                    ControlServer.Token, ControlServer.Claims, ControlServer.Mode, ControlServer.Queries = Wire, Claims, "active", 0
+                    ControlServer.Token, ControlServer.Claims, ControlServer.Mode, ControlServer.Queries = '', {}, "active", 0
                     ControlServer.PauseRelease = Case == "queue"
                     ControlServer.ReleaseMode = 'inactive' if Case=='revoked' else 'unavailable' if Case=='unavailable' else None
                 with socket.socket() as Probe:
@@ -287,6 +286,12 @@ def Main():
                 try:
                     if not Ready.wait(5):
                         raise RuntimeError(f"[LUI:WorkstationFixture] {Case}: host not ready; exit={Process.poll()}; sanitized output=" + "".join(Lines))
+                    # Short-lived tokens begin after checker/host startup. The
+                    # actual Inspect/Capture must succeed before the delayed
+                    # release; expired intake never counts as this expiry proof.
+                    Wire,Claims=Token(Folder,Case)
+                    with ControlServer.Lock:
+                        ControlServer.Token,ControlServer.Claims=Wire,Claims
                     if IsDatabase and Case!='database':
                         def ObserveDatabase():
                             Until=time.monotonic()+5
