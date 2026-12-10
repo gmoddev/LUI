@@ -1,0 +1,153 @@
+{
+  "SchemaVersion": 1,
+  "Finding": "SDK-Workstation-InitializationEffect",
+  "Status": "Corrected public-wrapper producer qualification passed; CAD execution hold/admission transition is separately owned",
+  "SourceRevision": "23975fa16cd0d0ab1d27651403595cfc6cb90025",
+  "Run": 48651932889,
+  "RunUrl": "https://github.com/gmoddev/LUI/actions/runs/48651932889",
+  "Defect": "Workstation module performed app:GetService during require. Correct module purity guard rejected it; previous producer fixture used raw service and did not cover this public wrapper.",
+  "Correction": "Resolve the existing native service only inside each public wrapper call; no purity exemption, native change, API/wire/budget or authentication change.",
+  "PreviousSdk": {
+    "SourceRevision": "1d2e0939d6868c94a4fb0d0dbe83c845452a6a28",
+    "ArchiveSha256": "624643f03f66f378993959bea58a9df9dd2f25eb6a8b410483f45dbd10f2cf0c",
+    "Disposition": "Native provider correction evidence preserved; public Workstation consumer execution held due to import failure",
+    "WrapperSha256": "4ba053357a489a8a50767a77f79a9e388220562ab3c6e82669c6c9301387c370"
+  },
+  "Sdk": {
+    "Archive": "VerifiedWorkstation-Release/build/VerifiedWorkstationSdk.tar.gz",
+    "ArchiveSha256": "373122907e53e4b7ca9d1fd431e638ebf30adcafe495c935166753c7c67ddc8a",
+    "ArchiveBytes": 6061296,
+    "ManifestSha256": "081f2778925f13572062f6875ac765321d5afc7c97281fcc7f64b483aea91520",
+    "DeclaredFiles": 74,
+    "RegularArchiveFilesIncludingManifest": 75,
+    "ExactPayloadAndMemberHashesVerified": true,
+    "AllFiveNativeFilesMatchPreviousSdk": true,
+    "PublicWrapperSha256": "084e049923141a5208f674878f35a1d971a55294726aaec1e72fe1c90607b107"
+  },
+  "Profiles": {
+    "Release": {
+      "NativeTestProcesses": 12,
+      "NativeFailed": 0,
+      "NativeSkipped": 0,
+      "PublicPostgreSQLCases": 16,
+      "StrictDeclarationsExit": 0,
+      "PublicWrapperHostCases": 19,
+      "NativeResources": "Zero in every host case and public PostgreSQL exit",
+      "OriginalWrapperControl": {
+        "Name": "normal",
+        "Exit": 1,
+        "ExpectedInitializationEffect": true,
+        "Ready": false,
+        "HttpRequests": 0,
+        "NativeResources": 0,
+        "ControlQueries": 0
+      },
+      "PublicWorkstationWrapperSha256": "084e049923141a5208f674878f35a1d971a55294726aaec1e72fe1c90607b107",
+      "NativeContinuity": {
+        "BaselineSourceRevision": "1d2e0939d6868c94a4fb0d0dbe83c845452a6a28",
+        "CurrentSourceRevision": "23975fa16cd0d0ab1d27651403595cfc6cb90025",
+        "NativeSourceUnchanged": true,
+        "NativeBinariesRebuilt": true,
+        "BaselineBinariesCopied": false,
+        "Compared": {
+          "LuiHeadlessHost": {
+            "Expected": "68fa9b8b0c6ff6cfa72ebaa4e7b5316347083861203bb7113f0a75579fcc37d6",
+            "Actual": "68fa9b8b0c6ff6cfa72ebaa4e7b5316347083861203bb7113f0a75579fcc37d6"
+          },
+          "libLuiRuntime.so": {
+            "Expected": "97b965f6803abe674d7d531958f5201b51fcd9fb7f01aa231ddf2cb9ffc4e732",
+            "Actual": "97b965f6803abe674d7d531958f5201b51fcd9fb7f01aa231ddf2cb9ffc4e732"
+          }
+        },
+        "AllMatched": true
+      },
+      "ReportSha256": {
+        "WorkstationQualification.json": "eebf73ecadbdccb67170db411fcddfd92af6fdd2db3f867e461ffa793e7660eb",
+        "WorkstationWrapperRed.json": "bfc04203870c33eb15702de71f3dd2ff7caad3915435e2390dde4edc0fb53db8",
+        "WorkstationNativeContinuity.json": "b75221a551d2179c2adc095ee46f6b4b15bc91b58d6d3141db19950e568ebb16",
+        "WorkstationRegressions.xml": "643ac51d7a467cb8b60b3c369615559ae414ca7bccc420bffea266023a78fd61",
+        "WorkstationPostgreSQL.json": "951df2510232c8605866e86db49a612cd661f218fbe70a83d187b1508c2b963f",
+        "WorkstationEnvironment.txt": "ad872ebc60196d22fd792d3a39e98712079b0ca6fc772eb1f898ae8714e27a5e",
+        "WorkstationDependencies.txt": "3c9cef35dd246330e5aacd3daf824d31aeaa8c0777b1db32c44c64a737c4c5b2",
+        "WorkstationSource.txt": "4c3a9e296a0bce7bfdb8237638961474a89c769fe1c83eac072d4ce69a00297c",
+        "WorkstationSourceSha256.txt": "481707e9371c02de38c83ef6e0dd6a85e09c51a2b5be37f226eaa3da7ee5225d",
+        "Testing/Temporary/LastTest.log": "ebeba33338a589115a41c19d0dde919b3d4155fc16dcc43417b7f5bfd717172b",
+        "WorkstationSdk.json": "5e5f1534cfe3dfb11ebe7ffa1b2409f20b250b6c3fe58d181f21503604e3b4d1",
+        "WorkstationRecipient.json": "d5a21dd28facd8574742ea15cbfc6efeb0377c03bb887e3266a7370883af4126",
+        "WorkstationRecipientPin.json": "f61b005fa61665dd2527ce493b8ca42032085fcf174c08e823acabe964283f30",
+        "WorkstationRecipientDependencies.txt": "651dd8fca4b9df12c2b2f1acf827604dc39e34aa15641f3cc3cde5c7dbb9623f"
+      }
+    },
+    "Sanitized": {
+      "NativeTestProcesses": 12,
+      "NativeFailed": 0,
+      "NativeSkipped": 0,
+      "PublicPostgreSQLCases": 16,
+      "StrictDeclarationsExit": 0,
+      "PublicWrapperHostCases": 19,
+      "NativeResources": "Zero in every host case and public PostgreSQL exit",
+      "OriginalWrapperControl": {
+        "Name": "normal",
+        "Exit": 1,
+        "ExpectedInitializationEffect": true,
+        "Ready": false,
+        "HttpRequests": 0,
+        "NativeResources": 0,
+        "ControlQueries": 0
+      },
+      "PublicWorkstationWrapperSha256": "084e049923141a5208f674878f35a1d971a55294726aaec1e72fe1c90607b107",
+      "NativeContinuity": {
+        "BaselineSourceRevision": "1d2e0939d6868c94a4fb0d0dbe83c845452a6a28",
+        "CurrentSourceRevision": "23975fa16cd0d0ab1d27651403595cfc6cb90025",
+        "NativeSourceUnchanged": true,
+        "NativeBinariesRebuilt": true,
+        "BaselineBinariesCopied": false,
+        "Compared": {
+          "LuiHeadlessHost": {
+            "Expected": "f8a700a0216eafe784953e5244b5d2f919e5bcf6a2ba9b5ae4e94fc8002387a6",
+            "Actual": "f8a700a0216eafe784953e5244b5d2f919e5bcf6a2ba9b5ae4e94fc8002387a6"
+          },
+          "libLuiRuntime.so": {
+            "Expected": "3dcba908dc334625568c19ef93301b0662bbad89539a148bb6bbe5e67229a8aa",
+            "Actual": "3dcba908dc334625568c19ef93301b0662bbad89539a148bb6bbe5e67229a8aa"
+          }
+        },
+        "AllMatched": true
+      },
+      "ReportSha256": {
+        "WorkstationQualification.json": "d8478c22d69b2611a2926c18753b083580c588eae4414e7457ca462252678ad4",
+        "WorkstationWrapperRed.json": "2d5c883b2337dde590b2b1d7ddcc02e07af4c906b2e470fa12f4813c993117d2",
+        "WorkstationNativeContinuity.json": "c83b037768684e2f586f998720e15ee950d6ae7560fa32b15caff3cbf9ce7ccd",
+        "WorkstationRegressions.xml": "31480dcb983bf903b6bc957623b55aa96c0a9661c58c19d3ee70c943d1e4bad3",
+        "WorkstationPostgreSQL.json": "b4a9d60673bc7e122877cb5ecc31e317dac6d1ae0cc00d586fec9ad57bb7c687",
+        "WorkstationEnvironment.txt": "b62a43faa44ff5d974432f971fd7213fec0ffa4c4637753af9aff482447a8da0",
+        "WorkstationDependencies.txt": "73d8505c864b1b6928933c7fe13d597cb06c0fb71334cae2317f6e8f790da8af",
+        "WorkstationSource.txt": "4c3a9e296a0bce7bfdb8237638961474a89c769fe1c83eac072d4ce69a00297c",
+        "WorkstationSourceSha256.txt": "481707e9371c02de38c83ef6e0dd6a85e09c51a2b5be37f226eaa3da7ee5225d",
+        "Testing/Temporary/LastTest.log": "4a38dfbc8d1938ecd8bb9b93edef6133d0bad885c27b2f72b6f03204015086e3"
+      }
+    }
+  },
+  "Recipient": {
+    "Cases": 19,
+    "PublicWrapperRequired": true,
+    "PublicWrapperSha256": "084e049923141a5208f674878f35a1d971a55294726aaec1e72fe1c90607b107",
+    "SourceRevision": "23975fa16cd0d0ab1d27651403595cfc6cb90025",
+    "ManifestSha256": "081f2778925f13572062f6875ac765321d5afc7c97281fcc7f64b483aea91520",
+    "ArchiveSha256": "373122907e53e4b7ca9d1fd431e638ebf30adcafe495c935166753c7c67ddc8a",
+    "Profile": "Isolated SDK staging on existing Ubuntu cloud host; no pristine OS claim",
+    "ProducerPathsAbsent": true,
+    "CompilerOrToolchainInvoked": false,
+    "LoaderOverrides": false,
+    "ManifestUnchanged": true,
+    "Passed": true
+  },
+  "Coverage": "Actual require of vendored public module and calls to Inspect, Stats, CaptureOutput, BeginAuthorityChange, CompleteAuthorityChange and ObserveRelease; protected producer and packaged recipient workloads. Expected original-wrapper failure is a separate red control, not a successful intake.",
+  "Boundaries": [
+    "V7 remains frozen; PostgreSQL lifetime finding/correction evidence and original failed attempts remain retained.",
+    "Native sources unchanged against1d2e093; binaries rebuilt and compared, not silently copied or relabeled.",
+    "CAD independent successor review, explicit profile pin/hold transition and actual authenticated read/note remain application-owned.",
+    "No private CAD wrapper patch, module-purity relaxation, real CJI, release, physical worker or machine-wide change.",
+    "Deployment identity/provisioning, stronger assurance, production producer provenance, presentation and historical latency remain separate."
+  ]
+}

@@ -1,14 +1,20 @@
 # Verified workstation scoped qualification
 
 Frozen V7 and the original `32a60c9` access-token component remain independent.
-The corrected producer SDK at `1d2e0939d6868c94a4fb0d0dbe83c845452a6a28`
-passes its declared synthetic profile. CAD intake admission remains a separate
-review and application qualification. The first packaged candidate `cb4b554`
+The corrected public-wrapper SDK at `23975fa16cd0d0ab1d27651403595cfc6cb90025`
+passes its declared synthetic profile; its exact package and public consumed-path
+evidence are [sealed separately](WORKSTATION-WRAPPER-QUALIFICATION.md).
+CAD intake admission remains a separate review and application qualification.
+The earlier `1d2e093` native/provider results below remain retained, but its public
+wrapper import was blocked by the correctly enforced module-purity rule. The
+original fixture used the raw service and missed that import; the new fixture
+requires the public wrapper for all producer and recipient cases.
+The first packaged candidate `cb4b554`
 remains rejected after full runtime ASan found `PG-QUEUE-DEADLINE-LIFETIME-01`.
 This record separates compiler/component evidence, actual host execution, package
 evidence and application/operational qualification.
 
-## Corrected immutable SDK
+## PostgreSQL lifetime successor and historical SDK
 
 [Run 48552132123](https://github.com/gmoddev/LUI/actions/runs/48552132123)
 completed successfully for both Release and ASan/UBSan. The exact receipt and
@@ -22,7 +28,7 @@ raw-report hashes are [VerifiedWorkstation-20261210.json](evidence/VerifiedWorks
 | Owned native resources at exit | 0 in every host case and public cohort | 0 in every host case and public cohort |
 | Isolated packaged recipient | 19 passed | Release artifact only |
 
-The artifact is `VerifiedWorkstation-Release/build/VerifiedWorkstationSdk.tar.gz`:
+That earlier artifact is `VerifiedWorkstation-Release/build/VerifiedWorkstationSdk.tar.gz`:
 
 - Source: `1d2e0939d6868c94a4fb0d0dbe83c845452a6a28`.
 - Archive: `624643f03f66f378993959bea58a9df9dd2f25eb6a8b410483f45dbd10f2cf0c`, 6,060,920 bytes.

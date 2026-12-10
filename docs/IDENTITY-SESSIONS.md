@@ -15,6 +15,8 @@ The separate [signed access-token/session component](ACCESS-TOKENS.md) has a
 [bounded Linux result](ACCESS-TOKENS-QUALIFICATION.md). The separately pinned
 [synthetic Linux host/SDK qualification](VERIFIED-WORKSTATION-QUALIFICATION.md)
 now covers actual producer, guarded database and native byte-admission paths.
+The [public-wrapper supplement](WORKSTATION-WRAPPER-QUALIFICATION.md) closes the
+later CAD-discovered import-purity defect with actual public-module execution.
 CAD consumer admission and real deployment producers remain independent gates.
 It does not reuse the desktop ID token as an API bearer or change frozen V7.
 
