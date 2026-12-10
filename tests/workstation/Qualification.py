@@ -141,19 +141,20 @@ def Source(Port, Case):
 local W=app:GetService('Workstation')
 local Empty=buffer.fromstring('{{}}')
 local Server=app:GetService('HttpServerService'):CreateServer({{Address='127.0.0.1',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}})
-local function Handler(Request,Respond)
- assert(tostring(Request.Context)=='NativeHandle')
- W:Inspect(Empty,Request.Context,function(Identity,_Handle,Error)
-  assert(not Error,'Native inspection refused')
+local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boolean)
+ local Context=assert(Request.Context)
+ assert(tostring(Context)=='NativeHandle')
+ W:Inspect(Empty,Context,function(Identity,_Handle,Error)
+  assert(Identity and not Error,'Native inspection refused')
   assert(string.find(buffer.tostring(Identity),'synthetic-operator',1,true))
-  W:CaptureOutput(Empty,Request.Context,function(_Data,Lease,CaptureError)
-   assert(not CaptureError,'Output capture refused')
-   local Change=nil
-   W:ObserveRelease(Empty,Request.Context,function(Data,_Ignored,ObserveError)
-    assert(not ObserveError)
+  W:CaptureOutput(Empty,Context,function(_Data,Lease,CaptureError)
+   assert(Lease and not CaptureError,'Output capture refused')
+   local Change: NativeHandle?=nil
+   W:ObserveRelease(Empty,Context,function(Data,_Ignored,ObserveError)
+    assert(Data and not ObserveError)
     print('[LUI:WorkstationTest] Release '..buffer.tostring(Data))
     Lease:Close();print('[LUI:WorkstationTest] LeaseClosed')
-    Request.Context:Close();print('[LUI:WorkstationTest] ContextClosed')
+    Context:Close();print('[LUI:WorkstationTest] ContextClosed')
     if Change then Change:Close() end
     S:Stop();print('[LUI:WorkstationTest] StopRequested')
    end)
@@ -163,12 +164,12 @@ local function Handler(Request,Respond)
    elseif '{Case}'=='expiry' then task.delay(1.3,Send)
    elseif '{Case}'=='authority' or '{Case}'=='rollback' then
     W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError)
-     assert(not ChangeError);Change=Changed
-     if '{Case}'=='rollback' then W:CompleteAuthorityChange(Empty,Change,function(_Complete,_None,CompleteError) assert(not CompleteError);Send() end)
+     assert(Changed and not ChangeError);Change=Changed
+     if '{Case}'=='rollback' then W:CompleteAuthorityChange(Empty,Changed,function(_Complete,_None,CompleteError) assert(not CompleteError);Send() end)
      else Send() end
     end)
    elseif '{Case}'=='queue' then
-    task.delay(0.02,function() W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError) assert(not ChangeError);Change=Changed end) end)
+    task.delay(0.02,function() W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError) assert(Changed and not ChangeError);Change=Changed end) end)
     Send()
    else Send() end
   end)
@@ -259,6 +260,8 @@ def Main():
                 (Project / "profile.json").chmod(0o600)
                 if len(sys.argv) > 3:
                     Checked = subprocess.run([str(pathlib.Path(sys.argv[3]).resolve()), str(Root / "types/LUI.d.luau"), "--project", str(Project / "lui.json"), "--diagnostics", "development"], capture_output=True, text=True, timeout=15)
+                    if Checked.returncode:
+                        Report['FailedAttempt']={'Name':Case,'Stage':'FixtureTypeCheck','Exit':Checked.returncode,'Output':(Checked.stdout+Checked.stderr)[-8192:]}
                     assert Checked.returncode == 0, {"Name":Case,"Stage":"FixtureTypeCheck","Output":Checked.stdout + Checked.stderr}
                 if Case in ('database-expiry','database-commit-expiry'):
                     Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+1500

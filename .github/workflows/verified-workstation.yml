@@ -8,6 +8,10 @@ jobs:
   linux-host:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [Release, Sanitized]
     services:
       postgres:
         image: postgres@sha256:32f5fdbf4d27ebe0d4552313126a593400f40b21bff207e43617b2305838bce3
@@ -26,7 +30,11 @@ jobs:
         shell: bash
         run: |
           dependency="$PWD/build/deps/PostgreSQL-18.7/usr"
-          cmake -S . -B build/verified -DCMAKE_BUILD_TYPE=Release -DLUI_BUILD_VERIFIED_WORKSTATION=ON -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_POSTGRESQL=ON -DPostgreSQL_INCLUDE_DIR="$dependency/include/postgresql" -DPostgreSQL_LIBRARY="$dependency/lib/x86_64-linux-gnu/libpq.so" -DCMAKE_BUILD_RPATH="$dependency/lib/x86_64-linux-gnu"
+          flags=()
+          if [ '${{ matrix.profile }}' = Sanitized ]; then
+            flags+=('-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer' '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined' '-DCMAKE_SHARED_LINKER_FLAGS=-fsanitize=address,undefined')
+          fi
+          cmake -S . -B build/verified -DCMAKE_BUILD_TYPE=Release -DLUI_BUILD_VERIFIED_WORKSTATION=ON -DLUI_BUILD_OIDC_VERIFIER=ON -DLUI_POSTGRESQL=ON -DPostgreSQL_INCLUDE_DIR="$dependency/include/postgresql" -DPostgreSQL_LIBRARY="$dependency/lib/x86_64-linux-gnu/libpq.so" -DCMAKE_BUILD_RPATH="$dependency/lib/x86_64-linux-gnu" "${flags[@]}"
           { cmake --version; c++ --version; openssl version -a; uname -a; } > build/verified/WorkstationEnvironment.txt
           git rev-parse HEAD > build/verified/WorkstationSource.txt
           git ls-files -z native/security runtime/security runtime/network runtime/services runtime/internal native/credentials native/postgresql tools/headless libraries/Workstation CMakeLists.txt cmake tests/security tests/workstation tests/infrastructure/PreparePostgreSQL.py .github/workflows/verified-workstation.yml | xargs -0 sha256sum > build/verified/WorkstationSourceSha256.txt
@@ -49,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: VerifiedWorkstation-Release
+          name: VerifiedWorkstation-${{ matrix.profile }}
           path: |
             build/verified/Workstation*.txt
             build/verified/Workstation*.xml
