@@ -139,39 +139,38 @@ def Source(Port, Case):
 local W=app:GetService('Workstation')
 local Empty=buffer.fromstring('{{}}')
 local Server=app:GetService('HttpServerService'):CreateServer({{Address='127.0.0.1',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}})
-local function Await(Name,Handle)
- local Done,Data,Result,Error=false,nil,nil,nil
- W[Name](W,Empty,Handle,function(D,H,E) Data=D;Result=H;Error=E;Done=true end)
- while not Done do task.wait(0.001) end
- assert(not Error,'Native operation refused')
- return Data,Result
-end
-local function Handler(Request)
+local function Handler(Request,Respond)
  assert(tostring(Request.Context)=='NativeHandle')
- local Identity=Await('Inspect',Request.Context)
- assert(string.find(buffer.tostring(Identity),'synthetic-operator',1,true))
- local _,Lease=Await('CaptureOutput',Request.Context)
- local Change=nil
- W:ObserveRelease(Empty,Request.Context,function(Data,_,Error)
-  assert(not Error)
-  print('[LUI:WorkstationTest] Release '..buffer.tostring(Data))
-  Lease:Close();Request.Context:Close();if Change then Change:Close() end
-  S:Stop()
+ W:Inspect(Empty,Request.Context,function(Identity,_Handle,Error)
+  assert(not Error,'Native inspection refused')
+  assert(string.find(buffer.tostring(Identity),'synthetic-operator',1,true))
+  W:CaptureOutput(Empty,Request.Context,function(_Data,Lease,CaptureError)
+   assert(not CaptureError,'Output capture refused')
+   local Change=nil
+   W:ObserveRelease(Empty,Request.Context,function(Data,_Ignored,ObserveError)
+    assert(not ObserveError)
+    print('[LUI:WorkstationTest] Release '..buffer.tostring(Data))
+    Lease:Close();Request.Context:Close();if Change then Change:Close() end
+    S:Stop()
+   end)
+   local function Send() assert(Respond({{Body='synthetic-protected-output',Release=Lease}})) end
+   print('[LUI:WorkstationTest] Projected')
+   if '{Case}'=='revoked' or '{Case}'=='unavailable' then task.delay(0.15,Send)
+   elseif '{Case}'=='expiry' then task.delay(1.3,Send)
+   elseif '{Case}'=='authority' or '{Case}'=='rollback' then
+    W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError)
+     assert(not ChangeError);Change=Changed
+     if '{Case}'=='rollback' then W:CompleteAuthorityChange(Empty,Change,function(_Complete,_None,CompleteError) assert(not CompleteError);Send() end)
+     else Send() end
+    end)
+   elseif '{Case}'=='queue' then
+    task.delay(0.02,function() W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError) assert(not ChangeError);Change=Changed end) end)
+    Send()
+   else Send() end
+  end)
  end)
- print('[LUI:WorkstationTest] Projected')
- if '{Case}'=='revoked' or '{Case}'=='unavailable' then task.wait(0.15) end
- if '{Case}'=='expiry' then task.wait(1.3) end
- if '{Case}'=='authority' then
-  _,Change=Await('BeginAuthorityChange',nil)
- elseif '{Case}'=='rollback' then
-  _,Change=Await('BeginAuthorityChange',nil)
-  Await('CompleteAuthorityChange',Change)
- elseif '{Case}'=='queue' then
-  task.delay(0.02,function() _,Change=Await('BeginAuthorityChange',nil) end)
- end
- return {{Body='synthetic-protected-output',Release=Lease}}
 end
-Server:Route('GET','/entries',Handler);Server:Route('POST','/note',Handler)
+Server:RouteAsync('GET','/entries',Handler);Server:RouteAsync('POST','/note',Handler)
 S.Stopping:Connect(function() Server:Stop() end)
 Server:Start();S:Ready()
 """
@@ -222,7 +221,7 @@ def Main():
                            "ControlCaFile": str(Folder / "ca.pem"), "ControlPkcs12File": str(Folder / "control.p12"), "ControlPassword": Password, "IntrospectionEndpoint": f"https://localhost:{ControlServer.server_port}/introspect", "ControlAddress": "127.0.0.1", "Routes": [{"Method": "GET", "Path": "/entries"}, {"Method": "POST", "Path": "/note"}]}
                 (Project / "profile.json").write_text(json.dumps(Profile))
                 (Project / "profile.json").chmod(0o600)
-                Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000", "--diagnostics", "development"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 Lines, Ready = [], threading.Event()
                 def Collect():
                     for Line in Process.stdout:

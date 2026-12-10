@@ -452,6 +452,7 @@ Base: `Frame`. Creatable: `true`.
 - `Method`: `string?`
 - `Headers`: `{HttpHeader}?`
 - `Body`: `(string | buffer)?`
+- `Release`: `NativeHandle?`
 - `TimeoutMs`: `number?`
 - `MaxResponseBytes`: `number?`
 - `CancellationToken`: `HttpCancellationToken?`
@@ -494,6 +495,7 @@ Base: `Frame`. Creatable: `true`.
 - `Body`: `string`
 - `LocalEndpoint`: `NetworkEndpoint`
 - `RemoteEndpoint`: `NetworkEndpoint`
+- `Context`: `NativeHandle?`
 
 ### HttpServer
 

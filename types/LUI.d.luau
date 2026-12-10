@@ -414,6 +414,7 @@ export type HttpRequestOptions = {
     Method: string?,
     Headers: {HttpHeader}?,
     Body: (string | buffer)?,
+    Release: NativeHandle?,
     TimeoutMs: number?,
     MaxResponseBytes: number?,
     CancellationToken: HttpCancellationToken?,
@@ -456,6 +457,7 @@ export type HttpRequest = {
     read Body: string,
     read LocalEndpoint: NetworkEndpoint,
     read RemoteEndpoint: NetworkEndpoint,
+    read Context: NativeHandle?,
 }
 
 export type HttpServer = {

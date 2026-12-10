@@ -409,6 +409,7 @@ static constexpr ServiceMethodDefinition ObjectMethods[] = {
     {"NativeHandle", "Close", "(Self: NativeHandle) -> boolean"},
     {"NativeRequest", "Cancel", "(Self: NativeRequest) -> (boolean, string)"},
     {"HttpServer", "Route", "(Self: HttpServer, Method: string, Path: string, Handler: (Request: HttpRequest) -> HttpReplyOptions) -> ()"},
+    {"HttpServer", "RouteAsync", "(Self: HttpServer, Method: string, Path: string, Handler: (Request: HttpRequest, Respond: (Reply: HttpReplyOptions) -> boolean) -> ()) -> ()"},
     {"HttpServer", "Start", "(Self: HttpServer) -> ()"},
     {"HttpServer", "Close", "(Self: HttpServer) -> ()"},
     {"HttpCancellationToken", "Cancel", "(Self: HttpCancellationToken) -> ()"},

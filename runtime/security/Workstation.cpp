@@ -27,6 +27,7 @@
 #include <fcntl.h>
 #include <filesystem>
 #include <cstring>
+#include <cstdio>
 
 namespace Lui::Workstation {
 using namespace Lui::Security;
@@ -387,11 +388,15 @@ std::shared_ptr<Context> Capture(LuiRuntime* Runtime,std::shared_ptr<Lui::Tls::S
 }
 void PushContext(lua_State* State,const std::shared_ptr<Context>& Value) {
     auto Owner=Value->OwnerRef.lock(); if(!Owner || Owner->Closed)luaL_error(State,"[LUI:Workstation] Closed");
-    if(!Value->Handle.Value) {
-        auto Resource=std::make_shared<struct Resource>(); Resource->Kind=1; Resource->Request=Value;
-        if(RegisterResource(*Owner,Resource,Value->Handle))luaL_error(State,"[LUI:Workstation] Capacity");
-        Value->InitialReference=true;
-    }
+    uint32_t Code=0;
+    Owner->Gate.Synchronize([&] {
+        if(!Value->Live){Code=LUI_NATIVE_CLOSED;return;}
+        if(!Value->Handle.Value) {
+            auto Resource=std::make_shared<struct Resource>();Resource->Kind=1;Resource->Request=Value;
+            Code=RegisterResource(*Owner,Resource,Value->Handle);if(!Code)Value->InitialReference=true;
+        }
+    });
+    if(Code)luaL_error(State,"[LUI:Workstation] ContextUnavailable");
     PushNativeHandle(State,Owner->Host,Value->Handle);
 }
 std::shared_ptr<Output> GetOutput(lua_State* State,int Index,const std::shared_ptr<Context>& Value) {
@@ -440,8 +445,8 @@ void Retire(const std::shared_ptr<Context>& Value) {
         if(Value->Session)Value->Session->Revoke();
         Release=Value->InitialReference; Value->InitialReference=false;
     });
-    NotifyRelease(*Owner,Value);
     if(Release) {Lui_CloseNativeHandleV2(Owner->Host.Session,Value->Handle);Owner->Host.ReleaseHandle(Owner->Host.Session,Value->Handle);}
+    NotifyRelease(*Owner,Value);
 }
 void Stop(LuiRuntime* Runtime) { if(auto Owner=GetOwner(Runtime))Owner->Stop(); }
 bool AllowRoute(LuiRuntime* Runtime,const std::string& Method,const std::string& Path) {

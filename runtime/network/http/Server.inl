@@ -5,11 +5,12 @@ struct HostedWebSocketPolicy {
     std::vector<std::string> Protocols,Origins;
 };
 struct HostedWebSocketRoute { std::shared_ptr<const HostedWebSocketPolicy> Policy; int Handler=0,Authorize=0; };
+struct HostedRoute { int Handler=0; bool Async=false; };
 struct HostedServer {
     NetworkContext* Network = nullptr;
     int Id = 0;
     std::shared_ptr<NetworkListener> Listener;
-    std::unordered_map<std::string, int> Routes; // Registry refs; scheduler owner only.
+    std::unordered_map<std::string, HostedRoute> Routes; // Registry refs; scheduler owner only.
     std::unordered_map<std::string, HostedWebSocketRoute> WebSocketRoutes; // Owner only.
     std::shared_ptr<const std::unordered_map<std::string,std::shared_ptr<const HostedWebSocketPolicy>>> WebSocketPolicies; // Frozen before Start; no Lua refs.
     std::atomic<bool> Open{true}, Started{false};
@@ -20,7 +21,7 @@ struct HostedServer {
     std::shared_ptr<Lui::Tls::Settings> TlsSettings; // Immutable host credentials.
 };
 
-struct HostedSession {
+struct HostedSession:std::enable_shared_from_this<HostedSession> {
     HostedSession(NetworkContext* Network, std::shared_ptr<HostedServer> Server,
         std::shared_ptr<NetworkConnection> Connection)
         : Network(Network), Server(std::move(Server)), Connection(std::move(Connection)), Deadline(Network->Io),
@@ -59,13 +60,23 @@ struct HostedSession {
     std::shared_ptr<const HostedWebSocketPolicy> UpgradePolicy;
     std::string UpgradeWire,SelectedProtocol,LocalAddress,RemoteAddress;
     unsigned short LocalPort=0,RemotePort=0;
-    unsigned Requests = 0;
+    std::atomic<unsigned> Requests{0};
+    unsigned ResponseSerial=0; // Scheduler owner only; duplicate/late responders deny.
+    bool AsyncReply=false; // Scheduler owner only.
     bool Received = false, Waiting = false, Writing = false, CloseAfter = false;
 };
+#if defined(LUI_VERIFIED_WORKSTATION)
+static auto HostedWorkstationContext(HostedSession* Session) {return std::atomic_load(&Session->WorkstationContext);}
+static void RetireHostedWorkstation(HostedSession* Session) noexcept {
+    auto Value=std::atomic_exchange(&Session->WorkstationContext,std::shared_ptr<Lui::Workstation::Context>{});
+    std::atomic_store(&Session->WorkstationOutput,std::shared_ptr<Lui::Workstation::Output>{});
+    if(Value)try{Lui::Workstation::Retire(Value);}catch(...){}
+}
+#endif
 
 static void CloseHosted(const std::shared_ptr<HostedSession>& Session) noexcept {
 #if defined(LUI_VERIFIED_WORKSTATION)
-    if(Session->WorkstationContext) {Lui::Workstation::Retire(Session->WorkstationContext);Session->WorkstationContext.reset();Session->WorkstationOutput.reset();}
+    RetireHostedWorkstation(Session.get());
 #endif
     if(auto Socket=Session->Upgrade.lock()) {
         try { FinishWebSocket(Socket,"[LUI:WebSocket] Canceled"); }
@@ -121,11 +132,13 @@ static void SendHosted(const std::shared_ptr<HostedSession>& Session, std::share
             BeginHostedRequest(Session);
         });
 #if defined(LUI_VERIFIED_WORKSTATION)
-    if(Session->WorkstationContext && !NativeError) {
-        Lui::Workstation::Refresh(Session->WorkstationContext,[Session,Wire,Handler=std::move(Handler)](bool Ready) mutable {
-            asio::post(Session->Network->Io,[Session,Wire,Ready,Handler=std::move(Handler)]() mutable {
+    auto Context=HostedWorkstationContext(Session.get());
+    auto Output=std::atomic_load(&Session->WorkstationOutput);
+    if(Context && !NativeError) {
+        Lui::Workstation::Refresh(Context,[Session,Context,Output,Wire,Handler=std::move(Handler)](bool Ready) mutable {
+            asio::post(Session->Network->Io,[Session,Context,Output,Wire,Ready,Handler=std::move(Handler)]() mutable {
                 if(!Ready || !Session->Open || !Session->Server->Open || !Session->Tls) {CloseHosted(Session);return;}
-                const bool Submitted=Lui::Workstation::Admit(Session->WorkstationContext,Session->WorkstationOutput,[&](size_t& Admitted,bool& Unknown) {
+                const bool Submitted=Lui::Workstation::Admit(Context,Output,[&](size_t& Admitted,bool& Unknown) {
                     // Reads are stopped during dispatch. The actual bounded
                     // nonblocking TLS/socket write executes under the same gate
                     // as authority invalidation. No deferred write or retry.
@@ -138,15 +151,13 @@ static void SendHosted(const std::shared_ptr<HostedSession>& Session, std::share
                     Unknown=false;
                 });
                 if(!Submitted){CloseHosted(Session);return;}
-                Lui::Workstation::Retire(Session->WorkstationContext);Session->WorkstationContext.reset();Session->WorkstationOutput.reset();
+                RetireHostedWorkstation(Session.get());
                 Handler(ErrorCode{},Wire->size());
             });
         });
         return;
     }
-    if(Session->WorkstationContext && NativeError) {
-        Lui::Workstation::Retire(Session->WorkstationContext);Session->WorkstationContext.reset();Session->WorkstationOutput.reset();
-    }
+    if(Context && NativeError)RetireHostedWorkstation(Session.get());
 #endif
     if (Session->Tls) asio::async_write(Session->Tls->Socket, asio::buffer(*Wire), std::move(Handler));
     else asio::async_write(Session->Connection->Socket, asio::buffer(*Wire), std::move(Handler));
@@ -184,8 +195,9 @@ static void FeedHosted(const std::shared_ptr<HostedSession>& Session, std::strin
 #if defined(LUI_VERIFIED_WORKSTATION)
         if(Session->Network->Runtime->WorkstationOwner) {
             if(Session->Request->WebSocketUpgrade) {HostedStatus(Session,403,"Forbidden");return;}
-            Session->WorkstationContext=Lui::Workstation::Capture(Session->Network->Runtime,Session->Tls,*Session->Request);
-            if(!Session->WorkstationContext) {HostedStatus(Session,403,"Forbidden");return;}
+            auto Context=Lui::Workstation::Capture(Session->Network->Runtime,Session->Tls,*Session->Request);
+            if(!Context) {HostedStatus(Session,403,"Forbidden");return;}
+            std::atomic_store(&Session->WorkstationContext,std::move(Context));
             auto& Fields=Session->Request->Headers;
             Fields.erase(std::remove_if(Fields.begin(),Fields.end(),[](const auto& Field){return Field.Name=="authorization";}),Fields.end());
         }
@@ -330,7 +342,7 @@ static int CreateServer(lua_State* State) {
     lua_setmetatable(State, -2);
     return 1;
 }
-static int ServerRoute(lua_State* State) {
+static int ServerRouteImpl(lua_State* State,bool Async) {
     CheckModuleEffect(State);
     auto Server = GetHostedServer(State);
     if (!Server->Open || Server->Started) return Raise(State, "[LUI:HttpServer] routes require an unstarted server");
@@ -351,9 +363,13 @@ static int ServerRoute(lua_State* State) {
 #endif
     if (Server->Routes.count(Key) || (Method=="GET" && Server->WebSocketRoutes.count(Path))) return Raise(State, "[LUI:HttpServer] DuplicateRoute");
     if (Server->Routes.size()+Server->WebSocketRoutes.size() >= 128) return Raise(State, "[LUI:HttpServer] TooManyRoutes");
-    Server->Routes.emplace(std::move(Key), lua_ref(State, 4));
+    const int Handler=lua_ref(State,4);
+    try {Server->Routes.emplace(std::move(Key),HostedRoute{Handler,Async});}
+    catch(...) {lua_unref(State,Handler);throw;}
     return 0;
 }
+static int ServerRoute(lua_State* State) {return ServerRouteImpl(State,false);}
+static int ServerRouteAsync(lua_State* State) {return ServerRouteImpl(State,true);}
 static int ReferenceHostedRoute(lua_State* State) {
     auto* Route=static_cast<HostedWebSocketRoute*>(lua_touserdata(State,1));
     Route->Handler=lua_ref(State,2);
@@ -439,7 +455,7 @@ static int ServerStart(lua_State* State) {
     return 0;
 }
 static void ReleaseRoutes(LuiRuntime* Runtime, const std::shared_ptr<HostedServer>& Server) {
-    for (const auto& Route : Server->Routes) lua_unref(Runtime->State, Route.second);
+    for (const auto& Route : Server->Routes) lua_unref(Runtime->State, Route.second.Handler);
     Server->Routes.clear();
     for(const auto& Route:Server->WebSocketRoutes){lua_unref(Runtime->State,Route.second.Handler);if(Route.second.Authorize)lua_unref(Runtime->State,Route.second.Authorize);}
     Server->WebSocketRoutes.clear();
@@ -495,6 +511,7 @@ static int ServerIndex(lua_State* State) {
         lua_setreadonly(State, -1, true);
     }
     else if (std::strcmp(Key, "Route") == 0) lua_pushcfunction(State, ServerRoute, "HttpServer.Route");
+    else if (std::strcmp(Key, "RouteAsync") == 0) lua_pushcfunction(State, ServerRouteAsync, "HttpServer.RouteAsync");
     else if (std::strcmp(Key, "RouteWebSocket") == 0) lua_pushcfunction(State, ServerRouteWebSocket, "HttpServer.RouteWebSocket");
     else if (std::strcmp(Key, "Start") == 0) lua_pushcfunction(State, ServerStart, "HttpServer.Start");
     else if (std::strcmp(Key, "Close") == 0) lua_pushcfunction(State, ServerClose, "HttpServer.Close");
@@ -507,12 +524,15 @@ void PushHttpServerService(lua_State* State) {
     lua_setreadonly(State, -1, true);
 }
 
+struct HostedResponder {std::weak_ptr<HostedSession> Session;unsigned Serial;};
+static int RespondHosted(lua_State* State);
 static int BuildHostedTaskImpl(lua_State* State) {
     auto* Session = static_cast<HostedSession*>(lua_touserdata(State, 1));
     auto* Runtime = GetRuntime(State);
     const auto& Request = *Session->Request;
     auto Path = Request.Target.substr(0, Request.Target.find('?'));
-    int Handler = Request.WebSocketUpgrade ? Session->Server->WebSocketRoutes.at(Path).Authorize : Session->Server->Routes.at(Request.Method + " " + Path);
+    int Handler = Request.WebSocketUpgrade ? Session->Server->WebSocketRoutes.at(Path).Authorize : Session->Server->Routes.at(Request.Method + " " + Path).Handler;
+    Session->AsyncReply=!Request.WebSocketUpgrade && Session->Server->Routes.at(Request.Method+" "+Path).Async;
     lua_State* Thread = lua_newthread(State);
     SandboxTaskThread(Runtime, Thread);
     lua_getref(State, Handler); lua_xmove(State, Thread, 1);
@@ -527,10 +547,15 @@ static int BuildHostedTaskImpl(lua_State* State) {
     PushEndpoint(State, Session->LocalAddress, Session->LocalPort); lua_setfield(State, -2, "LocalEndpoint");
     PushEndpoint(State, Session->RemoteAddress, Session->RemotePort); lua_setfield(State, -2, "RemoteEndpoint");
 #if defined(LUI_VERIFIED_WORKSTATION)
-    if(Session->WorkstationContext) {Lui::Workstation::PushContext(State,Session->WorkstationContext);lua_setfield(State,-2,"Context");}
+    if(auto Context=HostedWorkstationContext(Session)) {Lui::Workstation::PushContext(State,Context);lua_setfield(State,-2,"Context");}
 #endif
     lua_setreadonly(State, -1, true);
     lua_xmove(State, Thread, 1);
+    if(Session->AsyncReply) {
+        auto* Storage=lua_newuserdatadtor(State,sizeof(HostedResponder),+[](lua_State*,void* Data){static_cast<HostedResponder*>(Data)->~HostedResponder();});
+        new(Storage) HostedResponder{Session->weak_from_this(),Session->Requests.load()};
+        lua_pushcclosure(State,RespondHosted,"HttpServer.Respond",1);lua_xmove(State,Thread,1);
+    }
     int Reference = lua_ref(State, -1);
     lua_pushinteger(State, Reference);
     return 1;
@@ -543,11 +568,11 @@ static int BuildHostedReply(lua_State* State) {
     auto* Reply = static_cast<HostedReply*>(lua_touserdata(State, 1));
     luaL_checktype(State, 2, LUA_TTABLE);
 #if defined(LUI_VERIFIED_WORKSTATION)
-    if(Reply->Session->WorkstationContext) {
+    if(auto Context=HostedWorkstationContext(Reply->Session)) {
         lua_getfield(State,2,"Release");
-        auto Output=Lui::Workstation::GetOutput(State,-1,Reply->Session->WorkstationContext);lua_pop(State,1);
+        auto Output=Lui::Workstation::GetOutput(State,-1,Context);lua_pop(State,1);
         if(!Output)return Raise(State,"[LUI:Workstation] OutputLeaseRequired");
-        Reply->Session->WorkstationOutput=std::move(Output);
+        std::atomic_store(&Reply->Session->WorkstationOutput,std::move(Output));
     }
 #endif
     Lui::Http::Message Response;
@@ -589,6 +614,23 @@ static int BuildHostedReply(lua_State* State) {
     auto Error = Lui::Http::SerializeResponse(Response, Reply->Wire, Reply->Session->Request->Method == "HEAD", Bounds);
     if (Error != Lui::Http::ErrorCode::None) return Raise(State, "[LUI:HttpServer] %s", Lui::Http::GetErrorName(Error));
     return 0;
+}
+static int RespondHosted(lua_State* State) {
+    CheckModuleEffect(State);auto* Runtime=GetRuntime(State);
+    auto* Responder=static_cast<HostedResponder*>(lua_touserdata(State,lua_upvalueindex(1)));
+    auto Session=Responder->Session.lock();
+    if(Runtime->ShuttingDown || !Runtime->Network || !Session || !Session->Open || !Session->Server->Open ||
+       Responder->Serial!=Session->Requests.load() || Session->ResponseSerial==Responder->Serial) {lua_pushboolean(State,false);return 1;}
+    luaL_checktype(State,1,LUA_TTABLE);Session->ResponseSerial=Responder->Serial;
+    HostedReply Reply{Session.get(),{}};
+    lua_pushcfunction(State,BuildHostedReply,"HttpServer.AsyncReply");lua_pushlightuserdata(State,&Reply);lua_pushvalue(State,1);
+    if(lua_pcall(State,2,0,0)!=LUA_OK) {
+        lua_pop(State,1);asio::post(Session->Network->Io,[Session]{HostedStatus(Session,500,"Internal Server Error");});
+        lua_pushboolean(State,false);return 1;
+    }
+    auto Wire=std::make_shared<std::string>(std::move(Reply.Wire));
+    asio::post(Session->Network->Io,[Session,Wire]{SendHosted(Session,Wire,Session->CloseAfter);});
+    lua_pushboolean(State,true);return 1;
 }
 static int BuildHostedWebSocketTask(lua_State* State);
 static void RegisterHostedTypes(lua_State* State) {
@@ -727,7 +769,7 @@ static void DispatchHosted(LuiRuntime* Runtime, const std::shared_ptr<HostedSess
     int Reference = static_cast<int>(lua_tointeger(Runtime->State, -1)); lua_pop(Runtime->State, 1);
     try {
         Runtime->Network->HandlerTasks.emplace(Reference, Session);
-        Runtime->Tasks.push_back({Reference, std::chrono::steady_clock::now(), 1});
+        Runtime->Tasks.push_back({Reference, std::chrono::steady_clock::now(), Session->AsyncReply?2:1});
     }catch(const std::bad_alloc&) {
         Runtime->Network->HandlerTasks.erase(Reference);lua_unref(Runtime->State,Reference);
         // The existing request deadline retires the session if dispatch cannot be admitted.
@@ -761,6 +803,7 @@ bool CompleteNetworkTask(LuiRuntime* Runtime, int Reference, lua_State* Thread, 
         return true;
     }
     if (!Session->Open || !Session->Server->Open) return true;
+    if(Session->AsyncReply && Status==LUA_OK)return true; // Owned responder/deadline settles later.
     if (Status != LUA_OK || !Thread || lua_gettop(Thread) != 1) {
         HostedFailure(Runtime, Session, Thread ? lua_tostring(Thread, -1) : "handler canceled");
         return true;

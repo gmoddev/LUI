@@ -263,6 +263,11 @@ struct Host {
         auto& Value = *static_cast<Host*>(Context);
         if (std::strcmp(Level, "Error") == 0) {
             Value.Failed = true;
+            if(Value.Development) {
+                const auto Event=Json{{"System","LUI:Headless"},{"Code","DevelopmentRuntimeError"},
+                    {"Message",std::string(Message?Message:"",std::min<size_t>(Message?std::strlen(Message):0,2048))}}.dump();
+                std::fprintf(stderr,"%s\n",Event.c_str());
+            }
             if(Value.ServiceMode) Value.Report("RuntimeFailed");
             else if (!Value.StreamMode) std::fprintf(stderr, "[LUI:Headless] RuntimeFailed\n");
         } else if (Value.Development && std::strcmp(Level, "Print") == 0) {
