@@ -63,7 +63,9 @@ void AccessTokenOwner::Close() {
     std::lock_guard<std::mutex> Lock(State->Mutex); State->Closed=true; State->Sessions.Clear();
 }
 Statistics AccessTokenOwner::GetStatistics() const {
-    std::lock_guard<std::mutex> Lock(State->Mutex); return State->Sessions.GetStatistics();
+    std::lock_guard<std::mutex> Lock(State->Mutex);
+    auto Value=State->Sessions.GetStatistics();
+    Value.ClockFaulted=Value.ClockFaulted || State->Clock.IsFaulted(); return Value;
 }
 Status AccessTokenOwner::Open(const std::string& AccessToken, const SessionBinding& HostBinding,
     uint64_t LifetimeMs, std::unique_ptr<AccessSession>& Output) {

@@ -41,6 +41,23 @@ jobs:
         run: |
           cmake --build build/security --parallel 2
           ctest --test-dir build/security --verbose --output-junit '${{ github.workspace }}/build/security/Qualification.xml'
+      - name: Seal Development native component (not an admitted runtime SDK)
+        shell: bash
+        run: |
+          kit=build/security/AccessTokenComponent
+          mkdir -p "$kit/include" "$kit/lib" "$kit/Notices"
+          cp native/security/AccessTokens.h native/security/Sessions.h native/security/Time.h "$kit/include/"
+          cp build/security/libLuiAccessTokens.a build/security/libLuiSecurity.a "$kit/lib/"
+          cp docs/ACCESS-TOKENS.md "$kit/README.md"
+          cp third_party/licenses/JwtCpp.txt third_party/licenses/Json.txt third_party/licenses/OpenSSL.txt "$kit/Notices/"
+          cp LICENSE "$kit/Notices/LUI.txt"
+          cp build/security/Environment.txt build/security/Source.txt build/security/SourceSha256.txt "$kit/"
+          ldd build/security/LuiAccessTokenTests > "$kit/QualificationRuntimeDependencies.txt"
+          git archive --format=tar.gz HEAD native/security tests/security cmake/Dependencies.cmake cmake/Dependencies.json cmake/OpenSsl.cmake third_party/licenses LICENSE docs/ACCESS-TOKENS.md > "$kit/Source.tar.gz"
+          (cd "$kit" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > build/security/ComponentManifest.sha256
+          cp build/security/ComponentManifest.sha256 "$kit/Manifest.sha256"
+          tar -czf build/security/AccessTokenComponent.tar.gz -C build/security AccessTokenComponent
+          sha256sum build/security/AccessTokenComponent.tar.gz build/security/LuiAccessTokenTests > build/security/AccessTokenArtifactSha256.txt
       - name: Qualify managed flow against native oracle
         shell: bash
         run: |
@@ -67,4 +84,6 @@ jobs:
             build/security/ManagedPackages.lock.json
             build/security/ManagedTestPackages.lock.json
             build/security/ManagedArtifactSha256.txt
+            build/security/AccessTokenComponent.tar.gz
+            build/security/AccessTokenArtifactSha256.txt
           retention-days: 90

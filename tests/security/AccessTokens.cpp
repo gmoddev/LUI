@@ -205,6 +205,20 @@ int main() {
             Check(Session->Validate(Recipient,Current),Status::Denied); Check(Empty(Current));
             Check(!Old.Session.Principal.Subject.empty()); Check(Owner.GetStatistics().Sessions==0);
         });
+        Run("validation clock failure clears records and cannot recover by flag",[&] {
+            ManualTime Time; AccessTokenOwner Owner(Time,Profile(Key)); std::unique_ptr<AccessSession> First, Second;
+            auto Jwt=Key.Sign(Header(),Claims()); Check(Owner.Open(Jwt,Recipient,1000,First)); Check(Owner.Open(Jwt,Recipient,1000,Second));
+            Time.Available=false; AccessSessionSnapshot Value;
+            Check(First->Validate(Recipient,Value),Status::ClockUnavailable); Check(Empty(Value));
+            Check(Owner.GetStatistics().Sessions==0 && Owner.GetStatistics().ClockFaulted);
+            Time.Available=true; Check(Second->Validate(Recipient,Value),Status::ClockUnavailable); Check(Empty(Value));
+        });
+        Run("bearer reuse is not local revoke or JWT-ID replay protection",[&] {
+            ManualTime Time; AccessTokenOwner Owner(Time,Profile(Key)); std::unique_ptr<AccessSession> First, Second;
+            auto Jwt=Key.Sign(Header(),Claims()); Check(Owner.Open(Jwt,Recipient,1000,First)); Check(Owner.Open(Jwt,Recipient,1000,Second));
+            First->Revoke(); AccessSessionSnapshot Value; Check(Second->Validate(Recipient,Value));
+            Check(Owner.GetStatistics().Sessions==1); Second.reset(); Check(Owner.GetStatistics().Sessions==0);
+        });
         Run("failure clears prior output and releases capacity",[&] {
             ManualTime Time; Limits Bounds; Bounds.Sessions=1; AccessTokenOwner Owner(Time,Profile(Key),Bounds);
             std::unique_ptr<AccessSession> First, Second; auto Jwt=Key.Sign(Header(),Claims());
