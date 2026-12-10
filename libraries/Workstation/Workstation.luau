@@ -1,6 +1,5 @@
 --!strict
 local Json = require("@Json/Json")
-local Native = app:GetService("Workstation")
 
 export type Completion = (Value: any?, Handle: NativeHandle?, Error: string?) -> ()
 local Empty = buffer.fromstring("{}")
@@ -12,21 +11,21 @@ end
 
 local Workstation = {}
 function Workstation.Inspect(Context: NativeHandle, Complete: Completion): NativeRequest
-    return Native:Inspect(Empty, Context, Finish(Complete))
+    return app:GetService("Workstation"):Inspect(Empty, Context, Finish(Complete))
 end
 function Workstation.CaptureOutput(Context: NativeHandle, Complete: Completion): NativeRequest
-    return Native:CaptureOutput(Empty, Context, Finish(Complete))
+    return app:GetService("Workstation"):CaptureOutput(Empty, Context, Finish(Complete))
 end
 function Workstation.BeginAuthorityChange(Complete: Completion): NativeRequest
-    return Native:BeginAuthorityChange(Empty, nil, Finish(Complete))
+    return app:GetService("Workstation"):BeginAuthorityChange(Empty, nil, Finish(Complete))
 end
 function Workstation.CompleteAuthorityChange(Change: NativeHandle, Complete: Completion): NativeRequest
-    return Native:CompleteAuthorityChange(Empty, Change, Finish(Complete))
+    return app:GetService("Workstation"):CompleteAuthorityChange(Empty, Change, Finish(Complete))
 end
 function Workstation.ObserveRelease(Context: NativeHandle, Complete: Completion): NativeRequest
-    return Native:ObserveRelease(Empty, Context, Finish(Complete))
+    return app:GetService("Workstation"):ObserveRelease(Empty, Context, Finish(Complete))
 end
 function Workstation.Stats(Complete: Completion): NativeRequest
-    return Native:Stats(Empty, nil, Finish(Complete))
+    return app:GetService("Workstation"):Stats(Empty, nil, Finish(Complete))
 end
 return table.freeze(Workstation)

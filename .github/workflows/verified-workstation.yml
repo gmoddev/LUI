@@ -26,6 +26,13 @@ jobs:
         options: --cpus 1 --memory 512m --pids-limit 128 --health-cmd pg_isready --health-interval 2s --health-timeout 2s --health-retries 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Capture frozen wrapper and native-source provenance
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 origin 1d2e0939d6868c94a4fb0d0dbe83c845452a6a28
+          mkdir -p build/verified
+          git show 1d2e0939d6868c94a4fb0d0dbe83c845452a6a28:libraries/Workstation/Workstation.luau > build/verified/WorkstationOriginal.luau
+          git diff --exit-code 1d2e0939d6868c94a4fb0d0dbe83c845452a6a28 HEAD -- CMakeLists.txt cmake native runtime tools ui backends schema types
       - name: Extract existing pinned private PostgreSQL dependency
         shell: bash
         run: python3 tests/infrastructure/PreparePostgreSQL.py --output "$PWD/build/deps/PostgreSQL-18.7"
@@ -52,6 +59,20 @@ jobs:
           ctest --test-dir build/verified --verbose --output-junit "$PWD/build/verified/WorkstationRegressions.xml" -R '^(LuiNativeServiceTests|LuiNativeRuntimeTests|LuiHttpTests|LuiHttpPolicyTests|LuiServiceHostTests|LuiServiceWebSocketTests|LuiSecurityTests|LuiSecurityCryptoUnavailable|LuiSecurityHashUnavailable|LuiAccessTokenTests|LuiWorkstationTests|LuiOidcTests)$'
           pwsh -NoProfile -File scripts/Generate-Types.ps1 -SchemaDump "$PWD/build/verified/LuiSchemaDump" -Root "$PWD"
           ldd build/verified/LuiHeadlessHost > build/verified/WorkstationDependencies.txt
+      - name: Record rebuilt native binary continuity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          Root=pathlib.Path('build/verified');Baseline=json.loads(pathlib.Path('docs/evidence/VerifiedWorkstation-20261210.json').read_text())
+          Profile=Baseline['Profiles']['${{ matrix.profile }}']
+          Compared={Name:{'Expected':Profile[Field],'Actual':hashlib.sha256((Root/Name).read_bytes()).hexdigest()} for Name,Field in [('LuiHeadlessHost','HostSha256'),('libLuiRuntime.so','RuntimeSha256')]}
+          Receipt={'BaselineSourceRevision':Baseline['SourceRevision'],'CurrentSourceRevision':'${{ github.sha }}','NativeSourceUnchanged':True,'NativeBinariesRebuilt':True,'BaselineBinariesCopied':False,'Compared':Compared,'AllMatched':all(Value['Expected']==Value['Actual'] for Value in Compared.values())}
+          (Root/'WorkstationNativeContinuity.json').write_text(json.dumps(Receipt,indent=2)+'\n')
+          PY
+      - name: Original public wrapper rejected by unchanged purity guard
+        shell: bash
+        run: python3 tests/workstation/Qualification.py "$PWD/build/verified/LuiHeadlessHost" "$PWD/build/verified/WorkstationWrapperRed.json" "$PWD/build/verified/LuiTypeCheck" --wrapper-module "$PWD/build/verified/WorkstationOriginal.luau" --expect-initialization-effect
       - name: Actual synthetic workstation transport and release
         shell: bash
         run: python3 tests/workstation/Qualification.py "$PWD/build/verified/LuiHeadlessHost" "$PWD/build/verified/WorkstationQualification.json" "$PWD/build/verified/LuiTypeCheck" '${{ job.services.postgres.ports[5432] }}' "$PWD/build/deps/PostgreSQL-18.7/usr/lib/x86_64-linux-gnu"

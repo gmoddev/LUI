@@ -1,20 +1,22 @@
 --!strict
 -- External harness replaces only the fixed port/case literals. This is not CAD.
 local PostgreSQL = require('@PostgreSQL/PostgreSQL')
+local Workstation = require('@Workstation/Workstation')
+local Json = require('@Json/Json')
 local Service = app:GetService('ServiceHost')
-local Workstation = app:GetService('Workstation')
-local Empty = buffer.fromstring('{}')
 local Case = '__CASE__'
 local Server = app:GetService('HttpServerService'):CreateServer({Address='127.0.0.1',Port=__PORT__,TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536})
 local function Handler(Request: HttpRequest, Respond: (HttpReplyOptions) -> boolean)
     local Context = assert(Request.Context)
-    Workstation:BeginAuthorityChange(Empty,nil,function(_, Change, BeginError)
+    Workstation.Inspect(Context,function(Identity,_,InspectError)
+        assert(Identity and not InspectError and Identity.Subject=='synthetic-operator')
+    Workstation.BeginAuthorityChange(function(_, Change, BeginError)
         assert(Change and not BeginError)
-        Workstation:CaptureOutput(Empty,Context,function(_, Lease, CaptureError)
+        Workstation.CaptureOutput(Context,function(_, Lease, CaptureError)
             assert(Lease and not CaptureError)
-            Workstation:ObserveRelease(Empty,Context,function(Data, _, ObserveError)
+            Workstation.ObserveRelease(Context,function(Data, _, ObserveError)
                 assert(Data and not ObserveError)
-                print('[LUI:WorkstationTest] Release '..buffer.tostring(Data))
+                print('[LUI:WorkstationTest] Release '..Json.Encode(Data))
                 Lease:Close();Context:Close();Change:Close();Service:Stop()
             end)
             PostgreSQL.Open('Foreground',function(Pool, OpenError)
@@ -31,7 +33,7 @@ local function Handler(Request: HttpRequest, Respond: (HttpReplyOptions) -> bool
                             local Attempts=0
                             local function Complete()
                                 if not Success then assert(Respond({Body='synthetic-protected-output',Release=Lease}));return end
-                                Workstation:CompleteAuthorityChange(Empty,Change,function(_, _, CompleteError)
+                                Workstation.CompleteAuthorityChange(Change,function(_, _, CompleteError)
                                     if CompleteError=='WouldBlock' and Attempts<100 then Attempts+=1;task.delay(0.01,Complete);return end
                                     assert(not CompleteError)
                                     assert(Respond({Body='synthetic-protected-output',Release=Lease}))
@@ -65,6 +67,7 @@ local function Handler(Request: HttpRequest, Respond: (HttpReplyOptions) -> bool
                 end
             end)
         end)
+    end)
     end)
 end
 Server:RouteAsync('GET','/entries',Handler)

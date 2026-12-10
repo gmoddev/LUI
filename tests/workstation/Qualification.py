@@ -5,6 +5,7 @@ keys/certificates and sign test JWTs. Native LUI performs all candidate verifica
 No private key, token, password, raw HTTP request or diagnostic environment is
 exported in the result. This is transport qualification, not a CAD application.
 """
+import argparse
 import base64
 import hashlib
 import http.client
@@ -140,21 +141,23 @@ class Control(http.server.BaseHTTPRequestHandler):
 
 def Source(Port, Case):
     return f"""local S=app:GetService('ServiceHost')
-local W=app:GetService('Workstation')
-local Empty=buffer.fromstring('{{}}')
+local W=require('@Workstation/Workstation')
+local Json=require('@Json/Json')
 local Server=app:GetService('HttpServerService'):CreateServer({{Address='127.0.0.1',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}})
 local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boolean)
  local Context=assert(Request.Context)
  assert(tostring(Context)=='NativeHandle')
- W:Inspect(Empty,Context,function(Identity,_Handle,Error)
+ W.Inspect(Context,function(Identity,_Handle,Error)
   assert(Identity and not Error,'Native inspection refused')
-  assert(string.find(buffer.tostring(Identity),'synthetic-operator',1,true)~=nil)
-  W:CaptureOutput(Empty,Context,function(_Data,Lease,CaptureError)
+  assert(Identity.Subject=='synthetic-operator')
+  W.Stats(function(Stats,_StatsHandle,StatsError)
+   assert(Stats and not StatsError and Stats.Resources>=1)
+  W.CaptureOutput(Context,function(_Data,Lease,CaptureError)
    assert(Lease and not CaptureError,'Output capture refused')
    local Change: NativeHandle?=nil
-   W:ObserveRelease(Empty,Context,function(Data,_Ignored,ObserveError)
+   W.ObserveRelease(Context,function(Data,_Ignored,ObserveError)
     assert(Data and not ObserveError)
-    print('[LUI:WorkstationTest] Release '..buffer.tostring(Data))
+    print('[LUI:WorkstationTest] Release '..Json.Encode(Data))
     Lease:Close();print('[LUI:WorkstationTest] LeaseClosed')
     Context:Close();print('[LUI:WorkstationTest] ContextClosed')
     if Change then Change:Close() end
@@ -169,15 +172,16 @@ local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boole
    if '{Case}'=='revoked' or '{Case}'=='unavailable' then task.delay(0.15,Send)
    elseif '{Case}'=='expiry' then task.delay(3.2,Send)
    elseif '{Case}'=='authority' or '{Case}'=='rollback' then
-    W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError)
+    W.BeginAuthorityChange(function(_Result,Changed,ChangeError)
      assert(Changed and not ChangeError);Change=Changed
-     if '{Case}'=='rollback' then W:CompleteAuthorityChange(Empty,Changed,function(_Complete,_None,CompleteError) assert(not CompleteError);Send() end)
+     if '{Case}'=='rollback' then W.CompleteAuthorityChange(Changed,function(_Complete,_None,CompleteError) assert(not CompleteError);Send() end)
      else Send() end
     end)
    elseif '{Case}'=='queue' then
-    task.delay(0.02,function() W:BeginAuthorityChange(Empty,nil,function(_Result,Changed,ChangeError) assert(Changed and not ChangeError);Change=Changed end) end)
+    task.delay(0.02,function() W.BeginAuthorityChange(function(_Result,Changed,ChangeError) assert(Changed and not ChangeError);Change=Changed end) end)
     Send()
    else Send() end
+  end)
   end)
  end)
 end
@@ -188,12 +192,18 @@ Server:Start();S:Ready()
 
 
 def Main():
-    Host, Destination = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
-    Report = {"Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD", "HostSha256":hashlib.sha256(Host.read_bytes()).hexdigest(),"RuntimeSha256":hashlib.sha256((Host.parent/'libLuiRuntime.so').read_bytes()).hexdigest(),"FixtureSha256":hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),"Cases": []}
+    Parser=argparse.ArgumentParser(description=__doc__)
+    Parser.add_argument('Host',type=pathlib.Path);Parser.add_argument('Destination',type=pathlib.Path)
+    Parser.add_argument('Checker',type=pathlib.Path,nargs='?');Parser.add_argument('DatabasePort',type=int,nargs='?');Parser.add_argument('DependencyNative',type=pathlib.Path,nargs='?')
+    Parser.add_argument('--wrapper-module',dest='WrapperModule',type=pathlib.Path);Parser.add_argument('--expect-initialization-effect',dest='ExpectInitializationEffect',action='store_true')
+    Options=Parser.parse_args()
+    Host, Destination = Options.Host.resolve(), Options.Destination.resolve()
+    Wrapper=(Options.WrapperModule or Root/'libraries/Workstation/Workstation.luau').read_bytes()
+    Report = {"Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD", "HostSha256":hashlib.sha256(Host.read_bytes()).hexdigest(),"RuntimeSha256":hashlib.sha256((Host.parent/'libLuiRuntime.so').read_bytes()).hexdigest(),"FixtureSha256":hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),"PublicWorkstationWrapperSha256":hashlib.sha256(Wrapper).hexdigest(),"PublicWrapperRequired":True,"Cases": []}
     with tempfile.TemporaryDirectory(prefix="LuiVerifiedWorkstation-") as Temporary:
         Folder = pathlib.Path(Temporary)
         Provision(Folder)
-        DatabasePort = int(sys.argv[4]) if len(sys.argv)>4 else None
+        DatabasePort = Options.DatabasePort
         Database = None
         if DatabasePort:
             sys.path.insert(0,str(Root / 'tests/postgresql'))
@@ -201,7 +211,7 @@ def Main():
             Secret = Folder / 'database-password'
             Secret.write_text('LUI_Qualification_Only');Secret.chmod(0o600)
             DatabaseProfile = {'Id':'Foreground','Address':'127.0.0.1','Host':'localhost','Port':DatabasePort,'Database':'luiqualification','User':'postgres','PasswordFile':str(Secret),'AllowInsecureLoopback':True,'MaxConnections':1,'MaxPending':4,'TimeoutMs':5000}
-            Database = DatabaseControl(types.SimpleNamespace(Native=pathlib.Path(sys.argv[5]).resolve()),DatabaseProfile)
+            Database = DatabaseControl(types.SimpleNamespace(Native=Options.DependencyNative.resolve()),DatabaseProfile)
             Database.SQL('DROP TABLE IF EXISTS workstation_wait; CREATE TABLE workstation_wait(id bigint GENERATED ALWAYS AS IDENTITY); CREATE OR REPLACE FUNCTION workstation_wait_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(2); RETURN NEW; END $$; CREATE CONSTRAINT TRIGGER workstation_wait_trigger AFTER INSERT ON workstation_wait DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION workstation_wait_commit()')
         ControlServer = http.server.HTTPServer(("127.0.0.1", 0), Control)
         Tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -216,7 +226,8 @@ def Main():
         Thread.start()
         try:
             Cases = ['normal','note','duplicate','missing-release','signature','issuer','audience','device','revoked','unavailable','expiry','authority','rollback','queue']
-            if Database:
+            if Options.ExpectInitializationEffect:Cases=['normal']
+            if Database and not Options.ExpectInitializationEffect:
                 Cases += ['database','database-revoked','database-expiry','database-cancel','database-commit-expiry']
             for Case in Cases:
                 IsDatabase = Case.startswith('database')
@@ -241,15 +252,17 @@ def Main():
                             "NetworkPolicy": {"ServerLoopbackOnly": True, "ClientLoopbackOnly": True, "ServerPortMin": Port, "ServerPortMax": Port, "ClientPortMin": 1, "ClientPortMax": 65535},
                             "Modules": {"Root": "Src", "Files": ["Main.luau"], "Requires": [], "Dependencies": []}}
                 Flags = []
+                Packages=[]
+                Aliases=['Json','Workstation']+(['PostgreSQL'] if IsDatabase else [])
+                for Name in Aliases:
+                    Directory=Project/'Vendor'/Name;Directory.mkdir(parents=True)
+                    Data=Wrapper if Name=='Workstation' else (Root/'libraries'/Name/(Name+'.luau')).read_bytes()
+                    (Directory/(Name+'.luau')).write_bytes(Data)
+                    Manifest['Modules']['Dependencies'].append({'Alias':Name,'Root':'Vendor/'+Name,'Files':[Name+'.luau'],'Requires':['Json'] if Name in ('PostgreSQL','Workstation') else []})
+                    Packages.append({'Alias':Name,'Provenance':{'Kind':'LocalVendor','Id':'LUI-Workstation-Qualification'},'Files':[{'Path':Name+'.luau','Sha256':hashlib.sha256(Data).hexdigest()}]})
+                Manifest['Modules']['Requires']=Aliases;Manifest['Modules']['Lock']='Modules.lock.json'
+                (Project/'Modules.lock.json').write_text(json.dumps({'SchemaVersion':1,'Packages':Packages}))
                 if IsDatabase:
-                    Packages=[]
-                    for Name in ('Json','PostgreSQL'):
-                        Directory=Project/'Vendor'/Name;Directory.mkdir(parents=True)
-                        Data=(Root/'libraries'/Name/(Name+'.luau')).read_bytes();(Directory/(Name+'.luau')).write_bytes(Data)
-                        Manifest['Modules']['Dependencies'].append({'Alias':Name,'Root':'Vendor/'+Name,'Files':[Name+'.luau'],'Requires':['Json'] if Name=='PostgreSQL' else []})
-                        Packages.append({'Alias':Name,'Provenance':{'Kind':'LocalVendor','Id':'LUI-Workstation-Qualification'},'Files':[{'Path':Name+'.luau','Sha256':hashlib.sha256(Data).hexdigest()}]})
-                    Manifest['Modules']['Requires']=['Json','PostgreSQL'];Manifest['Modules']['Lock']='Modules.lock.json'
-                    (Project/'Modules.lock.json').write_text(json.dumps({'SchemaVersion':1,'Packages':Packages}))
                     for Name in ('Host','HostAudit'):
                         (Project/(Name+'.json')).write_bytes((Root/'libraries/PostgreSQL'/(Name+'.json')).read_bytes());Manifest['ExtensionDeclarations'].append(Name+'.json')
                     for Name, Id in (('foreground','Foreground'),('audit','Audit')):
@@ -264,8 +277,8 @@ def Main():
                     Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+1500
                 (Project / "profile.json").write_text(json.dumps(Profile))
                 (Project / "profile.json").chmod(0o600)
-                if len(sys.argv) > 3:
-                    Checked = subprocess.run([str(pathlib.Path(sys.argv[3]).resolve()), str(Root / "types/LUI.d.luau"), "--project", str(Project / "lui.json"), "--diagnostics", "development"], capture_output=True, text=True, timeout=15)
+                if Options.Checker:
+                    Checked = subprocess.run([str(Options.Checker.resolve()), str(Root / "types/LUI.d.luau"), "--project", str(Project / "lui.json"), "--diagnostics", "development"], capture_output=True, text=True, timeout=15)
                     if Checked.returncode:
                         Report['FailedAttempt']={'Name':Case,'Stage':'FixtureTypeCheck','Exit':Checked.returncode,'Output':(Checked.stdout+Checked.stderr)[-8192:]}
                     assert Checked.returncode == 0, {"Name":Case,"Stage":"FixtureTypeCheck","Output":Checked.stdout + Checked.stderr}
@@ -284,6 +297,13 @@ def Main():
                 Reader.start()
                 Body, Status = b"", None
                 try:
+                    if Options.ExpectInitializationEffect:
+                        Exit=Process.wait(timeout=5);Reader.join(timeout=2)
+                        Output=''.join(Lines)
+                        assert Exit==1 and not Ready.is_set() and 'InitializationEffect' in Output and 'NativeResources=0' in Output,(Exit,Output)
+                        Report['ExpectedFailureControl']='Original public wrapper rejected by unchanged module purity guard before Ready/HTTP'
+                        Report['Cases'].append({'Name':Case,'Exit':Exit,'ExpectedInitializationEffect':True,'Ready':False,'HttpRequests':0,'NativeResources':0,'ControlQueries':ControlServer.Queries})
+                        continue
                     if not Ready.wait(5):
                         raise RuntimeError(f"[LUI:WorkstationFixture] {Case}: host not ready; exit={Process.poll()}; sanitized output=" + "".join(Lines))
                     # Short-lived tokens begin after checker/host startup. The
