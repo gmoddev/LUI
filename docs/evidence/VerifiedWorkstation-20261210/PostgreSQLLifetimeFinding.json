@@ -1,12 +1,14 @@
 {
   "SchemaVersion": 1,
   "Finding": "PG-QUEUE-DEADLINE-LIFETIME-01",
-  "Status": "Blocks admission pending successor qualification",
+  "Status": "Corrected and scoped-qualified in immutable successor; original affected candidates remain frozen/rejected",
   "SourceRevision": "f40cf5eb969231510987c5412ffb739027726f34",
   "Run": 48547988856,
   "Job": 149157147131,
   "Profile": "Full runtime ASan/UBSan, Linux public PostgreSQL cohort",
   "OriginalReportSha256": "3e7812d3b1a3103ad93ed651c5861a26950e4500513e55b395999bcf2592b9b3",
+  "OriginalReportArtifactPath": "VerifiedWorkstation-Sanitized/build/verified/WorkstationPostgreSQL.json",
+  "OriginalReportRetention": "Full downloaded report retained in build/identity-evidence/48547988856 and independently mirrored by the CAD review; excerpt here does not replace the raw report.",
   "NativeExit": 1,
   "SanitizerExcerpt": [
     "==13902==ERROR: AddressSanitizer: heap-use-after-free on address 0x511000013358 at pc 0x5563cc3de3c5 bp 0x7f0c6c6f9750 sp 0x7f0c6c6f9740",
@@ -23,6 +25,6 @@
     "Status": "RejectedForAdmissionPendingSuccessor"
   },
   "CorrectionSource": "32fea688d76cfaaa37791506b0b313bd6bfa477b",
-  "CorrectionQualification": "Pending; no green result inferred",
+  "CorrectionQualification": "1d2e0939d6868c94a4fb0d0dbe83c845452a6a28; run 48552132123 Release and ASan/UBSan passed 12 native processes, 16 public PostgreSQL cases and 19 host cases per profile; packaged Release recipient passed 19 cases. Receipt ../VerifiedWorkstation-20261210.json. No automatic CAD admission.",
   "UnrelatedFinding": "Sanitized expiry fixture minted its short-lived token before checker/host startup; actual intake denied expired token. Future fixture mints only after Ready and proves successful Inspect/Capture before delayed release."
 }

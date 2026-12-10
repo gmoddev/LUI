@@ -1,0 +1,465 @@
+{
+  "SchemaVersion": 1,
+  "Status": "Producer qualification passed within declared synthetic profile; independent CAD admission remains separate",
+  "SourceRevision": "1d2e0939d6868c94a4fb0d0dbe83c845452a6a28",
+  "CorrectionSource": "32fea688d76cfaaa37791506b0b313bd6bfa477b",
+  "Run": 48552132123,
+  "RunUrl": "https://github.com/gmoddev/LUI/actions/runs/48552132123",
+  "Sdk": {
+    "Archive": "VerifiedWorkstation-Release/build/VerifiedWorkstationSdk.tar.gz",
+    "ArchiveSha256": "624643f03f66f378993959bea58a9df9dd2f25eb6a8b410483f45dbd10f2cf0c",
+    "ArchiveBytes": 6060920,
+    "ManifestSha256": "44dbdecf1c7cd90efd8d18ecbe646764386d9c8c89c70a8516e305cf12520c12",
+    "DeclaredFiles": 74,
+    "RegularArchiveFilesIncludingManifest": 75,
+    "ExactMemberClosureVerified": true,
+    "NativeFiles": {
+      "Native/LinuxX64/LuiHeadlessHost": "68fa9b8b0c6ff6cfa72ebaa4e7b5316347083861203bb7113f0a75579fcc37d6",
+      "Native/LinuxX64/LuiProjectTool": "67cc3f350969b6306358f2c2ea340d940a2ae8ea491dbce40e524ac2d2b71f56",
+      "Native/LinuxX64/LuiTypeCheck": "7319b4dbf58692879a0e62d891856c90217a2d24bb5b78c52334b5a983f4289a",
+      "Native/LinuxX64/libLuiRuntime.so": "97b965f6803abe674d7d531958f5201b51fcd9fb7f01aa231ddf2cb9ffc4e732",
+      "Native/LinuxX64/libpq.so.5": "c223559f65f0b94f5d16740a3ff567041bd98fc8e61291513fa4833166644eac"
+    }
+  },
+  "Profiles": {
+    "Release": {
+      "NativeTestProcesses": 12,
+      "NativeFailed": 0,
+      "NativeSkipped": 0,
+      "PublicPostgreSQLCases": [
+        "host-registration-and-owned-pool",
+        "parameters-exact-int64-null-unicode-bytea",
+        "synthetic-schema",
+        "exclusive-transaction-rollback",
+        "exclusive-transaction-commit",
+        "sqlstate-without-server-message",
+        "server-notice-redacted",
+        "session-reset-before-reuse",
+        "failed-transaction-commit-reports-rollback",
+        "bounded-queue-overload",
+        "cancel-and-connection-retirement",
+        "leased-executor-and-queued-work-lifetimes",
+        "queued-deadline-while-all-connections-leased",
+        "finite-operation-deadline",
+        "stats-and-deterministic-close",
+        "closed-pool-generation-can-reopen-after-retirement"
+      ],
+      "StrictDeclarationsExit": 0,
+      "ActualHostCases": [
+        {
+          "Name": "normal",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "note",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "missing-release",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 2,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "signature",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "issuer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "audience",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "device",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "unavailable",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "authority",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "rollback",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "queue",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 4,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database-revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 4,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 17,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-cancel",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 4,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-commit-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 19,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        }
+      ],
+      "HostSha256": "68fa9b8b0c6ff6cfa72ebaa4e7b5316347083861203bb7113f0a75579fcc37d6",
+      "RuntimeSha256": "97b965f6803abe674d7d531958f5201b51fcd9fb7f01aa231ddf2cb9ffc4e732",
+      "NativeResourceCleanup": "All owned actual-host cases=0; public PostgreSQL exit reports0",
+      "Reports": {
+        "WorkstationRegressions.xml": "5a52eafc7b9b15470c6f4d89d3b47a267b65cf50c6db7436116b8c11e776c171",
+        "WorkstationQualification.json": "9398448264c6798b1615439e635e533a077f74857f222f9ca6961a6ab877dde1",
+        "WorkstationPostgreSQL.json": "951df2510232c8605866e86db49a612cd661f218fbe70a83d187b1508c2b963f",
+        "WorkstationEnvironment.txt": "694bee8a4b30806c24fda80550a3b1e7ea875c2e48c5d03bed156d1903c61839",
+        "WorkstationDependencies.txt": "5c0a4f36a69f8eafa2c14a5a60a67b9a23dc969511193676c71d6946b9690cc7",
+        "WorkstationSource.txt": "48b7dcb6e45bb114bfe5f5fe8c0299cc88ab9c044b5d96e9716a20ad8a56d107",
+        "WorkstationSourceSha256.txt": "6a9d5e5e9382a2a88974511499d04ed2c161f19ce4b1f5f178dacfffc58f709d",
+        "Testing/Temporary/LastTest.log": "d9698c6415b92bec492c1f8b2b4b96684da3059e2eacaea252d52ff65eac4b0a",
+        "WorkstationSdk.json": "6daf1d52b4b4d3cd0ac7738c25680e04d7947834fffa6afb21d65de373308c38",
+        "WorkstationRecipient.json": "9398448264c6798b1615439e635e533a077f74857f222f9ca6961a6ab877dde1",
+        "WorkstationRecipientPin.json": "e2242304766e52181f07934cfe8527420c93cab1e4c04e60b49e1b0d2edfa003",
+        "WorkstationRecipientDependencies.txt": "5ab28ee3c75c40adae81018ba9525832011fece2d550ecd6351ea61fb166ff42"
+      }
+    },
+    "Sanitized": {
+      "NativeTestProcesses": 12,
+      "NativeFailed": 0,
+      "NativeSkipped": 0,
+      "PublicPostgreSQLCases": [
+        "host-registration-and-owned-pool",
+        "parameters-exact-int64-null-unicode-bytea",
+        "synthetic-schema",
+        "exclusive-transaction-rollback",
+        "exclusive-transaction-commit",
+        "sqlstate-without-server-message",
+        "server-notice-redacted",
+        "session-reset-before-reuse",
+        "failed-transaction-commit-reports-rollback",
+        "bounded-queue-overload",
+        "cancel-and-connection-retirement",
+        "leased-executor-and-queued-work-lifetimes",
+        "queued-deadline-while-all-connections-leased",
+        "finite-operation-deadline",
+        "stats-and-deterministic-close",
+        "closed-pool-generation-can-reopen-after-retirement"
+      ],
+      "StrictDeclarationsExit": 0,
+      "ActualHostCases": [
+        {
+          "Name": "normal",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "note",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "missing-release",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 2,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "signature",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "issuer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "audience",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "device",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "unavailable",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "authority",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "rollback",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "queue",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 4,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database-revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 4,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 16,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-cancel",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 4,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-commit-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 18,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        }
+      ],
+      "HostSha256": "f8a700a0216eafe784953e5244b5d2f919e5bcf6a2ba9b5ae4e94fc8002387a6",
+      "RuntimeSha256": "3dcba908dc334625568c19ef93301b0662bbad89539a148bb6bbe5e67229a8aa",
+      "NativeResourceCleanup": "All owned actual-host cases=0; public PostgreSQL exit reports0",
+      "Reports": {
+        "WorkstationRegressions.xml": "c82cab8ccbf0b5481c1a62539ddf355b8607edb8864eb1969d7437759949233e",
+        "WorkstationQualification.json": "98bd7cf52c438c03749ac7a9ff01357051464b55bcf237522a0811c0740d5ccf",
+        "WorkstationPostgreSQL.json": "b4a9d60673bc7e122877cb5ecc31e317dac6d1ae0cc00d586fec9ad57bb7c687",
+        "WorkstationEnvironment.txt": "9d1ea4f0c09c178693a0166c8a002ac20965168e4b917017dc1cb6970857ef75",
+        "WorkstationDependencies.txt": "e01d3204da19ae0ce3e8d0338c185a2b70f0f8e6fdb9198ded338e60f8cf4794",
+        "WorkstationSource.txt": "48b7dcb6e45bb114bfe5f5fe8c0299cc88ab9c044b5d96e9716a20ad8a56d107",
+        "WorkstationSourceSha256.txt": "6a9d5e5e9382a2a88974511499d04ed2c161f19ce4b1f5f178dacfffc58f709d",
+        "Testing/Temporary/LastTest.log": "6bf3f9bc2b07482fdca11c302118ec9500500c90cfbc1cf02db55a8f261fda69"
+      }
+    }
+  },
+  "Recipient": {
+    "Cases": 19,
+    "SourceRevision": "1d2e0939d6868c94a4fb0d0dbe83c845452a6a28",
+    "ManifestSha256": "44dbdecf1c7cd90efd8d18ecbe646764386d9c8c89c70a8516e305cf12520c12",
+    "ArchiveSha256": "624643f03f66f378993959bea58a9df9dd2f25eb6a8b410483f45dbd10f2cf0c",
+    "Profile": "Isolated SDK staging on existing Ubuntu cloud host; no pristine OS claim",
+    "ProducerPathsAbsent": true,
+    "CompilerOrToolchainInvoked": false,
+    "LoaderOverrides": false,
+    "ManifestUnchanged": true,
+    "Passed": true
+  },
+  "V7Preservation": [
+    {
+      "Name": "SdkPostgreSQLLinuxV7.tar.gz",
+      "ArchiveSha256": "194b1d2ed29ec84ec81726b7e0b3f8d5f6c6f3cb1547f877fd7394aa07d80aea",
+      "Unchanged": true
+    },
+    {
+      "Name": "SdkPostgreSQLWindowsV7.tar.gz",
+      "ArchiveSha256": "e6e844aa870517a73c241918294612a22d243a2a81603a4319fd09bbf333f435",
+      "Unchanged": true
+    },
+    {
+      "Name": "SdkServiceLinuxV7.tar.gz",
+      "ArchiveSha256": "1277db07fdf36a10198a8a33bbfbb17f7be54c2f400181c19e168e8c9b576e52",
+      "Unchanged": true
+    },
+    {
+      "Name": "SdkServiceWindowsV7.tar.gz",
+      "ArchiveSha256": "6d222a37ec2d1734a6b90c4a22afcb1198f9083d479135265dc6ec1c3292815b",
+      "Unchanged": true
+    }
+  ],
+  "RegressionLimit": "Concurrent ownership coverage through actual provider; not a deterministic reproduction of the old interleaving. Original full runtime sanitizer red retained. No production sleeps, suppressions, ABI or budget changes.",
+  "AdjacentReview": {
+    "Scope": "native/postgresql/PostgreSQL.cpp queue/wait/cancel/transaction/pool/retirement ownership",
+    "Checks": [
+      "Selected Work moves into a local shared_ptr before queue pop under the mutex.",
+      "Condition predicates/front accesses hold the provider mutex; timed wait now owns its deadline value.",
+      "Cancellation and close update protected maps/flags; libpq connection operations remain executor-owned.",
+      "Transaction Worker pointers stay in owned allocations until completed workers join.",
+      "Retirement joins workers before releasing queued Work outside the mutex; release callbacks may reenter."
+    ],
+    "Limit": "No additional borrowed queue-field pattern identified within this review; no TSan or all-races/security qualification claim."
+  },
+  "Boundaries": [
+    "Frozen V7 and rejected cb4b554 archive remain unchanged; V7 source still contains the identified pattern.",
+    "Synthetic Linux loopback mTLS/issuer-control/single-authoritative-writer profile only.",
+    "CAD least-privilege audit roles, approved links/policy, trusted-time context binding and actual authenticated read/note are application qualification.",
+    "Real deployment identity/provisioning, issuer/device/credential/time/revocation production provenance and cross-process writers remain separate.",
+    "M-02 Provisional, presentation findings and historical latency findings are not promoted or attributed."
+  ]
+}

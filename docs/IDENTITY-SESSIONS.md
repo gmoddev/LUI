@@ -2,7 +2,7 @@
 
 Development candidate; independent `identity-sessions` worktree based on
 `95475dffcd306f398f191f76020c05e74354a2bf`. Frozen V7, CAD admission, presentation
-and the active CAD endurance fixture are unchanged.
+and retained CAD endurance evidence are unchanged.
 
 Actual focused results and limitations: [IS-01 qualification](IDENTITY-SESSIONS-QUALIFICATION.md).
 The successor [IS-02 evidence adapter](OIDC-EVIDENCE.md) selects the maintained
@@ -12,8 +12,10 @@ composition, while the native authoritative server's complete intake remains ope
 
 The intended native service owner is now selected as an OAuth2 resource server.
 The separate [signed access-token/session component](ACCESS-TOKENS.md) has a
-[bounded Linux result](ACCESS-TOKENS-QUALIFICATION.md); actual host producers,
-runtime bridge/SDK and byte-release enforcement remain independent open gates.
+[bounded Linux result](ACCESS-TOKENS-QUALIFICATION.md). The separately pinned
+[synthetic Linux host/SDK qualification](VERIFIED-WORKSTATION-QUALIFICATION.md)
+now covers actual producer, guarded database and native byte-admission paths.
+CAD consumer admission and real deployment producers remain independent gates.
 It does not reuse the desktop ID token as an API bearer or change frozen V7.
 
 ## Requirements and existing capabilities
@@ -61,7 +63,9 @@ transactional reference application.
 5. **IS-05:** qualify transport-bound release/invalidation after queue/DB waits.
    CAD reprojects/rechecks current policy/disclosure; LUI enforces actual connection
    ownership and byte-admission invalidation. A preflight boolean or copied session
-   snapshot cannot fence a later write. This is an independent unresolved boundary.
+   snapshot cannot fence a later write. The bounded Linux single-writer profile
+   has actual native evidence; CAD's consumed application/disclosure path and
+   broader deployment profiles remain independently unqualified.
 
 No extra services, session database, distributed cache, directory, IdP, policy DSL,
 certification scheduler or account provisioning system is introduced. Each step

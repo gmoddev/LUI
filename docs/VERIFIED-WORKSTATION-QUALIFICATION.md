@@ -1,11 +1,63 @@
-# Verified workstation qualification progress
+# Verified workstation scoped qualification
 
 Frozen V7 and the original `32a60c9` access-token component remain independent.
-The successor under `identity-sessions` is not admitted for CAD network intake.
-The first packaged candidate `cb4b554` is rejected for admission pending a
-qualified successor: full runtime ASan found `PG-QUEUE-DEADLINE-LIFETIME-01`.
+The corrected producer SDK at `1d2e0939d6868c94a4fb0d0dbe83c845452a6a28`
+passes its declared synthetic profile. CAD intake admission remains a separate
+review and application qualification. The first packaged candidate `cb4b554`
+remains rejected after full runtime ASan found `PG-QUEUE-DEADLINE-LIFETIME-01`.
 This record separates compiler/component evidence, actual host execution, package
 evidence and application/operational qualification.
+
+## Corrected immutable SDK
+
+[Run 48552132123](https://github.com/gmoddev/LUI/actions/runs/48552132123)
+completed successfully for both Release and ASan/UBSan. The exact receipt and
+raw-report hashes are [VerifiedWorkstation-20261210.json](evidence/VerifiedWorkstation-20261210.json).
+
+| Check | Release | ASan/UBSan |
+| --- | --- | --- |
+| Affected existing native CTest processes | 12 passed; 0 failed/skipped | 12 passed; 0 failed/skipped |
+| Public PostgreSQL cases and strict/generated declarations | 16 passed | 16 passed |
+| Actual synthetic host/guarded database cases | 19 passed | 19 passed |
+| Owned native resources at exit | 0 in every host case and public cohort | 0 in every host case and public cohort |
+| Isolated packaged recipient | 19 passed | Release artifact only |
+
+The artifact is `VerifiedWorkstation-Release/build/VerifiedWorkstationSdk.tar.gz`:
+
+- Source: `1d2e0939d6868c94a4fb0d0dbe83c845452a6a28`.
+- Archive: `624643f03f66f378993959bea58a9df9dd2f25eb6a8b410483f45dbd10f2cf0c`, 6,060,920 bytes.
+- Manifest: `44dbdecf1c7cd90efd8d18ecbe646764386d9c8c89c70a8516e305cf12520c12`.
+- All 74 declared file hashes and the exact 75-file archive closure including its
+  manifest were independently verified, including path/link safety.
+- Headless host: `68fa9b8b0c6ff6cfa72ebaa4e7b5316347083861203bb7113f0a75579fcc37d6`.
+- Runtime: `97b965f6803abe674d7d531958f5201b51fcd9fb7f01aa231ddf2cb9ffc4e732`.
+
+The recipient uses the exact packaged binaries/modules with producer build and
+private dependency paths moved aside, restricted PATH and no loader override.
+The producer/recipient binary hashes match and the manifest remains unchanged.
+Runtime prerequisites are the captured Ubuntu 24.04/glibc/libstdc++ and system
+OpenSSL 3, Kerberos/LDAP/SASL dependency closure in the retained `ldd` inventory;
+libpq 18.7 and LUI binaries are private package files. Source-build compilers,
+CMake and .NET are not prebuilt execution requirements. Python/OpenSSL CLI are
+external synthetic fixture provisioning tools, not additional runtime services.
+This is isolated SDK staging on an existing runner, not a pristine OS claim.
+
+The correction is the value copy in `32fea68`; no ABI, queue/connection budget,
+timeout, transaction or uncertain-outcome semantics were changed. The added
+`leased-executor-and-queued-work-lifetimes` case holds one normal transaction
+while the other executor drains 32 bounded queries, then rolls back. This is
+concurrent ownership coverage, not a deterministic old-interleaving reproduction.
+The actual earlier full-runtime sanitizer red is retained. No production sleeps,
+test hooks, sanitizer suppression or timeout waiver were introduced.
+
+Adjacent review checked queue selection and predicates under the provider mutex,
+local shared ownership before pop, protected cancel/close maps/flags, stable
+transaction worker allocations and worker joins before queued work is released
+outside the mutex. No second borrowed queue-field pattern was identified within
+that scope. This is not TSan, exhaustive race analysis or platform/security
+certification. The CAD review independently confirmed the original stack,
+correction, adjacent ownership and exact successor package; application admission
+does not follow automatically from that producer review.
 
 ## Retained attempts
 
@@ -51,13 +103,14 @@ completed full runtime sanitizer finding in run 48547988856 at `f40cf5e`:
 condition-variable wait's mutex unlock; another executor can retire that Work.
 The original ASan report digest and relevant frames are retained in
 `evidence/VerifiedWorkstation-20261210/PostgreSQLLifetimeFinding.json`.
-`32fea68` copies the deadline under the mutex before waiting. Successor native,
-guarded/public PostgreSQL, sanitizer and recipient evidence is required.
+`32fea68` copies the deadline under the mutex before waiting. The corrected
+successor's native, public/guarded database, sanitizer and recipient results are
+sealed above; the original failed result and rejected archive remain unchanged.
 
 Frozen V7 source contains the same queue-wait pattern. Its bytes and original
 results are unchanged; no native reproduction against V7 was performed. This is
 a newly identified shared PostgreSQL provider dependency, so prior passes cannot
-support new provider admission while it is unresolved. It does not attribute a
+support new provider admission for those affected bytes. It does not attribute a
 presentation or historical latency finding to this defect.
 
 The sanitizer expiry case separately showed that its one-second token could
@@ -96,20 +149,15 @@ privilege. That requires the application owner's fixed `cad_audit` role,
 closed-literal audit transaction path and denied-read/write/role-switch controls.
 It also does not establish issuer-to-local-actor linkage or authorization.
 
-## Required next receipts
+## Remaining consumer and deployment gates
 
-1. Clean actual host acceptance, including positive response, known revocation,
-   unavailable status, expiry, authority invalidation and normal retirement.
-2. Guarded database and uncertain-COMMIT results with confirmed wait attribution,
-   separate audit-provider completion and zero retained owned resources.
-3. Actual runtime ASan/UBSan checks, plus existing public PostgreSQL conformance
-   and generated declarations on the exact consumed source closure.
-4. A sealed successor SDK and recipient run using its own modules/binaries while
-   producer build/private dependency paths are unavailable. Existing host/system
-   prerequisites must be explicit; no pristine OS claim is made.
-5. Independent API/package admission review before CAD consumes the successor;
-   then the bounded CAD read/note, link/policy/audit and expiry/uncertain-outcome
-   regressions using the admitted producer.
+CAD must review its prerequisites and explicitly admit the narrow synthetic
+profile, then qualify actual authenticated read/note, approved local links,
+least-privilege audit roles, policy/eligibility, mandatory audit, expiry/revocation
+and byte-release behavior through this exact SDK. The producer exports no
+amr/acr, password ceremony, MFA or phishing-resistant assurance. Certificate
+possession and token acceptance cannot supply stronger application assurance.
+No CAD milestone, listener or operational deployment is admitted by this receipt.
 
 The single-authoritative-writer and conservative fixed-eligibility deadline
 restrictions remain mandatory. Fresh native session checks do not refresh an
