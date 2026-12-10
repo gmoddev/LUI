@@ -2,6 +2,8 @@
 
 Frozen V7 and the original `32a60c9` access-token component remain independent.
 The successor under `identity-sessions` is not admitted for CAD network intake.
+The first packaged candidate `cb4b554` is rejected for admission pending a
+qualified successor: full runtime ASan found `PG-QUEUE-DEADLINE-LIFETIME-01`.
 This record separates compiler/component evidence, actual host execution, package
 evidence and application/operational qualification.
 
@@ -31,6 +33,37 @@ the same existing HTTP dispatch/serializer/session machinery. It retains the
 native protected-release requirement; it does not add a second listener stack.
 
 ## Evidence boundaries
+
+The `cb4b5544c32283ae1cf45ee2dbaebc366fd4241f` Release job in run 48549086541
+passes 12 affected CTest processes, 19 actual transport/guarded-DB cases, the
+15-case public PostgreSQL cohort, staging and the same 19 packaged recipient
+cases. Its 74-file/6,060,539-byte archive is
+`42d69ea8d85a3328121c2df94dbfd2f79f21fc0d0557cfd3b9876318f5432b8d`;
+manifest `6e131ad1b3e445825a2fa2562ffe9b4bdb6b68f5530e8b69bfdd311b4ad6f965`.
+Every archive member was independently rehashed. The recipient ran with producer
+build/private-dependency paths moved away, restricted PATH, no loader override,
+matching producer/recipient binary hashes and unchanged manifest. This is an
+existing Ubuntu runner, not a pristine OS.
+
+Those passes remain historical scoped evidence. They do not override the later
+completed full runtime sanitizer finding in run 48547988856 at `f40cf5e`:
+`Worker::Run` borrows a queued Work's deadline by reference across the timed
+condition-variable wait's mutex unlock; another executor can retire that Work.
+The original ASan report digest and relevant frames are retained in
+`evidence/VerifiedWorkstation-20261210/PostgreSQLLifetimeFinding.json`.
+`32fea68` copies the deadline under the mutex before waiting. Successor native,
+guarded/public PostgreSQL, sanitizer and recipient evidence is required.
+
+Frozen V7 source contains the same queue-wait pattern. Its bytes and original
+results are unchanged; no native reproduction against V7 was performed. This is
+a newly identified shared PostgreSQL provider dependency, so prior passes cannot
+support new provider admission while it is unresolved. It does not attribute a
+presentation or historical latency finding to this defect.
+
+The sanitizer expiry case separately showed that its one-second token could
+expire during checker/host startup. Minting after Ready, followed by successful
+native Inspect/Capture before delayed release, fixes that fixture sequencing.
+Expired initial intake still fails and cannot count as an after-wait expiry pass.
 
 The PostgreSQL-enabled host compiles at `416ef6e`; its nine affected existing
 CTest processes pass. Component Release and sanitizer checks also pass there.

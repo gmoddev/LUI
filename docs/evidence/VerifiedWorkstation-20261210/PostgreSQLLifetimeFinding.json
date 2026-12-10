@@ -1,0 +1,28 @@
+{
+  "SchemaVersion": 1,
+  "Finding": "PG-QUEUE-DEADLINE-LIFETIME-01",
+  "Status": "Blocks admission pending successor qualification",
+  "SourceRevision": "f40cf5eb969231510987c5412ffb739027726f34",
+  "Run": 48547988856,
+  "Job": 149157147131,
+  "Profile": "Full runtime ASan/UBSan, Linux public PostgreSQL cohort",
+  "OriginalReportSha256": "3e7812d3b1a3103ad93ed651c5861a26950e4500513e55b395999bcf2592b9b3",
+  "NativeExit": 1,
+  "SanitizerExcerpt": [
+    "==13902==ERROR: AddressSanitizer: heap-use-after-free on address 0x511000013358 at pc 0x5563cc3de3c5 bp 0x7f0c6c6f9750 sp 0x7f0c6c6f9740",
+    "    #0 0x5563cc3de3c4 in Lui::PostgreSQL::(anonymous namespace)::Worker::Run() (/home/runner/work/LUI/LUI/build/verified/LuiHeadlessHost+0xaca3c4) (BuildId: 94f911cb132a292c38a1c625a36e74c62050366e)",
+    "    #2 0x5563cc3d8a7d in Lui::PostgreSQL::(anonymous namespace)::Worker::Run() (/home/runner/work/LUI/LUI/build/verified/LuiHeadlessHost+0xac4a7d) (BuildId: 94f911cb132a292c38a1c625a36e74c62050366e)",
+    "SUMMARY: AddressSanitizer: heap-use-after-free (/home/runner/work/LUI/LUI/build/verified/LuiHeadlessHost+0xaca3c4) (BuildId: 94f911cb132a292c38a1c625a36e74c62050366e) in Lui::PostgreSQL::(anonymous namespace)::Worker::Run()"
+  ],
+  "SourceAttribution": "Worker timed wait borrows Queue.front()->Deadline across mutex unlock while another executor may retire that Work. Copy the deadline under the mutex.",
+  "V7": "Exact source 5e1a6cc979cc9c6a62aa88f1d0f6383318263baf contains the same pattern; source affected, no new V7 native reproduction performed and no V7 bytes modified.",
+  "RejectedCandidate": {
+    "Source": "cb4b5544c32283ae1cf45ee2dbaebc366fd4241f",
+    "ArchiveSha256": "42d69ea8d85a3328121c2df94dbfd2f79f21fc0d0557cfd3b9876318f5432b8d",
+    "ManifestSha256": "6e131ad1b3e445825a2fa2562ffe9b4bdb6b68f5530e8b69bfdd311b4ad6f965",
+    "Status": "RejectedForAdmissionPendingSuccessor"
+  },
+  "CorrectionSource": "32fea688d76cfaaa37791506b0b313bd6bfa477b",
+  "CorrectionQualification": "Pending; no green result inferred",
+  "UnrelatedFinding": "Sanitized expiry fixture minted its short-lived token before checker/host startup; actual intake denied expired token. Future fixture mints only after Ready and proves successful Inspect/Capture before delayed release."
+}

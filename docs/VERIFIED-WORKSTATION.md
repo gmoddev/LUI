@@ -18,7 +18,8 @@ part of recipient review.
 `--workstation-profile` reads a bounded, owned, mode-0600 regular file using
 `O_NOFOLLOW`. The currently implemented profile is explicitly
 `SyntheticSingleWriterLinuxV1`: one loopback HTTPS connection, at most eight
-captured routes, bounded 64 KiB requests/replies, 30-second session scopes,
+captured routes, bounded 64 KiB request/reply bodies plus the existing bounded
+header limits, 30-second session scopes,
 100-millisecond issuer-status freshness and two-second control operations.
 These bounds describe the synthetic qualification profile, not deployment sizing.
 No raw/client network grant or WebSocket upgrade is admitted by this profile.

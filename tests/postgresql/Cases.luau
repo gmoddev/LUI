@@ -95,6 +95,25 @@ Case('cancel-and-connection-retirement', function(Next)
     end)
     task.delay(0.03, function() Request:Cancel() end)
 end)
+Case('leased-executor-and-queued-work-lifetimes', function(Next)
+    -- One executor retains a normal transaction while the other repeatedly
+    -- drains queued work. Timed waits must own their deadline independently.
+    Pool:Begin(nil, function(Held: any, Begun: any, Failure: string?)
+        assert(Held and Begun.Ok and not Failure)
+        local Count=0
+        local function Step()
+            if Count==32 then
+                Held:Rollback(function(Result: any, Error: string?) assert(Result and Result.Ok and not Error);Next() end)
+                return
+            end
+            Count+=1
+            Pool:Query('SELECT $1::int, pg_sleep(0.001)',{{Value=tostring(Count),Oid=23}},function(Result: any, Error: string?)
+                assert(Result and Result.Ok and not Error and Result.Rows[1][1]==tostring(Count));Step()
+            end)
+        end
+        Step()
+    end)
+end)
 Case('queued-deadline-while-all-connections-leased', function(Next)
     Pool:Begin(nil, function(First: any, Begun: any, Failure: string?)
         assert(First and Begun.Ok and not Failure)
