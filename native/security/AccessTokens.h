@@ -4,6 +4,8 @@
 #include <vector>
 
 namespace Lui::Security {
+class PeerTrust;
+class TlsPeer;
 // Separate trusted resource-server configuration; never an OIDC client profile.
 struct AccessTokenKey { std::string Id, PublicPem; };
 struct AccessTokenProfile {
@@ -30,6 +32,8 @@ private:
     Token Reference{};
     std::string ClientId;
     bool Active=false;
+    std::shared_ptr<PeerTrust> Trust;
+    std::shared_ptr<const TlsPeer> Peer;
 };
 // Development trusted C++ component, NOT an installed resource-server bridge.
 // Time and bindings must come from qualified host producers, never client fields.
@@ -43,9 +47,15 @@ public:
     AccessTokenOwner& operator=(const AccessTokenOwner&)=delete;
     Status Open(const std::string& AccessToken, const SessionBinding& HostBinding,
         uint64_t LifetimeMs, std::unique_ptr<AccessSession>& Output);
+    // Separate certificate-bound profile: cnf.x5t#S256 is mandatory, and device/
+    // channel come only from the actual retained verified TLS peer.
+    Status OpenCertificateBound(const std::string& AccessToken, std::shared_ptr<PeerTrust> Trust,
+        std::shared_ptr<const TlsPeer> Peer, uint64_t LifetimeMs, std::unique_ptr<AccessSession>& Output);
     void Close();
     Statistics GetStatistics() const;
 private:
+    Status OpenToken(const std::string& AccessToken, const SessionBinding& Binding, uint64_t LifetimeMs,
+        std::unique_ptr<AccessSession>& Output, std::shared_ptr<PeerTrust> Trust, std::shared_ptr<const TlsPeer> Peer);
     std::shared_ptr<Detail::AccessTokenState> State;
 };
 }

@@ -1,4 +1,5 @@
 #include "AccessTokens.h"
+#include "TlsPeer.h"
 #include "JwtValidation.h"
 #include <algorithm>
 #include <openssl/crypto.h>
@@ -69,12 +70,24 @@ Statistics AccessTokenOwner::GetStatistics() const {
 }
 Status AccessTokenOwner::Open(const std::string& AccessToken, const SessionBinding& HostBinding,
     uint64_t LifetimeMs, std::unique_ptr<AccessSession>& Output) {
+    return OpenToken(AccessToken,HostBinding,LifetimeMs,Output,{},{});
+}
+Status AccessTokenOwner::OpenCertificateBound(const std::string& AccessToken, std::shared_ptr<PeerTrust> Trust,
+    std::shared_ptr<const TlsPeer> Peer, uint64_t LifetimeMs, std::unique_ptr<AccessSession>& Output) {
+    Output.reset();
+    if(!Trust || !Peer)return Status::Denied;
+    SessionBinding Binding{State->Profile.Audience,Peer->GetCertificateThumbprint(),Peer->GetChannelBinding()};
+    return OpenToken(AccessToken,Binding,LifetimeMs,Output,std::move(Trust),std::move(Peer));
+}
+Status AccessTokenOwner::OpenToken(const std::string& AccessToken, const SessionBinding& HostBinding,
+    uint64_t LifetimeMs, std::unique_ptr<AccessSession>& Output, std::shared_ptr<PeerTrust> Trust, std::shared_ptr<const TlsPeer> Peer) {
     Output.reset(); std::lock_guard<std::mutex> Lock(State->Mutex);
     if(!State->Valid)return Status::InvalidInput;
     if(State->Closed)return Status::Denied;
     if(HostBinding.Audience!=State->Profile.Audience || !Text(HostBinding.Device) || !Text(HostBinding.Channel))return Status::Denied;
     if(!TokenShape(AccessToken))return Status::Denied;
     TimeSample Now; auto Result=State->Read(Now); if(Result!=Status::Ok)return Result;
+    if(Trust) { Result=Trust->Validate(*Peer); if(Result!=Status::Ok)return Result; }
     if(Now.UtcMs>=State->Profile.ExpiresAtUtcMs)return Status::Denied;
     try {
         const auto Decoded=jwt::decode<StrictTraits>(AccessToken);
@@ -85,7 +98,11 @@ Status AccessTokenOwner::Open(const std::string& AccessToken, const SessionBindi
         int64_t Exp=0, Iat=0, Nbf=0;
         if(!Date(Claims,"exp",Exp) || !Date(Claims,"iat",Iat) || !Date(Claims,"nbf",Nbf,false) ||
            !RequiredText(Claims,"sub",255) || !RequiredText(Claims,"client_id") || !RequiredText(Claims,"jti") ||
-           !Audience(Claims,State->Profile.Audience) || Claims.contains("cnf"))return Status::Denied;
+           !Audience(Claims,State->Profile.Audience))return Status::Denied;
+        if(Peer) {
+            if(!Claims.contains("cnf") || !Claims["cnf"].is_object() || Claims["cnf"].size()!=1 ||
+               !RequiredText(Claims["cnf"],"x5t#S256",43) || Claims["cnf"]["x5t#S256"]!=Peer->GetCertificateThumbprint())return Status::Denied;
+        } else if(Claims.contains("cnf"))return Status::Denied;
         // cnf requires a separately implemented proof-of-possession profile; never
         // silently downgrade it to this signed bearer-token component.
         auto Verifier=jwt::verify<VerificationClock,StrictTraits>({State->Clock,Now});
@@ -97,6 +114,7 @@ Status AccessTokenOwner::Open(const std::string& AccessToken, const SessionBindi
            Exp-Iat>static_cast<int64_t>(State->Profile.MaximumTokenLifetimeSeconds)*1000)return Status::Denied;
         auto Candidate=std::unique_ptr<AccessSession>(new AccessSession(State));
         Candidate->ClientId=Claims["client_id"].get<std::string>();
+        Candidate->Trust=std::move(Trust); Candidate->Peer=std::move(Peer);
         Result=State->Sessions.Create({State->Profile.Provider,State->Profile.Issuer,Claims["sub"].get<std::string>(),End},
             HostBinding,LifetimeMs,Candidate->Reference);
         if(Result!=Status::Ok)return Result;
@@ -124,6 +142,7 @@ Status AccessSession::Validate(const SessionBinding& Expected, AccessSessionSnap
     Output={}; std::lock_guard<std::mutex> Lock(State->Mutex);
     if(!Active || State->Closed)return Status::Denied;
     TimeSample Now; auto Result=State->Read(Now); if(Result!=Status::Ok)return Result;
+    if(Trust) { Result=Trust->Validate(*Peer); if(Result!=Status::Ok)return Result; }
     Result=State->Sessions.Validate(Reference,Expected,Output.Session);
     if(Result==Status::Ok)Output.ClientId=ClientId;
     return Result;
