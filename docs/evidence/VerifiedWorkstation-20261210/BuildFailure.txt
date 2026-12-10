@@ -1,0 +1,10 @@
+Failed source: b540bd817c9f70cf7551cf3c8e79e31fc27d0696
+Run: https://github.com/gmoddev/LUI/actions/runs/48534451671
+Stage: Build affected native products; no runtime qualification executed.
+
+runtime/security/Workstation.cpp:178:116: error: no matching function for call to
+'asio::basic_waitable_timer<std::chrono::_V2::steady_clock>::cancel(asio::error_code&)'
+Pinned Asio's candidate overload expects zero arguments.
+
+Localized correction: use timer.cancel() with bounded failure cleanup. No
+dependency, timeout, release oracle, acceptance or architecture change.

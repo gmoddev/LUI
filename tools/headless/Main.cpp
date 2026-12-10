@@ -577,6 +577,7 @@ int main(int Count, char** Arguments) {
                 " [--provider Compression|Crypto|SQLite|Regex|Toml] [--trusted-ffi [--trusted-ffi-workers]]"
                 " [--service [--shutdown-timeout-ms positive-integer]] [--network-budgets path]"
                 " [--postgresql-profile path (optional PostgreSQL host build)]"
+                " [--workstation-profile path (optional verified Linux host build)]"
                 " [--timeout-ms positive-uint64 (0 means indefinite with --service)] [--poll-ms 1..1000] [--resource-sample-ms 1..60000 (service only)] [--stdio [-- application arguments]]");
             return 0;
         }
@@ -587,7 +588,7 @@ int main(int Count, char** Arguments) {
         const std::string Code = Error.what();
         for (const char* Allowed : {"InvalidArguments", "UnsupportedCapability", "HttpPolicyRequired", "NativeProvidersUnsupported", "StdioUnavailable",
              "CapabilityDenied", "FfiTrustRequired", "FfiWorkerTrustRequired", "ProviderNotQualified", "ToolUnavailable", "ContextUnavailable", "DatabaseGrantUnavailable", "FileServiceUnavailable", "StorageUnavailable", "RuntimeUnavailable", "InvalidAssets", "InvalidNetworkPolicy", "InvalidHttpPolicy",
-             "DomainUnavailable", "WakeUnavailable", "ProjectUnavailable", "InvalidNetworkBudgets", "ServiceUnavailable", "PostgreSQLUnavailable", "InvalidPostgreSQLProfile", "AmbientPostgreSQLEnvironmentDenied", "ProtectedCredentialUnsupported", "ProtectedCredentialUnavailable"}) {
+             "DomainUnavailable", "WakeUnavailable", "ProjectUnavailable", "InvalidNetworkBudgets", "ServiceUnavailable", "PostgreSQLUnavailable", "InvalidPostgreSQLProfile", "AmbientPostgreSQLEnvironmentDenied", "ProtectedCredentialUnsupported", "ProtectedCredentialUnavailable", "WorkstationUnavailable", "InvalidWorkstationProfile", "WorkstationTimeUnavailable"}) {
             if (Code == Allowed) { std::fprintf(stderr, "[LUI:Headless] %s\n", Allowed); return 1; }
         }
         std::fprintf(stderr, "[LUI:Headless] Failed\n"); return 1;

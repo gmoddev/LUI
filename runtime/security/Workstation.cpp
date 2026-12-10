@@ -175,7 +175,7 @@ bool Introspect(Owner& Owner,const std::shared_ptr<Context>& Value,const std::at
     Lui::Http::Limits Bounds; Bounds.BodyBytes=32768;
     Lui::Http::Parser Parser(Lui::Http::MessageKind::Response,Bounds,"POST");
     std::array<char,4096> Buffer{}; bool Done=false,Received=false;
-    auto Finish=[&](bool Result) { if(Done)return; Done=true; Received=Result; asio::error_code Error; Timer.cancel(Error); Socket.close(Error); };
+    auto Finish=[&](bool Result) { if(Done)return; Done=true; Received=Result; asio::error_code Error; try{Timer.cancel();}catch(...){} Socket.close(Error); };
     std::function<void()> Read;
     Read=[&] {
         Stream->Socket.async_read_some(asio::buffer(Buffer),[&](const asio::error_code& Error,size_t Count) {

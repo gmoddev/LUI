@@ -1,0 +1,288 @@
+"""Owned loopback TLS/control processes; synthetic PKI only, never a live IdP.
+
+The fixture uses Python's maintained TLS and OpenSSL CLI to provision disposable
+keys/certificates and sign test JWTs. Native LUI performs all candidate verification.
+No private key, token, password, raw HTTP request or diagnostic environment is
+exported in the result. This is transport qualification, not a CAD application.
+"""
+import base64
+import hashlib
+import http.client
+import http.server
+import json
+import os
+import pathlib
+import queue
+import socket
+import ssl
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.parse
+
+Root = pathlib.Path(__file__).resolve().parents[2]
+
+
+def OpenSsl(Folder, *Arguments, Input=None):
+    Result = subprocess.run(["openssl", *Arguments], cwd=Folder, input=Input, capture_output=True, timeout=15)
+    if Result.returncode:
+        raise RuntimeError("[LUI:WorkstationFixture] OpenSSL fixture step failed: " + Arguments[0])
+    return Result.stdout
+
+
+def Provision(Folder):
+    (Folder / "index.txt").write_text("")
+    (Folder / "serial").write_text("1000\n")
+    (Folder / "crlnumber").write_text("1000\n")
+    (Folder / "newcerts").mkdir()
+    Config = """[ ca ]
+default_ca = profile
+[ profile ]
+database = index.txt
+new_certs_dir = newcerts
+certificate = ca.pem
+private_key = ca.key
+serial = serial
+crlnumber = crlnumber
+default_md = sha256
+default_days = 1
+default_crl_days = 1
+policy = policy
+unique_subject = no
+[ policy ]
+commonName = supplied
+[ server ]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature,keyEncipherment
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:localhost,IP:127.0.0.1
+[ client ]
+basicConstraints = critical,CA:FALSE
+keyUsage = critical,digitalSignature
+extendedKeyUsage = clientAuth
+"""
+    (Folder / "ca.cnf").write_text(Config)
+    OpenSsl(Folder, "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem",
+            "-days", "1", "-subj", "/CN=Synthetic Workstation CA", "-addext", "basicConstraints=critical,CA:TRUE",
+            "-addext", "keyUsage=critical,keyCertSign,cRLSign")
+    for Name, Usage in (("server", "server"), ("control", "client"), ("device", "client"), ("other", "client")):
+        OpenSsl(Folder, "req", "-newkey", "rsa:2048", "-nodes", "-keyout", Name + ".key", "-out", Name + ".csr", "-subj", "/CN=Synthetic " + Name)
+        OpenSsl(Folder, "ca", "-batch", "-notext", "-config", "ca.cnf", "-in", Name + ".csr", "-out", Name + ".pem", "-extensions", Usage)
+    (Folder / "password.txt").write_text("synthetic-only")
+    for Name in ("server", "control"):
+        OpenSsl(Folder, "pkcs12", "-export", "-in", Name + ".pem", "-inkey", Name + ".key", "-certfile", "ca.pem", "-out", Name + ".p12", "-passout", "pass:synthetic-only")
+    OpenSsl(Folder, "ca", "-gencrl", "-config", "ca.cnf", "-out", "device.crl")
+    OpenSsl(Folder, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", "issuer.key")
+    OpenSsl(Folder, "pkey", "-in", "issuer.key", "-pubout", "-out", "issuer.pub")
+    for File in Folder.iterdir():
+        if File.is_file():
+            File.chmod(0o600)
+
+
+def Token(Folder, Case):
+    Encode = lambda Data: base64.urlsafe_b64encode(Data).rstrip(b"=").decode()
+    Der = ssl.PEM_cert_to_DER_cert((Folder / "device.pem").read_text())
+    Now = int(time.time())
+    Claims = {"iss": "https://issuer.invalid", "aud": "https://resource.invalid", "sub": "synthetic-operator",
+              "client_id": "synthetic-client", "jti": "synthetic-token", "iat": Now, "exp": Now + (1 if Case == "expiry" else 120),
+              "cnf": {"x5t#S256": Encode(hashlib.sha256(Der).digest())}}
+    if Case == "issuer":
+        Claims["iss"] = "https://wrong.invalid"
+    if Case == "audience":
+        Claims["aud"] = "https://wrong.invalid"
+    Wire = Encode(json.dumps({"alg": "RS256", "kid": "key-1", "typ": "at+jwt"}, separators=(",", ":")).encode()) + "." + Encode(json.dumps(Claims, separators=(",", ":")).encode())
+    Signature = Encode(OpenSsl(Folder, "dgst", "-sha256", "-sign", "issuer.key", Input=Wire.encode()))
+    if Case == "signature":
+        Index = len(Signature) // 2
+        Signature = Signature[:Index] + ("A" if Signature[Index] != "A" else "B") + Signature[Index + 1:]
+    return Wire + "." + Signature, Claims
+
+
+class Control(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *_Arguments):
+        pass
+
+    def do_POST(self):
+        Owner = self.server
+        Size = int(self.headers.get("Content-Length", "0"))
+        if not 0 < Size <= 33000 or self.path != "/introspect":
+            self.send_error(400)
+            return
+        Values = urllib.parse.parse_qs(self.rfile.read(Size).decode(), strict_parsing=True)
+        with Owner.Lock:
+            Owner.Queries += 1
+            Count, Mode = Owner.Queries, Owner.Mode
+        if Owner.PauseRelease and Count >= 3:
+            time.sleep(0.08)
+        Match = Values.get("token") == [Owner.Token] and Values.get("token_type_hint") == ["access_token"]
+        Peer = hashlib.sha256(self.connection.getpeercert(binary_form=True)).hexdigest()
+        Match = Match and Peer == Owner.ControlPeer
+        Body = {"active": False}
+        if Match and Mode == "active":
+            Body = {"active": True, **Owner.Claims}
+        Raw = json.dumps(Body).encode()
+        self.send_response(503 if Mode == "unavailable" else 200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(Raw)))
+        self.send_header("Connection", "close")
+        self.end_headers()
+        try:
+            self.wfile.write(Raw)
+        except (ssl.SSLError, BrokenPipeError):
+            pass
+
+
+def Source(Port, Case):
+    return f"""local S=app:GetService('ServiceHost')
+local W=app:GetService('Workstation')
+local Empty=buffer.fromstring('{{}}')
+local Server=app:GetService('HttpServerService'):CreateServer({{Address='127.0.0.1',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}})
+local function Await(Name,Handle)
+ local Done,Data,Result,Error=false,nil,nil,nil
+ W[Name](W,Empty,Handle,function(D,H,E) Data=D;Result=H;Error=E;Done=true end)
+ while not Done do task.wait(0.001) end
+ assert(not Error,'Native operation refused')
+ return Data,Result
+end
+local function Handler(Request)
+ assert(tostring(Request.Context)=='NativeHandle')
+ local Identity=Await('Inspect',Request.Context)
+ assert(string.find(buffer.tostring(Identity),'synthetic-operator',1,true))
+ local _,Lease=Await('CaptureOutput',Request.Context)
+ local Change=nil
+ W:ObserveRelease(Empty,Request.Context,function(Data,_,Error)
+  assert(not Error)
+  print('[LUI:WorkstationTest] Release '..buffer.tostring(Data))
+  Lease:Close();Request.Context:Close();if Change then Change:Close() end
+  S:Stop()
+ end)
+ print('[LUI:WorkstationTest] Projected')
+ if '{Case}'=='revoked' or '{Case}'=='unavailable' then task.wait(0.15) end
+ if '{Case}'=='expiry' then task.wait(1.3) end
+ if '{Case}'=='authority' then
+  _,Change=Await('BeginAuthorityChange',nil)
+ elseif '{Case}'=='rollback' then
+  _,Change=Await('BeginAuthorityChange',nil)
+  Await('CompleteAuthorityChange',Change)
+ elseif '{Case}'=='queue' then
+  task.delay(0.02,function() _,Change=Await('BeginAuthorityChange',nil) end)
+ end
+ return {{Body='synthetic-protected-output',Release=Lease}}
+end
+Server:Route('GET','/entries',Handler);Server:Route('POST','/note',Handler)
+S.Stopping:Connect(function() Server:Stop() end)
+Server:Start();S:Ready()
+"""
+
+
+def Main():
+    Host, Destination = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
+    Report = {"Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD", "Cases": []}
+    with tempfile.TemporaryDirectory(prefix="LuiVerifiedWorkstation-") as Temporary:
+        Folder = pathlib.Path(Temporary)
+        Provision(Folder)
+        ControlServer = http.server.HTTPServer(("127.0.0.1", 0), Control)
+        Tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        Tls.minimum_version = ssl.TLSVersion.TLSv1_3
+        Tls.load_cert_chain(Folder / "server.pem", Folder / "server.key")
+        Tls.verify_mode = ssl.CERT_REQUIRED
+        Tls.load_verify_locations(Folder / "ca.pem")
+        ControlServer.socket = Tls.wrap_socket(ControlServer.socket, server_side=True)
+        ControlServer.Lock, ControlServer.Queries = threading.Lock(), 0
+        ControlServer.ControlPeer = hashlib.sha256(ssl.PEM_cert_to_DER_cert((Folder / "control.pem").read_text())).hexdigest()
+        Thread = threading.Thread(target=ControlServer.serve_forever, kwargs={"poll_interval": 0.05})
+        Thread.start()
+        try:
+            for Case in ("normal", "note", "signature", "issuer", "audience", "device", "revoked", "unavailable", "expiry", "authority", "rollback", "queue"):
+                Withheld = Case in ("revoked", "unavailable", "expiry", "authority", "rollback", "queue")
+                PreDenied = Case in ("signature", "issuer", "audience", "device")
+                Wire, Claims = Token(Folder, Case)
+                with ControlServer.Lock:
+                    ControlServer.Token, ControlServer.Claims, ControlServer.Mode, ControlServer.Queries = Wire, Claims, "active", 0
+                    ControlServer.PauseRelease = Case == "queue"
+                with socket.socket() as Probe:
+                    Probe.bind(("127.0.0.1", 0))
+                    Port = Probe.getsockname()[1]
+                Project = Folder / Case
+                Project.mkdir()
+                (Project / "Src").mkdir()
+                (Project / "Src/Main.luau").write_text(Source(Port, Case))
+                for Name in ("Service", "Workstation"):
+                    (Project / (Name + ".json")).write_bytes((Root / "libraries" / Name / "Host.json").read_bytes())
+                Manifest = {"SchemaVersion": 2, "Script": "Src/Main.luau", "Capabilities": ["HostServices", "network.server"],
+                            "Extensions": [], "Assets": [], "ExtensionDeclarations": ["Service.json", "Workstation.json"], "Diagnostics": {"Mode": "Development"},
+                            "NetworkPolicy": {"ServerLoopbackOnly": True, "ClientLoopbackOnly": True, "ServerPortMin": Port, "ServerPortMax": Port, "ClientPortMin": 1, "ClientPortMax": 65535},
+                            "Modules": {"Root": "Src", "Files": ["Main.luau"], "Requires": [], "Dependencies": []}}
+                (Project / "lui.json").write_text(json.dumps(Manifest))
+                Password = {"Kind": "File", "Reference": str(Folder / "password.txt")}
+                Profile = {"SchemaVersion": 1, "Profile": "SyntheticSingleWriterLinuxV1", "ProviderInstanceId": "synthetic-provider", "Issuer": "https://issuer.invalid", "Audience": "https://resource.invalid", "TrustRevision": "synthetic-1", "ExpiresAtUtcMilliseconds": (int(time.time()) + 600) * 1000,
+                           "SigningKeys": [{"Id": "key-1", "PublicKeyFile": str(Folder / "issuer.pub")}], "DeviceCaFile": str(Folder / "ca.pem"), "DeviceCrlFile": str(Folder / "device.crl"), "ServerPkcs12File": str(Folder / "server.p12"), "ServerPassword": Password,
+                           "ControlCaFile": str(Folder / "ca.pem"), "ControlPkcs12File": str(Folder / "control.p12"), "ControlPassword": Password, "IntrospectionEndpoint": f"https://localhost:{ControlServer.server_port}/introspect", "ControlAddress": "127.0.0.1", "Routes": [{"Method": "GET", "Path": "/entries"}, {"Method": "POST", "Path": "/note"}]}
+                (Project / "profile.json").write_text(json.dumps(Profile))
+                (Project / "profile.json").chmod(0o600)
+                Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                Lines, Ready = [], threading.Event()
+                def Collect():
+                    for Line in Process.stdout:
+                        Lines.append(Line)
+                        if '"Code":"Ready"' in Line:
+                            Ready.set()
+                        if "[LUI:WorkstationTest] Projected" in Line and Case in ("revoked", "unavailable"):
+                            with ControlServer.Lock:
+                                ControlServer.Mode = "inactive" if Case == "revoked" else "unavailable"
+                Reader = threading.Thread(target=Collect)
+                Reader.start()
+                try:
+                    if not Ready.wait(5):
+                        raise RuntimeError(f"[LUI:WorkstationFixture] {Case}: host not ready; exit={Process.poll()}; sanitized output=" + "".join(Lines))
+                    Client = ssl.create_default_context(cafile=str(Folder / "ca.pem"))
+                    Client.load_cert_chain(Folder / ("other.pem" if Case == "device" else "device.pem"), Folder / ("other.key" if Case == "device" else "device.key"))
+                    Connection = http.client.HTTPSConnection("localhost", Port, timeout=5, context=Client)
+                    Body, Status = b"", None
+                    try:
+                        Connection.request("POST" if Case == "note" else "GET", "/note" if Case == "note" else "/entries", headers={"Authorization": "Bearer " + Wire})
+                        Response = Connection.getresponse()
+                        Status, Body = Response.status, Response.read()
+                    except (http.client.RemoteDisconnected, ConnectionResetError, ssl.SSLError):
+                        if not Withheld:
+                            raise
+                    finally:
+                        Connection.close()
+                    if PreDenied:
+                        assert Status == 403 and b"synthetic-protected-output" not in Body, Case
+                        Process.terminate()
+                    elif Withheld:
+                        assert b"synthetic-protected-output" not in Body and Status is None, Case
+                    else:
+                        assert Status == 200 and Body == b"synthetic-protected-output", Case
+                    Exit = Process.wait(timeout=5)
+                    Reader.join(timeout=2)
+                    Output = "".join(Lines)
+                    assert Exit == (130 if PreDenied else 0) and "NativeResources=0" in Output, (Case, Exit, Output)
+                    if not PreDenied:
+                        assert ('"Outcome":"Withheld"' if Withheld else '"Outcome":"Submitted"') in Output, (Case, Output)
+                    Report["Cases"].append({"Name": Case, "Exit": Exit, "ProtectedOutput": not (Withheld or PreDenied), "ControlQueries": ControlServer.Queries, "NativeResources": 0})
+                finally:
+                    if Process.poll() is None:
+                        Process.terminate()
+                        try:
+                            Process.wait(timeout=3)
+                        except subprocess.TimeoutExpired:
+                            Process.kill()
+                            Process.wait(timeout=3)
+                    Reader.join(timeout=2)
+            Report["Passed"] = True
+        finally:
+            ControlServer.shutdown()
+            ControlServer.server_close()
+            Thread.join(timeout=3)
+            Report["ControlThreadRetired"] = not Thread.is_alive()
+            Destination.parent.mkdir(parents=True, exist_ok=True)
+            Destination.write_text(json.dumps(Report, indent=2) + "\n")
+    print("[LUI:WorkstationFixture] Completed cases=" + str(len(Report["Cases"])))
+
+
+if __name__ == "__main__":
+    Main()
