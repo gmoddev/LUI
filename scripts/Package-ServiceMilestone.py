@@ -132,7 +132,7 @@ def Main():
         Parser.error("Build the project tool with its dependency notices first")
     shutil.copytree(Notices, Sdk / "THIRD-PARTY-LICENSES", dirs_exist_ok=True)
     # Asio is header-only; its notice is present in the exact CMake source cache.
-    Asio = re.search(r"^(?:FETCHCONTENT_SOURCE_DIR_ASIO|asio_SOURCE_DIR):[^=]+=(.+)$", Cache, re.M)
+    Asio = re.search(r"^(?:LUI_ASIO_SOURCE_DIR|FETCHCONTENT_SOURCE_DIR_ASIO|asio_SOURCE_DIR):[^=]+=(.+)$", Cache, re.M)
     if not Asio or not (Path(Asio[1]) / "asio/LICENSE_1_0.txt").is_file():
         Parser.error("Exact Asio source/license cache is required")
     shutil.copy2(Path(Asio[1]) / "asio/LICENSE_1_0.txt", Sdk / "THIRD-PARTY-LICENSES/Asio.txt")

@@ -57,6 +57,7 @@ FetchContent_Declare(Asio
     GIT_TAG ${LuiAsioRevision}
     GIT_SHALLOW FALSE)
 FetchContent_MakeAvailable(Asio)
+set(LUI_ASIO_SOURCE_DIR "${asio_SOURCE_DIR}" CACHE INTERNAL "Resolved pinned Asio source for SDK notices" FORCE)
 
 include(cmake/OpenSsl.cmake)
 
