@@ -7,6 +7,9 @@
 #include "../services/Domain.h"
 #include "http/Serializer.h"
 #include "tls/Provider.h"
+#if defined(LUI_VERIFIED_WORKSTATION)
+#include "../security/Workstation.h"
+#endif
 #include "websocket/Protocol.h"
 
 #include "lua.h"

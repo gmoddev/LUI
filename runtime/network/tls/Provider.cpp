@@ -152,6 +152,31 @@ std::shared_ptr<Settings> Settings::Load(std::string_view Trust, std::string_vie
 Stream::Stream(asio::ip::tcp::socket& Socket, std::shared_ptr<Settings> Settings, bool Server)
     : Socket(Socket, Server ? *Settings->Server : Settings->Client), Owner(std::move(Settings)) {}
 
+std::shared_ptr<Settings> Settings::LoadMutual(std::string_view Trust,std::string_view Credential,
+    const std::string& Password,std::string& Error) {
+    if(Trust.empty() || Credential.empty()) { Error="[LUI:Tls] MutualCredentialRequired"; return {}; }
+    auto Result=Load(Trust,Credential,Password,Error);
+    if(!Result || !Result->Server || !LoadTrust(*Result->Server,Trust) ||
+       !SSL_CTX_set_min_proto_version(Result->Server->native_handle(),TLS1_3_VERSION)) {
+        Error="[LUI:Tls] MutualCredentialRejected"; return {};
+    }
+    SSL_CTX_set_verify(Result->Server->native_handle(),SSL_VERIFY_PEER|SSL_VERIFY_FAIL_IF_NO_PEER_CERT,nullptr);
+    return Result;
+}
+std::shared_ptr<Settings> Settings::LoadClient(std::string_view Trust,std::string_view Credential,
+    const std::string& Password,std::string& Error) {
+    if(Trust.empty() || Credential.empty() || Trust.size()>262144 || Credential.size()>262144 || Password.size()>1024) {
+        Error="[LUI:Tls] MutualCredentialRequired"; return {};
+    }
+    try {
+        auto Result=std::make_shared<Settings>();
+        if(!Configure(Result->Client,true) || !LoadTrust(Result->Client,Trust) || !LoadServer(Result->Client,Credential,Password)) {
+            Error="[LUI:Tls] MutualCredentialRejected"; return {};
+        }
+        Error.clear(); return Result;
+    } catch(...) { Error="[LUI:Tls] MutualCredentialRejected"; return {}; }
+}
+
 bool Stream::SetPeerName(const std::string& Name) {
     asio::error_code Error;
     asio::ip::make_address(Name, Error);

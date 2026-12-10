@@ -11,6 +11,9 @@
 #include "Environment.h"
 #include "ServiceHost.h"
 #include "StandardProviders.h"
+#if defined(LUI_VERIFIED_WORKSTATION)
+#include "../../native/security/Workstation.h"
+#endif
 #if defined(LUI_POSTGRESQL)
 #include "PostgreSQL.h"
 #endif
@@ -52,6 +55,7 @@ struct Options {
     bool Service = false;
     std::string NetworkBudgets;
     std::string PostgreSQLProfile;
+    std::string WorkstationProfile;
     bool Development = false, PublicOnly = false, Help = false, Streams = false, TrustedFfiWorkers = false;
     std::vector<std::string> Arguments;
     std::string ReadFile, WriteFile, ReadDirectory, WriteDirectory, StorageRoot, DatabaseRoot;
@@ -156,6 +160,7 @@ Options Parse(int Count, char** Arguments) {
         else if (Key == "--shutdown-timeout-ms") {Result.ShutdownTimeoutMs=Duration(Value);if(!Result.ShutdownTimeoutMs) throw std::runtime_error("InvalidArguments");}
         else if (Key == "--network-budgets" && Result.NetworkBudgets.empty() && !Value.empty()) {Result.NetworkBudgets=Value;}
         else if (Key == "--postgresql-profile" && Result.PostgreSQLProfile.empty() && !Value.empty()) {Result.PostgreSQLProfile=Value;}
+        else if (Key == "--workstation-profile" && Result.WorkstationProfile.empty() && !Value.empty()) {Result.WorkstationProfile=Value;}
         else if (Key == "--poll-ms" && !Poll) { Result.PollMs = Number(Value, 1000); Poll = true; }
         else if (Key == "--resource-sample-ms" && !Result.ResourceSampleMs) {Result.ResourceSampleMs=Number(Value,60000);}
         else if (Key == "--diagnostics" && !Diagnostics) {
@@ -304,7 +309,7 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
     Value.Development = Settings.Development && !Settings.Streams;
     Value.StreamMode = Settings.Streams;
     Value.ServiceMode=Settings.Service;
-    const bool HasHost=Settings.Service || !Settings.PostgreSQLProfile.empty() || Settings.Streams || Settings.Context || !Settings.Tool.empty();
+    const bool HasHost=Settings.Service || !Settings.PostgreSQLProfile.empty() || !Settings.WorkstationProfile.empty() || Settings.Streams || Settings.Context || !Settings.Tool.empty();
     const bool Declared = !Manifest.at("ExtensionDeclarations").empty();
     if ((!Manifest.at("Extensions").empty() || (Declared && !HasHost)) && Settings.Providers.empty())
         throw std::runtime_error("NativeProvidersUnsupported");
@@ -448,6 +453,13 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
     if (Lui_SetNativeWakeV1(Value.Domain, &Wake, &Value.Registration) != LUI_NATIVE_OK)
         throw std::runtime_error("WakeUnavailable");
     Root.release();
+    if(!Settings.WorkstationProfile.empty()) {
+#if defined(LUI_VERIFIED_WORKSTATION)
+        Lui::Workstation::Install(Value.Runtime,Settings.WorkstationProfile);
+#else
+        throw std::runtime_error("WorkstationUnavailable");
+#endif
+    }
 }
 int Run(const Options& Settings) {
     LuiProject* Raw = nullptr;

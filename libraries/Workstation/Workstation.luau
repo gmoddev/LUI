@@ -1,0 +1,32 @@
+--!strict
+local Json = require("@Json/Json")
+local Native = app:GetService("Workstation")
+
+export type Completion = (Value: any?, Handle: NativeHandle?, Error: string?) -> ()
+local Empty = buffer.fromstring("{}")
+local function Finish(Complete: Completion): (buffer?, NativeHandle?, string?) -> ()
+    return function(Data: buffer?, Handle: NativeHandle?, Error: string?)
+        Complete(if Data then Json.Decode(buffer.tostring(Data)) else nil, Handle, Error)
+    end
+end
+
+local Workstation = {}
+function Workstation.Inspect(Context: NativeHandle, Complete: Completion): NativeRequest
+    return Native:Inspect(Empty, Context, Finish(Complete))
+end
+function Workstation.CaptureOutput(Context: NativeHandle, Complete: Completion): NativeRequest
+    return Native:CaptureOutput(Empty, Context, Finish(Complete))
+end
+function Workstation.BeginAuthorityChange(Complete: Completion): NativeRequest
+    return Native:BeginAuthorityChange(Empty, nil, Finish(Complete))
+end
+function Workstation.CompleteAuthorityChange(Change: NativeHandle, Complete: Completion): NativeRequest
+    return Native:CompleteAuthorityChange(Empty, Change, Finish(Complete))
+end
+function Workstation.ObserveRelease(Context: NativeHandle, Complete: Completion): NativeRequest
+    return Native:ObserveRelease(Empty, Context, Finish(Complete))
+end
+function Workstation.Stats(Complete: Completion): NativeRequest
+    return Native:Stats(Empty, nil, Finish(Complete))
+end
+return table.freeze(Workstation)

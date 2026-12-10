@@ -363,6 +363,7 @@ struct LuiRuntime {
     int ModuleDepth = 0;
     std::shared_ptr<ModuleContext> Modules;
     std::shared_ptr<Lui::Tls::Settings> TlsSettings;
+    std::shared_ptr<void> WorkstationOwner; // Optional trusted host, stopped before network teardown.
     bool InitializingExtension = false;
     bool UiCompletionRunning = false;
     std::atomic<bool> ShuttingDown{false};

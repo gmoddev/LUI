@@ -39,6 +39,10 @@ struct HostedSession {
     std::shared_ptr<HostedServer> Server;
     std::shared_ptr<NetworkConnection> Connection;
     std::shared_ptr<Lui::Tls::Stream> Tls;
+#if defined(LUI_VERIFIED_WORKSTATION)
+    std::shared_ptr<Lui::Workstation::Context> WorkstationContext;
+    std::shared_ptr<Lui::Workstation::Output> WorkstationOutput;
+#endif
     asio::steady_timer Deadline;
     std::shared_ptr<std::atomic<size_t>> Slots;
     std::shared_ptr<std::atomic<size_t>> ActiveCounter;
@@ -60,6 +64,9 @@ struct HostedSession {
 };
 
 static void CloseHosted(const std::shared_ptr<HostedSession>& Session) noexcept {
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(Session->WorkstationContext) {Lui::Workstation::Retire(Session->WorkstationContext);Session->WorkstationContext.reset();Session->WorkstationOutput.reset();}
+#endif
     if(auto Socket=Session->Upgrade.lock()) {
         try { FinishWebSocket(Socket,"[LUI:WebSocket] Canceled"); }
         catch(...) { AbortWebSocket(Socket,1); }
@@ -97,7 +104,7 @@ static auto HostedServerGuard(std::shared_ptr<HostedServer> Server,Function Call
     };
 }
 static void BeginHostedRequest(const std::shared_ptr<HostedSession>& Session);
-static void SendHosted(const std::shared_ptr<HostedSession>& Session, std::shared_ptr<std::string> Wire, bool Close) {
+static void SendHosted(const std::shared_ptr<HostedSession>& Session, std::shared_ptr<std::string> Wire, bool Close,bool NativeError=false) {
     if (!Session->Open || !Session->Server->Open || Session->Writing) return;
     Session->Writing = true;
     Session->Waiting = false;
@@ -113,6 +120,34 @@ static void SendHosted(const std::shared_ptr<HostedSession>& Session, std::share
             Session->Request.reset();
             BeginHostedRequest(Session);
         });
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(Session->WorkstationContext && !NativeError) {
+        Lui::Workstation::Refresh(Session->WorkstationContext,[Session,Wire,Handler=std::move(Handler)](bool Ready) mutable {
+            asio::post(Session->Network->Io,[Session,Wire,Ready,Handler=std::move(Handler)]() mutable {
+                if(!Ready || !Session->Open || !Session->Server->Open || !Session->Tls) {CloseHosted(Session);return;}
+                const bool Submitted=Lui::Workstation::Admit(Session->WorkstationContext,Session->WorkstationOutput,[&](size_t& Admitted,bool& Unknown) {
+                    // Reads are stopped during dispatch. The actual bounded
+                    // nonblocking TLS/socket write executes under the same gate
+                    // as authority invalidation. No deferred write or retry.
+                    ErrorCode Error; Session->Connection->Socket.non_blocking(true,Error);
+                    if(Error)return;
+                    while(Admitted<Wire->size()) {
+                        const auto Count=Session->Tls->Socket.write_some(asio::buffer(Wire->data()+Admitted,std::min<size_t>(16384,Wire->size()-Admitted)),Error);
+                        Admitted+=Count; if(Error || !Count)return;
+                    }
+                    Unknown=false;
+                });
+                if(!Submitted){CloseHosted(Session);return;}
+                Lui::Workstation::Retire(Session->WorkstationContext);Session->WorkstationContext.reset();Session->WorkstationOutput.reset();
+                Handler(ErrorCode{},Wire->size());
+            });
+        });
+        return;
+    }
+    if(Session->WorkstationContext && NativeError) {
+        Lui::Workstation::Retire(Session->WorkstationContext);Session->WorkstationContext.reset();Session->WorkstationOutput.reset();
+    }
+#endif
     if (Session->Tls) asio::async_write(Session->Tls->Socket, asio::buffer(*Wire), std::move(Handler));
     else asio::async_write(Session->Connection->Socket, asio::buffer(*Wire), std::move(Handler));
 }
@@ -129,7 +164,7 @@ static void HostedStatus(const std::shared_ptr<HostedSession>& Session, unsigned
     if (Lui::Http::SerializeResponse(Response, *Wire, Head) != Lui::Http::ErrorCode::None) {
         CloseHosted(Session); return;
     }
-    SendHosted(Session, std::move(Wire), Close);
+    SendHosted(Session, std::move(Wire), Close,true);
 }
 static void ReadHosted(const std::shared_ptr<HostedSession>& Session);
 static void FeedHosted(const std::shared_ptr<HostedSession>& Session, std::string_view Bytes, bool Eof = false) {
@@ -146,6 +181,15 @@ static void FeedHosted(const std::shared_ptr<HostedSession>& Session, std::strin
         Session->Pending.assign(Bytes.substr(Parsed.Consumed));
         Session->Request = std::make_shared<Lui::Http::Message>(*Session->Parser->GetResult());
         Session->Parser.reset();
+#if defined(LUI_VERIFIED_WORKSTATION)
+        if(Session->Network->Runtime->WorkstationOwner) {
+            if(Session->Request->WebSocketUpgrade) {HostedStatus(Session,403,"Forbidden");return;}
+            Session->WorkstationContext=Lui::Workstation::Capture(Session->Network->Runtime,Session->Tls,*Session->Request);
+            if(!Session->WorkstationContext) {HostedStatus(Session,403,"Forbidden");return;}
+            auto& Fields=Session->Request->Headers;
+            Fields.erase(std::remove_if(Fields.begin(),Fields.end(),[](const auto& Field){return Field.Name=="authorization";}),Fields.end());
+        }
+#endif
         if (Session->Request->WebSocketUpgrade) {
             if(Eof || Session->Requests>=99){HostedStatus(Session,400,"Bad Request");return;}
             auto Path=Session->Request->Target.substr(0,Session->Request->Target.find('?'));
@@ -268,6 +312,10 @@ static int CreateServer(lua_State* State) {
     if (!lua_isnil(State, -1)) luaL_checktype(State, -1, LUA_TBOOLEAN);
     const bool Secure = lua_toboolean(State, -1) != 0;
     lua_pop(State, 1);
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(Runtime->WorkstationOwner && (!Secure || Server->MaxConnections!=1 || Server->MaxBody>65536 || Server->MaxResponse>65536 || !Network->Servers.empty()))
+        return Raise(State,"[LUI:Workstation] ProfileRestriction");
+#endif
     if (Secure) {
         Server->TlsSettings = Runtime->TlsSettings;
         if (!Server->TlsSettings || !Server->TlsSettings->Server)
@@ -298,6 +346,9 @@ static int ServerRoute(lua_State* State) {
         return Raise(State, "[LUI:HttpServer] InvalidRoute");
     luaL_checktype(State, 4, LUA_TFUNCTION);
     std::string Key = Method + " " + Path;
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(!Lui::Workstation::AllowRoute(GetRuntime(State),Method,Path))return Raise(State,"[LUI:Workstation] RouteDenied");
+#endif
     if (Server->Routes.count(Key) || (Method=="GET" && Server->WebSocketRoutes.count(Path))) return Raise(State, "[LUI:HttpServer] DuplicateRoute");
     if (Server->Routes.size()+Server->WebSocketRoutes.size() >= 128) return Raise(State, "[LUI:HttpServer] TooManyRoutes");
     Server->Routes.emplace(std::move(Key), lua_ref(State, 4));
@@ -310,6 +361,9 @@ static int ReferenceHostedRoute(lua_State* State) {
     return 0;
 }
 static int ServerRouteWebSocketImpl(lua_State* State) {
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(GetRuntime(State)->WorkstationOwner)return Raise(State,"[LUI:Workstation] RouteDenied");
+#endif
     CheckModuleEffect(State);auto Server=GetHostedServer(State);
     if(!Server->Open || Server->Started)return Raise(State,"[LUI:HttpServer] Closed");
     size_t Length=0;const char* Text=luaL_checklstring(State,2,&Length);
@@ -472,6 +526,9 @@ static int BuildHostedTaskImpl(lua_State* State) {
     PushHttpFields(State, Request.Trailers); lua_setfield(State, -2, "Trailers");
     PushEndpoint(State, Session->LocalAddress, Session->LocalPort); lua_setfield(State, -2, "LocalEndpoint");
     PushEndpoint(State, Session->RemoteAddress, Session->RemotePort); lua_setfield(State, -2, "RemoteEndpoint");
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(Session->WorkstationContext) {Lui::Workstation::PushContext(State,Session->WorkstationContext);lua_setfield(State,-2,"Context");}
+#endif
     lua_setreadonly(State, -1, true);
     lua_xmove(State, Thread, 1);
     int Reference = lua_ref(State, -1);
@@ -485,6 +542,14 @@ struct HostedReply { HostedSession* Session; std::string Wire; };
 static int BuildHostedReply(lua_State* State) {
     auto* Reply = static_cast<HostedReply*>(lua_touserdata(State, 1));
     luaL_checktype(State, 2, LUA_TTABLE);
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(Reply->Session->WorkstationContext) {
+        lua_getfield(State,2,"Release");
+        auto Output=Lui::Workstation::GetOutput(State,-1,Reply->Session->WorkstationContext);lua_pop(State,1);
+        if(!Output)return Raise(State,"[LUI:Workstation] OutputLeaseRequired");
+        Reply->Session->WorkstationOutput=std::move(Output);
+    }
+#endif
     Lui::Http::Message Response;
     Response.StatusCode = static_cast<unsigned>(HttpNumber(State, 2, "StatusCode", 200, 200, 599));
     Response.Reason = HttpString(State, 2, "StatusMessage", "");

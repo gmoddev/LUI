@@ -171,6 +171,18 @@ void RegisterNativeTypes(lua_State* State) {
         lua_pushstring(State, "locked"); lua_setfield(State, -2, "__metatable"); lua_pop(State, 1);
     }
 }
+void PushNativeHandle(lua_State* State,const LuiNativeHostV2& Host,LuiNativeIdV2 Id) {
+    auto* Value=PushValue(State,HandleTag,"LuiNativeHandleMeta",Host,Id);
+    Value->HandleReference=false;
+    const auto Status=Host.RetainHandle(Host.Session,Id);
+    if(Status)Raise(State,Status);
+    Value->HandleReference=true;
+}
+bool ReadNativeHandle(lua_State* State,int Index,const LuiNativeHostV2& Host,LuiNativeIdV2& Id) {
+    Id={}; auto* Value=static_cast<NativeValue*>(lua_touserdatatagged(State,Index,HandleTag));
+    if(!Value || Value->Closed || Value->Host.Session!=Host.Session || !Value->HandleReference)return false;
+    Id=Value->Id; return Id.Value!=0;
+}
 bool HasNativeService(const LuiRuntime* Runtime, const std::string& Name) {
     for (const auto& Binding : Runtime->NativeServices) if (Lui::Native::Name(Binding->Host.Session) == Name) return true;
     return false;

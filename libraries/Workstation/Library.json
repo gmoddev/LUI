@@ -1,0 +1,13 @@
+{
+  "SchemaVersion": 1,
+  "Name": "Workstation",
+  "TargetSdk": "0.1.0-preview.3",
+  "Status": "Development",
+  "Requires": ["Json"],
+  "Modules": [{
+    "Name": "Workstation",
+    "Summary": "Optional verified native request inspection and owned protected output leases for an admitted host profile.",
+    "Types": ["Completion"],
+    "Functions": ["Inspect", "CaptureOutput", "BeginAuthorityChange", "CompleteAuthorityChange", "ObserveRelease", "Stats"]
+  }]
+}

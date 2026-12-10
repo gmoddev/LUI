@@ -1,6 +1,7 @@
 #include "AccessTokens.h"
 #include "TlsPeer.h"
 #include "HostTime.h"
+#include "Authority.h"
 #include <openssl/ssl.h>
 #include <openssl/pem.h>
 #include <openssl/x509v3.h>
@@ -173,6 +174,22 @@ int main() {
             std::cout<<"[LUI:Workstation] LiveHostTime available="<<Available<<" state="<<Observation.State<<" status="<<Observation.Status<<" maxerror_us="<<Observation.MaximumErrorUs<<" esterror_us="<<Observation.EstimatedErrorUs<<"\n";
             Check(!Available || (Now.UtcMs>0 && Observation.State==0 && Observation.MaximumErrorUs<=1000000));
             HostTimeSource Invalid(0); Check(!Invalid.Read(Now)); Check(Now.UtcMs==0);
+        });
+        Run("authority changes invalidate captured output before DB work",[&] {
+            AuthorityGate Gate; std::unique_ptr<OutputLease> Old, Current; std::unique_ptr<AuthorityChange> Change;
+            Check(Gate.Capture(Old)); Check(Gate.BeginChange(Change));
+            unsigned Admitted=0; Check(Gate.Admit(*Old,[&]{++Admitted;}),Status::Denied); Check(Admitted==0);
+            Check(Gate.Capture(Current),Status::Denied); Check(Gate.CompleteChange(*Change));
+            Check(Gate.Capture(Current)); Check(Gate.Admit(*Current,[&]{++Admitted;})); Check(Admitted==1);
+            Check(Gate.Admit(*Current,[&]{++Admitted;}),Status::Denied); Check(Admitted==1);
+        });
+        Run("uncertain abandoned authority change stays blocked until new reconciliation",[&] {
+            AuthorityGate Gate; std::unique_ptr<OutputLease> Lease; std::unique_ptr<AuthorityChange> Change;
+            Check(Gate.Capture(Lease)); Check(Gate.BeginChange(Change)); Change.reset();
+            std::unique_ptr<OutputLease> New; Check(Gate.Capture(New),Status::Denied);
+            Check(Gate.BeginChange(Change)); Check(Gate.CompleteChange(*Change)); Check(Gate.Capture(New));
+            Check(Gate.Admit(*Lease,[]{throw std::runtime_error("must not run");}),Status::Denied);
+            Gate.Close(); Check(Gate.Admit(*New,[]{throw std::runtime_error("must not run");}),Status::Denied);
         });
         std::cout<<"[LUI:Workstation] Completed cases="<<Cases<<" assertions="<<Assertions<<"; memory-BIO TLS, not actual host/transport admission\n"; return 0;
     } catch(const std::exception&) { std::cerr<<"[LUI:Workstation] Failed case="<<(Cases+1)<<" assertions="<<Assertions<<"\n"; return 1; }

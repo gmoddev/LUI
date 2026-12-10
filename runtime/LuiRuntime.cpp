@@ -17,6 +17,9 @@
 #include "internal/Diagnostics.h"
 #include "internal/Scheduler.h"
 #include "internal/Network.h"
+#if defined(LUI_VERIFIED_WORKSTATION)
+#include "security/Workstation.h"
+#endif
 #include "internal/Modules.h"
 #include "project/Host.h"
 #include "../ui/layout/Layout.h"
@@ -2651,6 +2654,9 @@ static void StopGeneration(LuiRuntime* Runtime) {
         Runtime->ShuttingDown = true;
         Runtime->PendingUiCompletions.clear();
     }
+#if defined(LUI_VERIFIED_WORKSTATION)
+    Lui::Workstation::Stop(Runtime);
+#endif
     CloseNetwork(Runtime);
     RetireDesktopServices(Runtime);
     CloseNativeServices(Runtime);
