@@ -45,11 +45,11 @@ jobs:
         id: native-build
         shell: bash
         run: |
-          cmake --build build/verified --parallel 2 --target LuiHeadlessHost LuiSchemaDump LuiTypeCheck LuiProjectTool LuiNativeServiceTests LuiNativeRuntimeTests LuiHttpTests LuiSecurityTests LuiAccessTokenTests LuiWorkstationTests LuiOidcTests
+          cmake --build build/verified --parallel 2 --target LuiHeadlessHost LuiSchemaDump LuiTypeCheck LuiProjectTool LuiNativeServiceTests LuiNativeRuntimeTests LuiHttpTests LuiHttpPolicyTests LuiSecurityTests LuiAccessTokenTests LuiWorkstationTests LuiOidcTests
       - name: Existing affected runtime regressions
         shell: bash
         run: |
-          ctest --test-dir build/verified --verbose --output-junit "$PWD/build/verified/WorkstationRegressions.xml" -R '^(LuiNativeServiceTests|LuiNativeRuntimeTests|LuiHttpTests|LuiSecurityTests|LuiSecurityCryptoUnavailable|LuiSecurityHashUnavailable|LuiAccessTokenTests|LuiWorkstationTests|LuiOidcTests)$'
+          ctest --test-dir build/verified --verbose --output-junit "$PWD/build/verified/WorkstationRegressions.xml" -R '^(LuiNativeServiceTests|LuiNativeRuntimeTests|LuiHttpTests|LuiHttpPolicyTests|LuiServiceHostTests|LuiServiceWebSocketTests|LuiSecurityTests|LuiSecurityCryptoUnavailable|LuiSecurityHashUnavailable|LuiAccessTokenTests|LuiWorkstationTests|LuiOidcTests)$'
           pwsh -NoProfile -File scripts/Generate-Types.ps1 -SchemaDump "$PWD/build/verified/LuiSchemaDump" -Root "$PWD"
           ldd build/verified/LuiHeadlessHost > build/verified/WorkstationDependencies.txt
       - name: Actual synthetic workstation transport and release
@@ -74,11 +74,25 @@ jobs:
           mv build/deps/PostgreSQL-18.7 build/deps/PostgreSQL-18.7-producer-sealed
           trap 'mv build/deps/PostgreSQL-18.7-producer-sealed build/deps/PostgreSQL-18.7; mv build/verified-producer-sealed build/verified' EXIT
           export PATH=/usr/bin:/bin
-          export LD_LIBRARY_PATH="$sdk/Native/LinuxX64"
+          unset LD_LIBRARY_PATH LD_PRELOAD
           export PYTHONDONTWRITEBYTECODE=1
           ldd "$sdk/Native/LinuxX64/LuiHeadlessHost" > build/verified-producer-sealed/WorkstationRecipientDependencies.txt
           /usr/bin/python3 "$sdk/tests/workstation/Qualification.py" "$sdk/Native/LinuxX64/LuiHeadlessHost" "$PWD/build/verified-producer-sealed/WorkstationRecipient.json" "$sdk/Native/LinuxX64/LuiTypeCheck" '${{ job.services.postgres.ports[5432] }}' "$sdk/Native/LinuxX64"
-          /usr/bin/python3 -c 'import hashlib,json,pathlib; p=pathlib.Path("build/VerifiedWorkstationSdk"); m=json.loads((p/"MilestoneManifest.json").read_text()); assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==h for n,h in m["Files"].items()); print("[LUI:Workstation] Recipient manifest unchanged")'
+          /usr/bin/python3 - <<'PY'
+          import hashlib,json,pathlib
+          Root=pathlib.Path('build/VerifiedWorkstationSdk')
+          ManifestPath=Root/'MilestoneManifest.json';Manifest=json.loads(ManifestPath.read_text())
+          assert not pathlib.Path('build/verified').exists() and not pathlib.Path('build/deps/PostgreSQL-18.7').exists()
+          assert all(hashlib.sha256((Root/Name).read_bytes()).hexdigest()==Digest for Name,Digest in Manifest['Files'].items())
+          Reports=pathlib.Path('build/verified-producer-sealed')
+          Producer=json.loads((Reports/'WorkstationQualification.json').read_text());Recipient=json.loads((Reports/'WorkstationRecipient.json').read_text())
+          assert Producer['Passed'] and Recipient['Passed']
+          for Field,File in [('HostSha256','LuiHeadlessHost'),('RuntimeSha256','libLuiRuntime.so')]:
+              assert Producer[Field]==Recipient[Field]==Manifest['Files']['Native/LinuxX64/'+File]
+          Receipt={'SourceRevision':Manifest['SourceRevision'],'ManifestSha256':hashlib.sha256(ManifestPath.read_bytes()).hexdigest(),'ArchiveSha256':hashlib.sha256(pathlib.Path(str(Root)+'.tar.gz').read_bytes()).hexdigest(),'Profile':'Isolated SDK staging on existing Ubuntu cloud host; no pristine OS claim','ProducerPathsAbsent':True,'CompilerOrToolchainInvoked':False,'LoaderOverrides':False,'ManifestUnchanged':True,'Passed':True}
+          (Reports/'WorkstationRecipientPin.json').write_text(json.dumps(Receipt,indent=2)+'\n')
+          print('[LUI:Workstation] Recipient manifest unchanged')
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

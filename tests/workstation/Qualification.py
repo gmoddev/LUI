@@ -160,7 +160,11 @@ local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boole
     if Change then Change:Close() end
     S:Stop();print('[LUI:WorkstationTest] StopRequested')
    end)
-   local function Send() assert(Respond({{Body='synthetic-protected-output',Release=Lease}})) end
+   local function Send()
+    if '{Case}'=='missing-release' then assert(not Respond({{Body='synthetic-protected-output'}}));return end
+    assert(Respond({{Body='synthetic-protected-output',Release=Lease}}))
+    if '{Case}'=='duplicate' then assert(not Respond({{Body='must-not-send',Release=Lease}})) end
+   end
    print('[LUI:WorkstationTest] Projected')
    if '{Case}'=='revoked' or '{Case}'=='unavailable' then task.delay(0.15,Send)
    elseif '{Case}'=='expiry' then task.delay(1.3,Send)
@@ -211,12 +215,12 @@ def Main():
         Thread = threading.Thread(target=ControlServer.serve_forever, kwargs={"poll_interval": 0.05})
         Thread.start()
         try:
-            Cases = ['normal','note','signature','issuer','audience','device','revoked','unavailable','expiry','authority','rollback','queue']
+            Cases = ['normal','note','duplicate','missing-release','signature','issuer','audience','device','revoked','unavailable','expiry','authority','rollback','queue']
             if Database:
                 Cases += ['database','database-revoked','database-expiry','database-cancel','database-commit-expiry']
             for Case in Cases:
                 IsDatabase = Case.startswith('database')
-                Withheld = Case in ("revoked", "unavailable", "expiry", "authority", "rollback", "queue") or (IsDatabase and Case!='database')
+                Withheld = Case in ("missing-release", "revoked", "unavailable", "expiry", "authority", "rollback", "queue") or (IsDatabase and Case!='database')
                 PreDenied = Case in ("signature", "issuer", "audience", "device")
                 Wire, Claims = Token(Folder, Case)
                 with ControlServer.Lock:
@@ -309,6 +313,8 @@ def Main():
                     if PreDenied:
                         assert Status == 403 and b"synthetic-protected-output" not in Body, Case
                         Process.terminate()
+                    elif Case=='missing-release':
+                        assert Status==500 and b'synthetic-protected-output' not in Body,Case
                     elif Withheld:
                         assert b"synthetic-protected-output" not in Body and Status is None, Case
                     else:
