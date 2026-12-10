@@ -39,7 +39,7 @@ local function Handler(Request: HttpRequest, Respond: (HttpReplyOptions) -> bool
                             end
                             Complete()
                         end)
-                    end,'PostgreSQLAudit')
+                    end,app:GetService('PostgreSQLAudit'))
                 end
                 if Case=='database-commit-expiry' then
                     Pool:Begin(nil,function(Transaction, _, Error)

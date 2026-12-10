@@ -146,7 +146,7 @@ local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boole
  assert(tostring(Context)=='NativeHandle')
  W:Inspect(Empty,Context,function(Identity,_Handle,Error)
   assert(Identity and not Error,'Native inspection refused')
-  assert(string.find(buffer.tostring(Identity),'synthetic-operator',1,true))
+  assert(string.find(buffer.tostring(Identity),'synthetic-operator',1,true)~=nil)
   W:CaptureOutput(Empty,Context,function(_Data,Lease,CaptureError)
    assert(Lease and not CaptureError,'Output capture refused')
    local Change: NativeHandle?=nil
