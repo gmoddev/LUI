@@ -42,7 +42,7 @@ jobs:
           ldd build/verified/LuiHeadlessHost > build/verified/WorkstationDependencies.txt
       - name: Actual synthetic workstation transport and release
         shell: bash
-        run: python3 tests/workstation/Qualification.py "$PWD/build/verified/LuiHeadlessHost" "$PWD/build/verified/WorkstationQualification.json" "$PWD/build/verified/LuiTypeCheck"
+        run: python3 tests/workstation/Qualification.py "$PWD/build/verified/LuiHeadlessHost" "$PWD/build/verified/WorkstationQualification.json" "$PWD/build/verified/LuiTypeCheck" '${{ job.services.postgres.ports[5432] }}' "$PWD/build/deps/PostgreSQL-18.7/usr/lib/x86_64-linux-gnu"
       - name: Existing public PostgreSQL conformance and strict modules
         shell: bash
         run: python3 tests/postgresql/Qualification.py "$PWD/build/verified/LuiHeadlessHost" '${{ job.services.postgres.ports[5432] }}' "$PWD/build/verified/WorkstationPostgreSQL.json" "$PWD/build/verified/LuiTypeCheck" "$PWD/build/verified/LuiProjectTool"

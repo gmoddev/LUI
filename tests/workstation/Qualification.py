@@ -20,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import urllib.parse
 
 Root = pathlib.Path(__file__).resolve().parents[2]
@@ -181,10 +182,20 @@ Server:Start();S:Ready()
 
 def Main():
     Host, Destination = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
-    Report = {"Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD", "Cases": []}
+    Report = {"Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD", "HostSha256":hashlib.sha256(Host.read_bytes()).hexdigest(),"RuntimeSha256":hashlib.sha256((Host.parent/'libLuiRuntime.so').read_bytes()).hexdigest(),"FixtureSha256":hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),"Cases": []}
     with tempfile.TemporaryDirectory(prefix="LuiVerifiedWorkstation-") as Temporary:
         Folder = pathlib.Path(Temporary)
         Provision(Folder)
+        DatabasePort = int(sys.argv[4]) if len(sys.argv)>4 else None
+        Database = None
+        if DatabasePort:
+            sys.path.insert(0,str(Root / 'tests/postgresql'))
+            from FixtureControl import Control as DatabaseControl
+            Secret = Folder / 'database-password'
+            Secret.write_text('LUI_Qualification_Only');Secret.chmod(0o600)
+            DatabaseProfile = {'Id':'Foreground','Address':'127.0.0.1','Host':'localhost','Port':DatabasePort,'Database':'luiqualification','User':'postgres','PasswordFile':str(Secret),'AllowInsecureLoopback':True,'MaxConnections':1,'MaxPending':4,'TimeoutMs':5000}
+            Database = DatabaseControl(types.SimpleNamespace(Native=pathlib.Path(sys.argv[5]).resolve()),DatabaseProfile)
+            Database.SQL('DROP TABLE IF EXISTS workstation_wait; CREATE TABLE workstation_wait(id bigint GENERATED ALWAYS AS IDENTITY); CREATE OR REPLACE FUNCTION workstation_wait_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(2); RETURN NEW; END $$; CREATE CONSTRAINT TRIGGER workstation_wait_trigger AFTER INSERT ON workstation_wait DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION workstation_wait_commit()')
         ControlServer = http.server.HTTPServer(("127.0.0.1", 0), Control)
         Tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         Tls.minimum_version = ssl.TLSVersion.TLSv1_3
@@ -197,8 +208,12 @@ def Main():
         Thread = threading.Thread(target=ControlServer.serve_forever, kwargs={"poll_interval": 0.05})
         Thread.start()
         try:
-            for Case in ("normal", "note", "signature", "issuer", "audience", "device", "revoked", "unavailable", "expiry", "authority", "rollback", "queue"):
-                Withheld = Case in ("revoked", "unavailable", "expiry", "authority", "rollback", "queue")
+            Cases = ['normal','note','signature','issuer','audience','device','revoked','unavailable','expiry','authority','rollback','queue']
+            if Database:
+                Cases += ['database','database-revoked','database-expiry','database-cancel','database-commit-expiry']
+            for Case in Cases:
+                IsDatabase = Case.startswith('database')
+                Withheld = Case in ("revoked", "unavailable", "expiry", "authority", "rollback", "queue") or (IsDatabase and Case!='database')
                 PreDenied = Case in ("signature", "issuer", "audience", "device")
                 Wire, Claims = Token(Folder, Case)
                 with ControlServer.Lock:
@@ -210,25 +225,46 @@ def Main():
                 Project = Folder / Case
                 Project.mkdir()
                 (Project / "Src").mkdir()
-                (Project / "Src/Main.luau").write_text(Source(Port, Case))
+                Code = (Root / 'tests/workstation/Guarded.luau').read_text().replace('__PORT__',str(Port)).replace('__CASE__',Case) if IsDatabase else Source(Port, Case)
+                (Project / "Src/Main.luau").write_text(Code)
                 for Name in ("Service", "Workstation"):
                     (Project / (Name + ".json")).write_bytes((Root / "libraries" / Name / "Host.json").read_bytes())
                 Manifest = {"SchemaVersion": 2, "Script": "Src/Main.luau", "Capabilities": ["HostServices", "network.server"],
                             "Extensions": [], "Assets": [], "ExtensionDeclarations": ["Service.json", "Workstation.json"], "Diagnostics": {"Mode": "Development"},
                             "NetworkPolicy": {"ServerLoopbackOnly": True, "ClientLoopbackOnly": True, "ServerPortMin": Port, "ServerPortMax": Port, "ClientPortMin": 1, "ClientPortMax": 65535},
                             "Modules": {"Root": "Src", "Files": ["Main.luau"], "Requires": [], "Dependencies": []}}
+                Flags = []
+                if IsDatabase:
+                    Packages=[]
+                    for Name in ('Json','PostgreSQL'):
+                        Directory=Project/'Vendor'/Name;Directory.mkdir(parents=True)
+                        Data=(Root/'libraries'/Name/(Name+'.luau')).read_bytes();(Directory/(Name+'.luau')).write_bytes(Data)
+                        Manifest['Modules']['Dependencies'].append({'Alias':Name,'Root':'Vendor/'+Name,'Files':[Name+'.luau'],'Requires':['Json'] if Name=='PostgreSQL' else []})
+                        Packages.append({'Alias':Name,'Provenance':{'Kind':'LocalVendor','Id':'LUI-Workstation-Qualification'},'Files':[{'Path':Name+'.luau','Sha256':hashlib.sha256(Data).hexdigest()}]})
+                    Manifest['Modules']['Requires']=['Json','PostgreSQL'];Manifest['Modules']['Lock']='Modules.lock.json'
+                    (Project/'Modules.lock.json').write_text(json.dumps({'SchemaVersion':1,'Packages':Packages}))
+                    for Name in ('Host','HostAudit'):
+                        (Project/(Name+'.json')).write_bytes((Root/'libraries/PostgreSQL'/(Name+'.json')).read_bytes());Manifest['ExtensionDeclarations'].append(Name+'.json')
+                    for Name, Id in (('foreground','Foreground'),('audit','Audit')):
+                        (Project/(Name+'.json')).write_text(json.dumps({**DatabaseProfile,'Id':Id}))
+                    Flags=['--postgresql-profile',str(Project/'foreground.json'),'--postgresql-audit-profile',str(Project/'audit.json')]
                 (Project / "lui.json").write_text(json.dumps(Manifest))
                 Password = {"Kind": "File", "Reference": str(Folder / "password.txt")}
                 Profile = {"SchemaVersion": 1, "Profile": "SyntheticSingleWriterLinuxV1", "ProviderInstanceId": "synthetic-provider", "Issuer": "https://issuer.invalid", "Audience": "https://resource.invalid", "TrustRevision": "synthetic-1", "ExpiresAtUtcMilliseconds": (int(time.time()) + 600) * 1000,
                            "SigningKeys": [{"Id": "key-1", "PublicKeyFile": str(Folder / "issuer.pub")}], "DeviceCaFile": str(Folder / "ca.pem"), "DeviceCrlFile": str(Folder / "device.crl"), "ServerPkcs12File": str(Folder / "server.p12"), "ServerPassword": Password,
                            "ControlCaFile": str(Folder / "ca.pem"), "ControlPkcs12File": str(Folder / "control.p12"), "ControlPassword": Password, "IntrospectionEndpoint": f"https://localhost:{ControlServer.server_port}/introspect", "ControlAddress": "127.0.0.1", "Routes": [{"Method": "GET", "Path": "/entries"}, {"Method": "POST", "Path": "/note"}]}
+                if Case in ('database-expiry','database-commit-expiry'):
+                    Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+1500
                 (Project / "profile.json").write_text(json.dumps(Profile))
                 (Project / "profile.json").chmod(0o600)
                 if len(sys.argv) > 3:
                     Checked = subprocess.run([str(pathlib.Path(sys.argv[3]).resolve()), str(Root / "types/LUI.d.luau"), "--project", str(Project / "lui.json"), "--diagnostics", "development"], capture_output=True, text=True, timeout=15)
                     assert Checked.returncode == 0, {"Name":Case,"Stage":"FixtureTypeCheck","Output":Checked.stdout + Checked.stderr}
-                Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000", "--diagnostics", "development"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-                Lines, Ready = [], threading.Event()
+                if Case in ('database-expiry','database-commit-expiry'):
+                    Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+1500
+                    (Project/'profile.json').write_text(json.dumps(Profile))
+                Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000", "--diagnostics", "development",*Flags], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                Lines, Ready, DatabaseObserved = [], threading.Event(), threading.Event()
                 def Collect():
                     for Line in Process.stdout:
                         Lines.append(Line)
@@ -237,6 +273,15 @@ def Main():
                         if "[LUI:WorkstationTest] Projected" in Line and Case in ("revoked", "unavailable"):
                             with ControlServer.Lock:
                                 ControlServer.Mode = "inactive" if Case == "revoked" else "unavailable"
+                        if '[LUI:WorkstationTest] DatabaseWaiting' in Line:
+                            Until=time.monotonic()+1
+                            while time.monotonic()<Until:
+                                if Database.SQL("SELECT count(*) FROM pg_stat_activity WHERE application_name='LUIPostgreSQL' AND state='active' AND (query='SELECT pg_sleep(2)' OR query='COMMIT')")!='0':
+                                    DatabaseObserved.set()
+                                    if Case=='database-revoked':
+                                        with ControlServer.Lock:ControlServer.Mode='inactive'
+                                    break
+                                time.sleep(0.01)
                 Reader = threading.Thread(target=Collect)
                 Reader.start()
                 Body, Status = b"", None
@@ -268,7 +313,11 @@ def Main():
                     assert Exit == (130 if PreDenied else 0) and "NativeResources=0" in Output, (Case, Exit, Output)
                     if not PreDenied:
                         assert ('"Outcome":"Withheld"' if Withheld else '"Outcome":"Submitted"') in Output, (Case, Output)
-                    Report["Cases"].append({"Name": Case, "Exit": Exit, "ProtectedOutput": not (Withheld or PreDenied), "ControlQueries": ControlServer.Queries, "NativeResources": 0})
+                    if IsDatabase:
+                        assert 'AuditAfterForeground' in Output,(Case,Output)
+                        if Case!='database':assert DatabaseObserved.is_set(),(Case,'NoConfirmedDatabaseWait')
+                        if Case=='database-commit-expiry':assert 'UnknownCommit' in Output,(Case,Output)
+                    Report["Cases"].append({"Name": Case, "Exit": Exit, "ProtectedOutput": not (Withheld or PreDenied), "ControlQueries": ControlServer.Queries, "NativeResources": 0,"ConfirmedDatabaseWait":DatabaseObserved.is_set()})
                 finally:
                     Forced = Process.poll() is None
                     if Process.poll() is None:
