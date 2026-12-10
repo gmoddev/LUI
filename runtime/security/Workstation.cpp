@@ -6,6 +6,7 @@
 #include "../../native/security/Authority.h"
 #include "../../native/security/JwtValidation.h"
 #include "../../native/credentials/Resolve.h"
+#include "../../native/postgresql/Admission.h"
 #include "../internal/State.h"
 #include "../internal/NativeServices.h"
 #include "../network/tls/Provider.h"
@@ -60,6 +61,7 @@ struct Resource {
     std::shared_ptr<Context> Request;
     std::shared_ptr<Output> OutputValue;
     std::unique_ptr<AuthorityChange> Change;
+    std::shared_ptr<void> DatabasePermit;
 };
 struct Job {
     LuiNativeIdV2 Request{},Handle{};
@@ -96,6 +98,12 @@ struct Owner:std::enable_shared_from_this<Owner> {
     uint64_t NextInternal=UINT64_MAX;
     std::vector<std::pair<std::string,std::string>> Routes;
     std::string DeviceCrlFile;
+    std::weak_ptr<Context> CurrentRequest;
+    std::weak_ptr<Resource> CurrentChange;
+    std::shared_ptr<void> ActiveDatabasePermit;
+    std::shared_ptr<void> AuditServicePermit=std::make_shared<int>(0);
+    uint64_t DatabaseTransactions=0;
+    bool RequireDatabasePhase=false;
     void Run();
     void Stop();
     ~Owner() { Stop(); }
@@ -283,19 +291,27 @@ void LUI_CALL Start(void* Box,LuiNativeIdV2 Request,uint32_t Method,LuiNativeIdV
         }
         if(Method==2) {
             auto Value=std::make_shared<Resource>(); Value->Kind=3;
+            Owner->Gate.Synchronize([&]{Value->Request=Owner->CurrentRequest.lock();});
+            if(!Value->Request) {Complete(*Owner,Request,LUI_NATIVE_CAPABILITY_DENIED);return;}
             const auto Result=Owner->Gate.BeginChange(Value->Change); LuiNativeIdV2 Id{};
             const auto Code=Result==Lui::Security::Status::Ok?RegisterResource(*Owner,Value,Id):LUI_NATIVE_WOULD_BLOCK;
+            if(!Code)Owner->Gate.Synchronize([&]{Value->DatabasePermit=std::make_shared<int>(0);Owner->ActiveDatabasePermit=Value->DatabasePermit;Owner->CurrentChange=Value;});
             Complete(*Owner,Request,Code,{},Id); return;
         }
         if(Method==3) {
             auto Value=Find(*Owner,Handle,3);
-            auto Code=Value && Value->Change && Owner->Gate.CompleteChange(*Value->Change)==Lui::Security::Status::Ok?0u:LUI_NATIVE_CLOSED;
+            bool Quiescent=false;
+            Owner->Gate.Synchronize([&] {
+                Quiescent=Value && !Owner->DatabaseTransactions && Owner->AuditServicePermit.use_count()==1 && Value->DatabasePermit==Owner->ActiveDatabasePermit && Owner->ActiveDatabasePermit.use_count()==2;
+                if(Quiescent)Owner->ActiveDatabasePermit.reset();
+            });
+            auto Code=!Quiescent?LUI_NATIVE_WOULD_BLOCK:Value && Value->Change && Owner->Gate.CompleteChange(*Value->Change)==Lui::Security::Status::Ok?0u:LUI_NATIVE_CLOSED;
             Complete(*Owner,Request,Code,Json{{"Resolved",Code==0}}); return;
         }
         if(Method==4) {
             Json Value;
             {std::lock_guard<std::mutex> Lock(Owner->Mutex); Value={{"Resources",Owner->Resources.size()},{"Pending",Owner->Jobs.size()}};}
-            Owner->Gate.Synchronize([&]{Value["Submitted"]=Owner->Submitted;Value["Withheld"]=Owner->Withheld;Value["Unknown"]=Owner->Unknown;});
+            Owner->Gate.Synchronize([&]{Value["Submitted"]=Owner->Submitted;Value["Withheld"]=Owner->Withheld;Value["Unknown"]=Owner->Unknown;Value["DatabaseTransactions"]=Owner->DatabaseTransactions;});
             Complete(*Owner,Request,0,Value); return;
         }
         auto Resource=Find(*Owner,Handle,1);
@@ -352,7 +368,10 @@ void Owner::Run() {
                 else if(Item->Method==1) {
                     auto Value=std::make_shared<Resource>(); Value->Kind=2; Value->OutputValue=std::make_shared<struct Output>(); Value->OutputValue->Request=Item->Value;
                     Gate.Synchronize([&]{Value->OutputValue->ProofGeneration=Item->Value->ProofGeneration;});
-                    if(Gate.Capture(Value->OutputValue->Lease)!=Status::Ok)Code=LUI_NATIVE_CAPABILITY_DENIED;
+                    std::shared_ptr<Resource> Change;Gate.Synchronize([&]{Change=CurrentChange.lock();});
+                    const auto Captured=Change && Change->Request==Item->Value && Change->Change?
+                        Gate.CaptureForChange(*Change->Change,Value->OutputValue->Lease):RequireDatabasePhase?Status::Denied:Gate.Capture(Value->OutputValue->Lease);
+                    if(Captured!=Status::Ok)Code=LUI_NATIVE_CAPABILITY_DENIED;
                     else Code=RegisterResource(*this,Value,Returned);
                 }
             }
@@ -384,7 +403,8 @@ std::shared_ptr<Context> Capture(LuiRuntime* Runtime,std::shared_ptr<Lui::Tls::S
     Value->Binding={Owner->Profile.Audience,Value->Peer->GetCertificateThumbprint(),Value->Peer->GetChannelBinding()};
     Value->Token=std::move(Token); Value->RequestId=Identifier(); Value->SessionId=Identifier();
     const auto Decoded=jwt::decode<Lui::Security::Detail::Jwt::StrictTraits>(Value->Token);
-    Value->TokenId=Decoded.get_payload_json().at("jti").get<std::string>(); return Value;
+    Value->TokenId=Decoded.get_payload_json().at("jti").get<std::string>();
+    Owner->Gate.Synchronize([&]{Owner->CurrentRequest=Value;});return Value;
 }
 void PushContext(lua_State* State,const std::shared_ptr<Context>& Value) {
     auto Owner=Value->OwnerRef.lock(); if(!Owner || Owner->Closed)luaL_error(State,"[LUI:Workstation] Closed");
@@ -417,14 +437,15 @@ void Refresh(const std::shared_ptr<Context>& Value,std::function<void(bool)> Cal
     }
     if(Code)CompleteJob(*Owner,Item,Code);else Owner->Changed.notify_one();
 }
-bool Admit(const std::shared_ptr<Context>& Value,const std::shared_ptr<Output>& Output,const std::function<void(size_t&,bool&)>& Writer) {
+bool Admit(const std::shared_ptr<Context>& Value,const std::shared_ptr<Output>& Output,const std::function<void(size_t&,bool&,const std::function<bool()>&)>& Writer) {
     auto Owner=Value->OwnerRef.lock(); if(!Owner || !Output || Output->Request!=Value || !Output->Lease)return false;
     bool Submitted=false;
     const auto Code=Owner->Gate.Admit(*Output->Lease,[&] {
         AccessSessionSnapshot Snapshot; TimeSample Now;
-        if(Output->ProofGeneration!=Value->ProofGeneration || !Current(*Owner,*Value,Snapshot,Now,true))return;
+        if(Owner->DatabaseTransactions || Owner->AuditServicePermit.use_count()!=1 || Output->ProofGeneration!=Value->ProofGeneration || !Current(*Owner,*Value,Snapshot,Now,true))return;
         bool Unknown=true; size_t Admitted=0;
-        try { Writer(Admitted,Unknown); } catch(...) {Unknown=true;}
+        const auto Fresh=[&]{AccessSessionSnapshot CurrentSnapshot;TimeSample CurrentTime;return Current(*Owner,*Value,CurrentSnapshot,CurrentTime,true);};
+        try { Writer(Admitted,Unknown,Fresh); } catch(...) {Unknown=true;}
         Value->BytesAdmitted=Admitted;
         Value->Result=Unknown?Context::Outcome::Unknown:Context::Outcome::Submitted;
         Submitted=!Unknown;
@@ -449,6 +470,70 @@ void Retire(const std::shared_ptr<Context>& Value) {
     NotifyRelease(*Owner,Value);
 }
 void Stop(LuiRuntime* Runtime) { if(auto Owner=GetOwner(Runtime))Owner->Stop(); }
+std::shared_ptr<Lui::PostgreSQL::RequestAdmission> DatabaseAdmission(LuiRuntime* Runtime) {
+    auto Owner=GetOwner(Runtime); if(!Owner)return {};
+    Owner->RequireDatabasePhase=true;
+    std::weak_ptr<struct Owner> Weak=Owner;
+    auto Result=std::make_shared<Lui::PostgreSQL::RequestAdmission>();
+    Result->Capture=[Weak]() ->std::shared_ptr<void> {
+        auto Owner=Weak.lock(); if(!Owner || Owner->Closed)return {};
+        std::shared_ptr<void> Permit;
+        Owner->Gate.Synchronize([&] {
+            auto Change=Owner->CurrentChange.lock();auto Request=Owner->CurrentRequest.lock();
+            if(Change && Request && Change->Request==Request && Request->Live && !Request->Revoked)Permit=Owner->ActiveDatabasePermit;
+        });return Permit;
+    };
+    Result->Check=[Weak](const std::shared_ptr<void>& Permit,const std::atomic<bool>& Canceled,bool Fresh) {
+        auto Owner=Weak.lock();if(!Owner || Owner->Closed || Canceled)return false;
+        std::shared_ptr<Context> Request;bool Valid=false;
+        Owner->Gate.Synchronize([&] {
+            auto Change=Owner->CurrentChange.lock();
+            if(Change && Permit==Owner->ActiveDatabasePermit && Change->Request==Owner->CurrentRequest.lock()) {
+                Request=Change->Request;AccessSessionSnapshot Snapshot;TimeSample Now;Valid=Current(*Owner,*Request,Snapshot,Now,true);
+            }
+        });
+        if(!Request)return false;
+        if(Fresh || !Valid) {
+            if(!Introspect(*Owner,Request,&Canceled)){Invalidate(*Owner,Request);return false;}
+        }
+        Owner->Gate.Synchronize([&]{AccessSessionSnapshot Snapshot;TimeSample Now;Valid=Permit==Owner->ActiveDatabasePermit && Current(*Owner,*Request,Snapshot,Now,true);});
+        return Valid && !Canceled;
+    };
+    Result->Admit=[Weak](const std::shared_ptr<void>& Permit,const std::function<int()>& Effect,int& Value) {
+        auto Owner=Weak.lock();if(!Owner || Owner->Closed)return false;
+        bool Admitted=false;Owner->Gate.Synchronize([&] {
+            auto Change=Owner->CurrentChange.lock();AccessSessionSnapshot Snapshot;TimeSample Now;
+            if(Change && Permit==Owner->ActiveDatabasePermit && Change->Request==Owner->CurrentRequest.lock() && Current(*Owner,*Change->Request,Snapshot,Now,true)) {
+                Value=Effect();Admitted=true;
+            }
+        });return Admitted;
+    };
+    Result->Transaction=[Weak](const std::shared_ptr<void>&,bool Open) {
+        if(auto Owner=Weak.lock())Owner->Gate.Synchronize([&]{if(Open)++Owner->DatabaseTransactions;else if(Owner->DatabaseTransactions)--Owner->DatabaseTransactions;});
+    };
+    return Result;
+}
+std::shared_ptr<Lui::PostgreSQL::RequestAdmission> ServiceDatabaseAdmission(LuiRuntime* Runtime) {
+    auto Owner=GetOwner(Runtime);if(!Owner)return {};
+    std::weak_ptr<struct Owner> Weak=Owner;auto Result=std::make_shared<Lui::PostgreSQL::RequestAdmission>();
+    // Explicit separately provisioned service/audit identity, not a missing-user
+    // fallback. Database least privilege is qualified by the application owner.
+    Result->Capture=[Weak]() ->std::shared_ptr<void> {
+        auto Owner=Weak.lock();if(!Owner || Owner->Closed)return {};
+        std::shared_ptr<void> Permit;Owner->Gate.Synchronize([&]{if(!Owner->Closed)Permit=Owner->AuditServicePermit;});return Permit;
+    };
+    Result->Check=[Weak](const std::shared_ptr<void>& Permit,const std::atomic<bool>& Canceled,bool) {
+        auto Owner=Weak.lock();return Owner && !Owner->Closed && !Canceled && Permit==Owner->AuditServicePermit;
+    };
+    Result->Admit=[Weak](const std::shared_ptr<void>& Permit,const std::function<int()>& Effect,int& Value) {
+        auto Owner=Weak.lock();if(!Owner || Owner->Closed)return false;
+        bool Admitted=false;Owner->Gate.Synchronize([&]{if(!Owner->Closed && Permit==Owner->AuditServicePermit){Value=Effect();Admitted=true;}});return Admitted;
+    };
+    Result->Transaction=[Weak](const std::shared_ptr<void>&,bool Open) {
+        if(auto Owner=Weak.lock())Owner->Gate.Synchronize([&]{if(Open)++Owner->DatabaseTransactions;else if(Owner->DatabaseTransactions)--Owner->DatabaseTransactions;});
+    };
+    return Result;
+}
 bool AllowRoute(LuiRuntime* Runtime,const std::string& Method,const std::string& Path) {
     auto Owner=GetOwner(Runtime); return !Owner || std::find(Owner->Routes.begin(),Owner->Routes.end(),std::make_pair(Method,Path))!=Owner->Routes.end();
 }

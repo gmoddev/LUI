@@ -27,6 +27,11 @@ Status AuthorityGate::BeginChange(std::unique_ptr<AuthorityChange>& Output) {
     ++State->Epoch; State->Blocked=true; State->Pending=State->Epoch;
     Value->Id=State->Pending; Output=std::move(Value); return Status::Ok;
 }
+Status AuthorityGate::CaptureForChange(AuthorityChange& Change,std::unique_ptr<OutputLease>& Output) {
+    Output.reset();std::lock_guard<std::mutex> Lock(State->Mutex);
+    if(State->Closed || !State->Blocked || Change.State!=State || !Change.Id || Change.Id!=State->Pending)return Status::Denied;
+    auto Value=std::unique_ptr<OutputLease>(new OutputLease(State));Value->Epoch=State->Epoch;Output=std::move(Value);return Status::Ok;
+}
 Status AuthorityGate::CompleteChange(AuthorityChange& Change) {
     std::lock_guard<std::mutex> Lock(State->Mutex);
     if(Change.State!=State || State->Closed || !Change.Id || Change.Id!=State->Pending)return Status::Denied;

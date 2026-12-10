@@ -108,6 +108,8 @@ Profile LoadProfile(const std::string& File) {
     return Value;
 }
 struct Work {
+    std::shared_ptr<RequestAdmission> Admission;
+    RequestAdmission::Permit Permit;
     LuiNativeHostV2 Host{};
     LuiNativeIdV2 Request{},Input{},Handle{};
     uint32_t Method=0;
@@ -130,6 +132,8 @@ struct Worker {
     PGconn* Connection=nullptr; // Accessed by this executor only, including cancel/reset/finish.
     std::atomic<bool> Connected{false};
     uint64_t Transaction=0;
+    RequestAdmission::Permit TransactionPermit;
+    bool AdmissionTransaction=false;
     bool TransactionClosed=false,TransactionBusy=false,Busy=false;
     std::deque<std::shared_ptr<Work>> Exclusive;
     void Run() noexcept;
@@ -137,6 +141,8 @@ struct Worker {
     ~Worker(){if(Thread.joinable()) Thread.join();Disconnect();}
 };
 struct Provider {
+    std::string Name;
+    std::shared_ptr<RequestAdmission> Admission;
     Profile Config;
     LuiNativeHostV2 Host{};
     std::mutex Mutex;
@@ -155,6 +161,9 @@ struct Provider {
 };
 void Worker::Disconnect() {
     if(Connection) {PQfinish(Connection);Connection=nullptr;}
+    if(AdmissionTransaction) {
+        Owner->Admission->Transaction(TransactionPermit,false);AdmissionTransaction=false;TransactionPermit.reset();
+    }
     if(Connected.exchange(false)) --Owner->LiveConnections;
 }
 void Notice(void* Context,const PGresult*) {++static_cast<Provider*>(Context)->Notices;}
@@ -183,6 +192,18 @@ void WaitSocket(int Socket,bool Write) {
 void Check(const Work& Item) {
     if(Item.Canceled) throw uint32_t(LUI_NATIVE_CANCELED);
     if(Clock::now()>=Item.Deadline) throw uint32_t(LUI_NATIVE_DEADLINE_EXCEEDED);
+}
+void CheckAdmission(const Work& Item,bool Fresh=false) {
+    Check(Item);
+    if(Item.Admission && (!Item.Permit || !Item.Admission->Check(Item.Permit,Item.Canceled,Fresh)))throw uint32_t(LUI_NATIVE_CAPABILITY_DENIED);
+}
+template<typename EffectType>
+int Admit(const Work& Item,EffectType&& Effect) {
+    int Result=0;
+    if(Item.Admission) {
+        if(!Item.Permit || !Item.Admission->Admit(Item.Permit,Effect,Result))throw uint32_t(LUI_NATIVE_CAPABILITY_DENIED);
+    } else Result=Effect();
+    return Result;
 }
 void Connect(Worker& Executor,const Work& Item) {
     if(Executor.Connection && PQstatus(Executor.Connection)==CONNECTION_OK) return;
@@ -237,14 +258,13 @@ Json Query(Worker& Executor,const Work& Item,const std::string& Sql,const Json& 
         if(Storage.back().find('\0')!=std::string::npos) return Failure("InvalidQuery","NotSent");
         Types.push_back(Parameter.at("Oid").get<uint32_t>());Values.push_back(Storage.back().c_str());
     }
-    Check(Item);
-    Item.Sent=true;
-    if(!PQsendQueryParams(Executor.Connection,Sql.c_str(),static_cast<int>(Values.size()),Types.data(),Values.data(),nullptr,nullptr,0) || !PQsetSingleRowMode(Executor.Connection)) throw std::runtime_error("ConnectionFailed");
-    for(;;) {Check(Item);const int State=PQflush(Executor.Connection);if(!State) break;if(State<0) throw std::runtime_error("ConnectionFailed");WaitSocket(PQsocket(Executor.Connection),true);}
+    CheckAdmission(Item,true);
+    if(!Admit(Item,[&]{Item.Sent=true;return PQsendQueryParams(Executor.Connection,Sql.c_str(),static_cast<int>(Values.size()),Types.data(),Values.data(),nullptr,nullptr,0);}) || !PQsetSingleRowMode(Executor.Connection)) throw std::runtime_error("ConnectionFailed");
+    for(;;) {CheckAdmission(Item);const int State=Admit(Item,[&]{return PQflush(Executor.Connection);});if(!State) break;if(State<0) throw std::runtime_error("ConnectionFailed");WaitSocket(PQsocket(Executor.Connection),true);}
     Json Result{{"Ok",true},{"Columns",Json::array()},{"Rows",Json::array()},{"AffectedRows",""},{"Command",""},{"Outcome","Completed"}};
     uint64_t Estimate=256;bool Columns=false;
     for(;;) {
-        while(PQisBusy(Executor.Connection)) {Check(Item);WaitSocket(PQsocket(Executor.Connection),false);if(!PQconsumeInput(Executor.Connection)) throw std::runtime_error("ConnectionFailed");}
+        while(PQisBusy(Executor.Connection)) {CheckAdmission(Item);WaitSocket(PQsocket(Executor.Connection),false);if(!PQconsumeInput(Executor.Connection)) throw std::runtime_error("ConnectionFailed");}
         std::unique_ptr<PGresult,decltype(&PQclear)> Raw(PQgetResult(Executor.Connection),PQclear);
         if(!Raw) break;
         const auto State=PQresultStatus(Raw.get());
@@ -281,6 +301,7 @@ Json Query(Worker& Executor,const Work& Item,const std::string& Sql,const Json& 
         Result["Command"]=PQcmdStatus(Raw.get());Result["AffectedRows"]=PQcmdTuples(Raw.get());
     }
     if(PQstatus(Executor.Connection)!=CONNECTION_OK) throw std::runtime_error("ConnectionFailed");
+    CheckAdmission(Item);
     return Result;
 }
 void Reset(Worker& Executor,const Work& Item) {
@@ -324,6 +345,7 @@ void Worker::Run() noexcept {
             const auto Input=Json::parse(static_cast<const char*>(Bytes),static_cast<const char*>(Bytes)+Length);
             if(!Input.is_object()) throw uint32_t(LUI_NATIVE_INVALID_ARGUMENT);
             Connect(*this,*Item);
+            if(Item->Admission && Transaction && TransactionPermit!=Item->Permit)throw uint32_t(LUI_NATIVE_CAPABILITY_DENIED);
             if(Item->Method==1 || Item->Method==3) {
                 Output=Query(*this,*Item,Input.at("Sql").get<std::string>(),Input.at("Parameters"));
                 if(Connection) {
@@ -337,7 +359,10 @@ void Worker::Run() noexcept {
                 Output=Query(*this,*Item,std::string("BEGIN ISOLATION LEVEL ")+Level+(Input.value("ReadOnly",false)?" READ ONLY":" READ WRITE"),Json::array());
                 if(Output.at("Ok").get<bool>()) {
                     Status=Owner->Host.CreateHandle(Owner->Host.Session,2,&ResultHandle);
-                    if(!Status) {std::lock_guard<std::mutex> Lock(Owner->Mutex);Transaction=ResultHandle.Value;Owner->Transactions.emplace(Transaction,this);}
+                    if(!Status) {
+                        if(Item->Admission) {TransactionPermit=Item->Permit;Item->Admission->Transaction(TransactionPermit,true);AdmissionTransaction=true;}
+                        std::lock_guard<std::mutex> Lock(Owner->Mutex);Transaction=ResultHandle.Value;Owner->Transactions.emplace(Transaction,this);
+                    }
                     else Disconnect();
                 }
             } else {
@@ -347,6 +372,7 @@ void Worker::Run() noexcept {
                     Output["Outcome"]=Committed?"Committed":"RolledBack";
                     if(Item->Method==4 && !Committed) Output["Ok"]=false;
                 }
+                if(AdmissionTransaction) {Owner->Admission->Transaction(TransactionPermit,false);AdmissionTransaction=false;TransactionPermit.reset();}
             }
             if(Item->Method==1 || Terminal) Reset(*this,*Item);
         } catch(uint32_t Code) {Status=Code;CancelAndDisconnect(*this);}
@@ -370,6 +396,10 @@ void LUI_CALL Start(void* Context,LuiNativeIdV2 Request,uint32_t Method,LuiNativ
     uint32_t Status=LUI_NATIVE_LIMIT_EXCEEDED;
     try {
         auto Item=std::make_shared<Work>();Item->Host=Owner.Host;Item->Request=Request;Item->Input=Input;Item->Handle=Handle;Item->Method=Method;
+        if(Owner.Admission && Method>=1 && Method<=5) {
+            Item->Admission=Owner.Admission;Item->Permit=Owner.Admission->Capture();
+            if(!Item->Permit) {Owner.Host.Complete(Owner.Host.Session,Request,LUI_NATIVE_CAPABILITY_DENIED,{},{});return;}
+        }
         Item->Deadline=Clock::now()+std::chrono::milliseconds(Owner.Config.TimeoutMs);
         std::unique_lock<std::mutex> Lock(Owner.Mutex);
         if(Owner.Closed) Status=LUI_NATIVE_CLOSED;
@@ -467,13 +497,14 @@ const LuiNativeMethodV2 Methods[]={
     {sizeof(LuiNativeMethodV2),2,"Stats",2,4096,1,0,300000,0}
 };
 }
-void Install(LuiRuntime* Runtime,const std::string& File) {
+void Install(LuiRuntime* Runtime,const std::string& File,std::shared_ptr<RequestAdmission> Admission,const std::string& ServiceName) {
     try {
         if(PQlibVersion()<170000 || !PQisthreadsafe()) throw std::runtime_error("PostgreSQLUnavailable");
-        auto Owner=std::make_unique<Provider>();Owner->Config=LoadProfile(File);Owner->Host.StructSize=sizeof(Owner->Host);Owner->Host.AbiVersion=2;
+        if(ServiceName.empty() || ServiceName.size()>64 || !std::all_of(ServiceName.begin(),ServiceName.end(),[](unsigned char C){return (C>='a'&&C<='z') || (C>='A'&&C<='Z') || (C>='0'&&C<='9') || C=='_';}))throw std::runtime_error("InvalidPostgreSQLProfile");
+        auto Owner=std::make_unique<Provider>();Owner->Name=ServiceName;Owner->Admission=std::move(Admission);Owner->Config=LoadProfile(File);Owner->Host.StructSize=sizeof(Owner->Host);Owner->Host.AbiVersion=2;
         if(Owner->Config.Connections>4 || Owner->Config.Pending>32) std::fputs("{\"System\":\"LUI:PostgreSQL\",\"Code\":\"ResourceBudgetsAboveInitialProfile\"}\n",stderr);
         if(!Owner->Config.IdleTransactionTimeoutMs) std::fputs("{\"System\":\"LUI:PostgreSQL\",\"Code\":\"IdleTransactionTimeoutDisabled\"}\n",stderr);
-        const LuiNativeServiceV2 Service{sizeof(Service),2,"PostgreSQL",Methods,7,2,LUI_CAPABILITY_HOST_SERVICES,1,0};
+        const LuiNativeServiceV2 Service{sizeof(Service),2,Owner->Name.c_str(),Methods,7,2,LUI_CAPABILITY_HOST_SERVICES,1,0};
         const LuiNativeProviderV2 Callbacks{sizeof(Callbacks),2,Start,Cancel,CloseHandle,Shutdown,Poll,Destroy};
         if(Lui_RegisterNativeServiceV2(Runtime,&Service,&Callbacks,Owner.get(),&Owner->Host)) throw std::runtime_error("PostgreSQLUnavailable");
         Owner.release();

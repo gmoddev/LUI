@@ -38,6 +38,7 @@ public:
     AuthorityGate(const AuthorityGate&)=delete;
     AuthorityGate& operator=(const AuthorityGate&)=delete;
     Status Capture(std::unique_ptr<OutputLease>& Output);
+    Status CaptureForChange(AuthorityChange& Change,std::unique_ptr<OutputLease>& Output);
     // Invalidate/block BEFORE DB work. Uncertain outcome leaves this unresolved.
     Status BeginChange(std::unique_ptr<AuthorityChange>& Output);
     // Trusted owner calls only after outcome reconciliation/current authority is

@@ -183,6 +183,20 @@ int main() {
             Check(Gate.Capture(Current)); Check(Gate.Admit(*Current,[&]{++Admitted;})); Check(Admitted==1);
             Check(Gate.Admit(*Current,[&]{++Admitted;}),Status::Denied); Check(Admitted==1);
         });
+        Run("provisional output belongs to the same pending change",[&] {
+            AuthorityGate Gate,Other;std::unique_ptr<AuthorityChange> Change,Foreign;
+            std::unique_ptr<OutputLease> Pending,Ready,Abandoned;
+            Check(Gate.BeginChange(Change));Check(Other.BeginChange(Foreign));
+            Check(Gate.CaptureForChange(*Foreign,Pending),Status::Denied);
+            Check(Gate.CaptureForChange(*Change,Pending));Check(Gate.CaptureForChange(*Change,Ready));
+            unsigned Admitted=0;Check(Gate.Admit(*Pending,[&]{++Admitted;}),Status::Denied);
+            Check(Gate.CompleteChange(*Change));Check(Gate.Admit(*Ready,[&]{++Admitted;}));Check(Admitted==1);
+            Check(Gate.Admit(*Pending,[&]{++Admitted;}),Status::Denied);
+            Check(Gate.CaptureForChange(*Change,Ready),Status::Denied);
+            Check(Gate.BeginChange(Change));Check(Gate.CaptureForChange(*Change,Abandoned));Change.reset();
+            Check(Gate.BeginChange(Change));Check(Gate.CompleteChange(*Change));
+            Check(Gate.Admit(*Abandoned,[&]{++Admitted;}),Status::Denied);Check(Admitted==1);
+        });
         Run("uncertain abandoned authority change stays blocked until new reconciliation",[&] {
             AuthorityGate Gate; std::unique_ptr<OutputLease> Lease; std::unique_ptr<AuthorityChange> Change;
             Check(Gate.Capture(Lease)); Check(Gate.BeginChange(Change)); Change.reset();

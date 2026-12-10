@@ -55,6 +55,7 @@ struct Options {
     bool Service = false;
     std::string NetworkBudgets;
     std::string PostgreSQLProfile;
+    std::string PostgreSQLAuditProfile;
     std::string WorkstationProfile;
     bool Development = false, PublicOnly = false, Help = false, Streams = false, TrustedFfiWorkers = false;
     std::vector<std::string> Arguments;
@@ -160,6 +161,7 @@ Options Parse(int Count, char** Arguments) {
         else if (Key == "--shutdown-timeout-ms") {Result.ShutdownTimeoutMs=Duration(Value);if(!Result.ShutdownTimeoutMs) throw std::runtime_error("InvalidArguments");}
         else if (Key == "--network-budgets" && Result.NetworkBudgets.empty() && !Value.empty()) {Result.NetworkBudgets=Value;}
         else if (Key == "--postgresql-profile" && Result.PostgreSQLProfile.empty() && !Value.empty()) {Result.PostgreSQLProfile=Value;}
+        else if (Key == "--postgresql-audit-profile" && Result.PostgreSQLAuditProfile.empty() && !Value.empty()) {Result.PostgreSQLAuditProfile=Value;}
         else if (Key == "--workstation-profile" && Result.WorkstationProfile.empty() && !Value.empty()) {Result.WorkstationProfile=Value;}
         else if (Key == "--poll-ms" && !Poll) { Result.PollMs = Number(Value, 1000); Poll = true; }
         else if (Key == "--resource-sample-ms" && !Result.ResourceSampleMs) {Result.ResourceSampleMs=Number(Value,60000);}
@@ -314,7 +316,7 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
     Value.Development = Settings.Development && !Settings.Streams;
     Value.StreamMode = Settings.Streams;
     Value.ServiceMode=Settings.Service;
-    const bool HasHost=Settings.Service || !Settings.PostgreSQLProfile.empty() || !Settings.WorkstationProfile.empty() || Settings.Streams || Settings.Context || !Settings.Tool.empty();
+    const bool HasHost=Settings.Service || !Settings.PostgreSQLProfile.empty() || !Settings.PostgreSQLAuditProfile.empty() || !Settings.WorkstationProfile.empty() || Settings.Streams || Settings.Context || !Settings.Tool.empty();
     const bool Declared = !Manifest.at("ExtensionDeclarations").empty();
     if ((!Manifest.at("Extensions").empty() || (Declared && !HasHost)) && Settings.Providers.empty())
         throw std::runtime_error("NativeProvidersUnsupported");
@@ -337,13 +339,6 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
     Lui_SetBackend(Value.Runtime, Backend);
     LuiCapabilityDeclarationV1 Grants{sizeof(Grants), 1, Authorized};
     if (!Lui_DeclareCapabilities(Value.Runtime, &Grants)) throw std::runtime_error("CapabilityDenied");
-    if (!Settings.PostgreSQLProfile.empty()) {
-#if defined(LUI_POSTGRESQL)
-        Lui::PostgreSQL::Install(Value.Runtime,Settings.PostgreSQLProfile);
-#else
-        throw std::runtime_error("PostgreSQLUnavailable");
-#endif
-    }
     if (Settings.Service || !Settings.NetworkBudgets.empty()) {
         LuiNetworkResourcesV1 Budgets{sizeof(Budgets),1};
         if (!Lui_GetNetworkResourcesV1(Value.Runtime,&Budgets)) throw std::runtime_error("InvalidNetworkBudgets");
@@ -465,6 +460,29 @@ void Configure(Host& Value, const Options& Settings, const Json& Manifest, LuiPr
         throw std::runtime_error("WorkstationUnavailable");
 #endif
     }
+    if(!Settings.PostgreSQLProfile.empty()) {
+#if defined(LUI_POSTGRESQL)
+#if defined(LUI_VERIFIED_WORKSTATION)
+        Lui::PostgreSQL::Install(Value.Runtime,Settings.PostgreSQLProfile,Lui::Workstation::DatabaseAdmission(Value.Runtime));
+#else
+        Lui::PostgreSQL::Install(Value.Runtime,Settings.PostgreSQLProfile);
+#endif
+#else
+        throw std::runtime_error("PostgreSQLUnavailable");
+#endif
+    }
+    if(!Settings.PostgreSQLAuditProfile.empty()) {
+#if defined(LUI_POSTGRESQL)
+        if(Settings.PostgreSQLProfile.empty() || Settings.PostgreSQLAuditProfile==Settings.PostgreSQLProfile)throw std::runtime_error("InvalidPostgreSQLProfile");
+#if defined(LUI_VERIFIED_WORKSTATION)
+        Lui::PostgreSQL::Install(Value.Runtime,Settings.PostgreSQLAuditProfile,Lui::Workstation::ServiceDatabaseAdmission(Value.Runtime),"PostgreSQLAudit");
+#else
+        Lui::PostgreSQL::Install(Value.Runtime,Settings.PostgreSQLAuditProfile,{},"PostgreSQLAudit");
+#endif
+#else
+        throw std::runtime_error("PostgreSQLUnavailable");
+#endif
+    }
 }
 int Run(const Options& Settings) {
     LuiProject* Raw = nullptr;
@@ -582,6 +600,7 @@ int main(int Count, char** Arguments) {
                 " [--provider Compression|Crypto|SQLite|Regex|Toml] [--trusted-ffi [--trusted-ffi-workers]]"
                 " [--service [--shutdown-timeout-ms positive-integer]] [--network-budgets path]"
                 " [--postgresql-profile path (optional PostgreSQL host build)]"
+                " [--postgresql-audit-profile path (separate captured service identity)]"
                 " [--workstation-profile path (optional verified Linux host build)]"
                 " [--timeout-ms positive-uint64 (0 means indefinite with --service)] [--poll-ms 1..1000] [--resource-sample-ms 1..60000 (service only)] [--stdio [-- application arguments]]");
             return 0;

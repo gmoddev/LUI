@@ -3,6 +3,7 @@
 Requires its existing Python/dpkg-deb. Does not install compilers or alter the host.
 The two library dependencies are recorded as transport pins, not production SDK admission.
 """
+import argparse
 import hashlib
 import json
 import pathlib
@@ -11,7 +12,9 @@ import urllib.request
 
 Profile = json.loads((pathlib.Path(__file__).resolve().parents[2] / "native/postgresql/Dependencies.json").read_text())["LinuxX64"]
 Base, Packages = Profile["BaseUrl"], Profile["Packages"]
-Root = pathlib.Path("/work/deps/PostgreSQL-18.7")
+Parser = argparse.ArgumentParser(description=__doc__)
+Parser.add_argument("--output", type=pathlib.Path, default=pathlib.Path("/work/deps/PostgreSQL-18.7"))
+Root = Parser.parse_args().output.resolve()
 Root.mkdir(parents=True, exist_ok=True)
 Records = []
 for Name, Expected in Packages.items():

@@ -138,13 +138,14 @@ static void SendHosted(const std::shared_ptr<HostedSession>& Session, std::share
         Lui::Workstation::Refresh(Context,[Session,Context,Output,Wire,Handler=std::move(Handler)](bool Ready) mutable {
             asio::post(Session->Network->Io,[Session,Context,Output,Wire,Ready,Handler=std::move(Handler)]() mutable {
                 if(!Ready || !Session->Open || !Session->Server->Open || !Session->Tls) {CloseHosted(Session);return;}
-                const bool Submitted=Lui::Workstation::Admit(Context,Output,[&](size_t& Admitted,bool& Unknown) {
+                const bool Submitted=Lui::Workstation::Admit(Context,Output,[&](size_t& Admitted,bool& Unknown,const std::function<bool()>& Fresh) {
                     // Reads are stopped during dispatch. The actual bounded
                     // nonblocking TLS/socket write executes under the same gate
                     // as authority invalidation. No deferred write or retry.
                     ErrorCode Error; Session->Connection->Socket.non_blocking(true,Error);
                     if(Error)return;
                     while(Admitted<Wire->size()) {
+                        if(!Fresh())return;
                         const auto Count=Session->Tls->Socket.write_some(asio::buffer(Wire->data()+Admitted,std::min<size_t>(16384,Wire->size()-Admitted)),Error);
                         Admitted+=Count; if(Error || !Count)return;
                     }

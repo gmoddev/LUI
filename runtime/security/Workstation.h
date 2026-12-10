@@ -18,7 +18,7 @@ void Refresh(const std::shared_ptr<Context>& Value,std::function<void(bool)> Com
 // Writer is trusted native transport code, invoked under the authority gate.
 // It must perform bounded actual TLS/socket admission, never schedule async I/O.
 bool Admit(const std::shared_ptr<Context>& Value,const std::shared_ptr<Output>& Output,
-    const std::function<void(size_t&,bool&)>& Writer);
+    const std::function<void(size_t&,bool&,const std::function<bool()>&)>& Writer);
 void Retire(const std::shared_ptr<Context>& Value);
 void Stop(LuiRuntime* Runtime);
 bool AllowRoute(LuiRuntime* Runtime,const std::string& Method,const std::string& Path);
