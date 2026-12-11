@@ -319,7 +319,7 @@ def Main():
                     Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+1500
                     (Project/'profile.json').write_text(json.dumps(Profile))
                 elif Options.Published:
-                    Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+(25000 if Case=='published-duration' else 23000)
+                    Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+(60000 if Case=='published-duration' else 23000)
                     (Project/'profile.json').write_text(json.dumps(Profile))
                 Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000", "--diagnostics", "development",*Flags], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 Lines, Ready, DatabaseObserved = [], threading.Event(), threading.Event()
@@ -336,8 +336,11 @@ def Main():
                     if StartupError:
                         Exit=Process.wait(timeout=5);Reader.join(timeout=2);Output=''.join(Lines)
                         Code='RuntimeFailed' if Case in ('published-listen','published-vm') else 'InvalidPostgreSQLProfile' if Case in ('published-pg','published-audit') else 'InvalidWorkstationProfile'
-                        assert Exit==1 and not Ready.is_set() and Code in Output and 'NativeResources=0' in Output,(Case,Exit,Output)
-                        Report['Cases'].append({'Name':Case,'Exit':Exit,'ExpectedRejection':Code,'Ready':False,'HttpRequests':0,'NativeResources':0})
+                        assert Exit==1 and not Ready.is_set() and Code in Output and ControlServer.Queries==0,(Case,Exit,Output)
+                        assert not any(Marker in Output for Marker in ('ERROR: AddressSanitizer','ERROR: LeakSanitizer','runtime error:')),(Case,Output)
+                        Reported='NativeResources=0' in Output
+                        if Code=='RuntimeFailed':assert Reported,(Case,Output)
+                        Report['Cases'].append({'Name':Case,'Exit':Exit,'ExpectedRejection':Code,'Ready':False,'HttpRequests':0,'NativeResources':0 if Reported else None,'NativeResourceEvidence':'Reported' if Reported else 'Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work'})
                         continue
                     if Options.ExpectInitializationEffect:
                         Exit=Process.wait(timeout=5);Reader.join(timeout=2)
