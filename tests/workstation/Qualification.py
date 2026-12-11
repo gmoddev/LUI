@@ -145,7 +145,11 @@ def Source(Port, Case,Address='127.0.0.1',Published=False):
     return f"""local S=app:GetService('ServiceHost')
 local W=require('@Workstation/Workstation')
 local Json=require('@Json/Json')
-local Server=app:GetService('HttpServerService'):CreateServer({{Address='{Address}',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}})
+local Bound,Server=pcall(function() return app:GetService('HttpServerService'):CreateServer({{Address='{Address}',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}}) end)
+if not Bound then
+ print(if string.find(tostring(Server),'[LUI:Network] AddressInUse',1,true)~=nil then '[LUI:WorkstationTest] BindAddressInUse' else '[LUI:WorkstationTest] BindFailed')
+ error('[LUI:WorkstationTest] BindFailed')
+end
 local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boolean)
  local Context=assert(Request.Context)
  assert(tostring(Context)=='NativeHandle')
@@ -254,7 +258,7 @@ def Main():
                     ControlServer.PauseRelease = Case == "queue"
                     ControlServer.ReleaseMode = 'inactive' if Case=='revoked' else 'unavailable' if Case=='unavailable' else None
                 with socket.socket() as Probe:
-                    Probe.bind((ConnectAddress, 0))
+                    Probe.bind(('0.0.0.0' if Options.Published else ConnectAddress, 0))
                     Port = Probe.getsockname()[1]
                 Project = Folder / Case
                 Project.mkdir()
