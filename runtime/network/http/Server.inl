@@ -220,7 +220,8 @@ static void FeedHosted(const std::shared_ptr<HostedSession>& Session, std::strin
             Session->State=HostedSession::Phase::Authorizing;
         }
         Session->Waiting = true;
-        Session->CloseAfter = Eof || !Session->Request->KeepAlive || ++Session->Requests >= 100;
+        const auto RequestCount=++Session->Requests;
+        Session->CloseAfter = Eof || !Session->Request->KeepAlive || RequestCount >= 100;
         NetworkCompletion Completion;
         Completion.Type = NetworkCompletion::Kind::HostedRequest;
         Completion.Session = Session;

@@ -5,7 +5,7 @@ local Workstation = require('@Workstation/Workstation')
 local Json = require('@Json/Json')
 local Service = app:GetService('ServiceHost')
 local Case = '__CASE__'
-local Server = app:GetService('HttpServerService'):CreateServer({Address='127.0.0.1',Port=__PORT__,TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536})
+local Server = app:GetService('HttpServerService'):CreateServer({Address='__ADDRESS__',Port=__PORT__,TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536})
 local function Handler(Request: HttpRequest, Respond: (HttpReplyOptions) -> boolean)
     local Context = assert(Request.Context)
     Workstation.Inspect(Context,function(Identity,_,InspectError)

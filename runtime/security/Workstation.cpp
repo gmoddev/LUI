@@ -15,6 +15,7 @@
 #include "lua.h"
 #include "lualib.h"
 #include <asio.hpp>
+#include <algorithm>
 #include <atomic>
 #include <condition_variable>
 #include <deque>
@@ -104,6 +105,9 @@ struct Owner:std::enable_shared_from_this<Owner> {
     std::shared_ptr<void> AuditServicePermit=std::make_shared<int>(0);
     uint64_t DatabaseTransactions=0;
     bool RequireDatabasePhase=false;
+    bool Published=false;
+    unsigned ListenPort=0;
+    std::string PeerCertificateThumbprint;
     void Run();
     void Stop();
     ~Owner() { Stop(); }
@@ -398,6 +402,7 @@ std::shared_ptr<Context> Capture(LuiRuntime* Runtime,std::shared_ptr<Lui::Tls::S
     if(Token.empty())return {};
     std::unique_ptr<TlsPeer> Peer;
     if(Owner->Trust->Capture(Transport->Socket.native_handle(),Peer)!=Status::Ok){std::fputs("[LUI:Workstation] PeerRejected\n",stderr);return {};}
+    if(Owner->Published && Peer->GetCertificateThumbprint()!=Owner->PeerCertificateThumbprint){std::fputs("[LUI:Workstation] PeerRejected\n",stderr);return {};}
     auto Value=std::make_shared<Context>(); Value->OwnerRef=Owner; Value->Transport=std::move(Transport); Value->Peer=std::move(Peer);
     if(Owner->Tokens->OpenCertificateBound(Token,Owner->Trust,Value->Peer,Owner->LifetimeMs,Value->Session)!=Status::Ok){std::fputs("[LUI:Workstation] AccessTokenRejected\n",stderr);return {};}
     Value->Binding={Owner->Profile.Audience,Value->Peer->GetCertificateThumbprint(),Value->Peer->GetChannelBinding()};
@@ -475,6 +480,7 @@ std::shared_ptr<Lui::PostgreSQL::RequestAdmission> DatabaseAdmission(LuiRuntime*
     Owner->RequireDatabasePhase=true;
     std::weak_ptr<struct Owner> Weak=Owner;
     auto Result=std::make_shared<Lui::PostgreSQL::RequestAdmission>();
+    if(Owner->Published)Result->ValidateAddress=[](const std::string& Address){asio::error_code Error;auto Value=asio::ip::make_address(Address,Error);return !Error && Value.is_loopback();};
     Result->Capture=[Weak]() ->std::shared_ptr<void> {
         auto Owner=Weak.lock(); if(!Owner || Owner->Closed)return {};
         std::shared_ptr<void> Permit;
@@ -516,6 +522,7 @@ std::shared_ptr<Lui::PostgreSQL::RequestAdmission> DatabaseAdmission(LuiRuntime*
 std::shared_ptr<Lui::PostgreSQL::RequestAdmission> ServiceDatabaseAdmission(LuiRuntime* Runtime) {
     auto Owner=GetOwner(Runtime);if(!Owner)return {};
     std::weak_ptr<struct Owner> Weak=Owner;auto Result=std::make_shared<Lui::PostgreSQL::RequestAdmission>();
+    if(Owner->Published)Result->ValidateAddress=[](const std::string& Address){asio::error_code Error;auto Value=asio::ip::make_address(Address,Error);return !Error && Value.is_loopback();};
     // Explicit separately provisioned service/audit identity, not a missing-user
     // fallback. Database least privilege is qualified by the application owner.
     Result->Capture=[Weak]() ->std::shared_ptr<void> {
@@ -537,19 +544,35 @@ std::shared_ptr<Lui::PostgreSQL::RequestAdmission> ServiceDatabaseAdmission(LuiR
 bool AllowRoute(LuiRuntime* Runtime,const std::string& Method,const std::string& Path) {
     auto Owner=GetOwner(Runtime); return !Owner || std::find(Owner->Routes.begin(),Owner->Routes.end(),std::make_pair(Method,Path))!=Owner->Routes.end();
 }
+bool AllowListener(LuiRuntime* Runtime,const std::string& Address,const std::string& Family,unsigned Port) {
+    auto Owner=GetOwner(Runtime);return !Owner || !Owner->Published || (Address=="0.0.0.0" && Family=="IPv4" && Port==Owner->ListenPort &&
+        Runtime->VmLimitBytes && Runtime->VmLimitBytes<=64ull*1024*1024 && Runtime->MaxInterrupts && Runtime->MaxInterrupts<=100000000);
+}
 void Install(LuiRuntime* Runtime,const std::string& ProfileFile) {
     if(!Runtime || Runtime->ApplicationStarted || Runtime->Network || Runtime->WorkstationOwner)throw std::runtime_error("WorkstationUnavailable");
-    if((Runtime->GrantedCapabilities&~(LUI_CAPABILITY_HOST_SERVICES|LUI_CAPABILITY_NETWORK_SERVER)) ||
-       !(Runtime->NetworkPolicyFlags&LUI_NETWORK_POLICY_SERVER_LOOPBACK_ONLY))throw std::runtime_error("InvalidWorkstationProfile");
+    if(Runtime->GrantedCapabilities&~(LUI_CAPABILITY_HOST_SERVICES|LUI_CAPABILITY_NETWORK_SERVER))throw std::runtime_error("InvalidWorkstationProfile");
     auto Owner=std::make_shared<struct Owner>(); Json Config;
-    if(!Lui::Security::Detail::Jwt::StrictTraits::parse(Config,ReadFile(ProfileFile,65536,true)) || Config.at("SchemaVersion")!=1 ||
-       Config.at("Profile")!="SyntheticSingleWriterLinuxV1")throw std::runtime_error("InvalidWorkstationProfile");
+    if(!Lui::Security::Detail::Jwt::StrictTraits::parse(Config,ReadFile(ProfileFile,65536,true)) || Config.at("SchemaVersion")!=1)throw std::runtime_error("InvalidWorkstationProfile");
+    Owner->Published=Config.at("Profile")=="SyntheticPublishedSingleWriterLinuxV1";
+    if(!Owner->Published && Config.at("Profile")!="SyntheticSingleWriterLinuxV1")throw std::runtime_error("InvalidWorkstationProfile");
+    if(!Owner->Published && !(Runtime->NetworkPolicyFlags&LUI_NETWORK_POLICY_SERVER_LOOPBACK_ONLY))throw std::runtime_error("InvalidWorkstationProfile");
+    if(Owner->Published) {
+        if(Runtime->NetworkPolicyFlags!=LUI_NETWORK_POLICY_CLIENT_LOOPBACK_ONLY || !Runtime->ServerPortMin || Runtime->ServerPortMin!=Runtime->ServerPortMax)throw std::runtime_error("InvalidWorkstationProfile");
+        Owner->ListenPort=Runtime->ServerPortMin;
+        Owner->PeerCertificateThumbprint=Config.at("PeerCertificateThumbprint").get<std::string>();
+        if(Owner->PeerCertificateThumbprint.size()!=43 || !std::all_of(Owner->PeerCertificateThumbprint.begin(),Owner->PeerCertificateThumbprint.end(),[](unsigned char C){return (C>='a'&&C<='z') || (C>='A'&&C<='Z') || (C>='0'&&C<='9') || C=='-' || C=='_';}))throw std::runtime_error("InvalidWorkstationProfile");
+    }
     Owner->Profile.Provider=Config.at("ProviderInstanceId").get<std::string>(); Owner->Profile.Issuer=Config.at("Issuer").get<std::string>();
     Owner->Profile.Audience=Config.at("Audience").get<std::string>(); Owner->Profile.Revision=Config.at("TrustRevision").get<std::string>();
     Owner->Profile.ExpiresAtUtcMs=Config.at("ExpiresAtUtcMilliseconds").get<int64_t>();
     for(const auto& Key:Config.at("SigningKeys"))Owner->Profile.Keys.push_back({Key.at("Id").get<std::string>(),ReadFile(Key.at("PublicKeyFile").get<std::string>(),16384)});
     for(const auto& Route:Config.at("Routes"))Owner->Routes.emplace_back(Route.at("Method").get<std::string>(),Route.at("Path").get<std::string>());
     if(Owner->Routes.empty() || Owner->Routes.size()>8)throw std::runtime_error("InvalidWorkstationProfile");
+    if(Owner->Published) {
+        auto Routes=Owner->Routes;std::sort(Routes.begin(),Routes.end());
+        std::vector<std::pair<std::string,std::string>> Expected{{"GET","/entries"},{"GET","/operation"},{"GET","/receipt"},{"POST","/note"}};
+        if(Routes!=Expected)throw std::runtime_error("InvalidWorkstationProfile");
+    }
     auto Roots=ReadFile(Config.at("DeviceCaFile").get<std::string>());
     Owner->DeviceCrlFile=Config.at("DeviceCrlFile").get<std::string>();
     Owner->Trust=std::make_shared<PeerTrust>(Owner->Time,Roots,ReadFile(Owner->DeviceCrlFile));
@@ -565,6 +588,7 @@ void Install(LuiRuntime* Runtime,const std::string& ProfileFile) {
     asio::error_code ErrorCode;Owner->ControlAddress=asio::ip::make_address(Config.at("ControlAddress").get<std::string>(),ErrorCode);
     if(ErrorCode || !Owner->ControlAddress.is_loopback())throw std::runtime_error("InvalidWorkstationProfile");
     TimeSample Now;if(!Owner->Time.Read(Now))throw std::runtime_error("WorkstationTimeUnavailable");
+    if(Owner->Published && (Owner->Profile.ExpiresAtUtcMs<=Now.UtcMs || Owner->Profile.ExpiresAtUtcMs-Now.UtcMs>24000))throw std::runtime_error("InvalidWorkstationProfile");
     Owner->Tokens=std::make_unique<AccessTokenOwner>(Owner->Time,Owner->Profile);
     const LuiNativeServiceV2 Service{sizeof(Service),2,"Workstation",Methods,6,3,LUI_CAPABILITY_HOST_SERVICES,1,0};
     const LuiNativeProviderV2 Callbacks{sizeof(Callbacks),2,Start,Cancel,CloseHandle,Shutdown,Poll,Destroy};

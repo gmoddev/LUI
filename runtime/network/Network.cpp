@@ -451,6 +451,9 @@ static int BindTcp(lua_State* State, bool Raw) {
     if (Runtime->ServerPortMin &&
         (Port < Runtime->ServerPortMin || Port > Runtime->ServerPortMax))
         return Raise(State, "[LUI:Network] PolicyDenied");
+#if defined(LUI_VERIFIED_WORKSTATION)
+    if(!Lui::Workstation::AllowListener(Runtime,Address,Family,Port))return Raise(State,"[LUI:Workstation] ProfileRestriction");
+#endif
     auto* Network = Context(Runtime);
     if (Network->Listeners.size() + Network->Servers.size() >= 16) return Raise(State, "[LUI:Network] TooManyListeners");
     auto Listener = std::make_shared<NetworkListener>(Network->Io);

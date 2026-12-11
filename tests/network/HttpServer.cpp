@@ -175,6 +175,11 @@ void Hosting() {
             assert(not pcall(function() R.Headers[1].Value = 'changed' end))
             return {StatusCode=200, Body='OK'}
         end)
+        Server:RouteAsync('GET','/async-close',function(R,Respond)
+            LateRespond=Respond
+            assert(Respond({Body='async-close'}))
+            assert(not Respond({Body='duplicate'}))
+        end)
         assert(not pcall(function() Server:Route('GET', '/ok', function() return {} end) end))
         assert(not Server.IsListening and Server.Port > 0)
         assert(#Server.BoundEndpoints == 1 and Server.BoundEndpoints[1].Address == '127.0.0.1')
@@ -183,6 +188,8 @@ void Hosting() {
         assert(not pcall(function() Server:Route('GET', '/late', function() return {} end) end))
         print('[LUI:HttpServerTest] Port:' .. Server.Port)
     )");
+    Expect(Isolated, ServerOnly.Port, Request("/async-close"), 200, "async-close");
+    Run(Isolated,"assert(not LateRespond({Body='late'}))");
     Expect(Isolated, ServerOnly.Port, Request("/ok"), 200, "OK");
     Check(ServerOnly.Errors.empty(), "server-only handler failed");
     Run(Isolated, "Server:Close() Server:Close() assert(not Server.IsListening) assert(not pcall(function() Server:Start() end))");
@@ -276,13 +283,20 @@ void Hosting() {
         Counter = app:GetService('HttpServerService'):CreateServer({Port=0})
         Counted = 0
         Counter:Route('GET','/count',function() Counted += 1 return {Body='OK'} end)
+        AsyncCounted=0
+        Counter:RouteAsync('GET','/async-count',function(R,Respond) AsyncCounted+=1;assert(Respond({Body='OK'})) end)
         Counter:Start() print('[LUI:HttpServerTest] Port:' .. Counter.Port)
     )");
     std::string Many;
     for (int Index = 0; Index < 101; ++Index) Many += "GET /count HTTP/1.1\r\nHost: localhost\r\n\r\n";
     Client Limited(Result.Port, Many); Pump(Value, Limited);
     Check(Limited.Replies.size() == 100, "persistent connection request count was not bounded");
-    Run(Value, "assert(Counted == 100) Counter:Close()");
+    Run(Value, "assert(Counted == 100)");
+    std::string AsyncMany;
+    for(int Index=0;Index<101;++Index)AsyncMany+="GET /async-count HTTP/1.1\r\nHost: localhost\r\n\r\n";
+    Client AsyncLimited(Result.Port,AsyncMany);Pump(Value,AsyncLimited);
+    Check(AsyncLimited.Replies.size()==100,"async persistent request count was not bounded");
+    Run(Value, "assert(AsyncCounted == 100) Counter:Close()");
     Run(Value, "Server:Close() Inner:Close()");
     Lui_Destroy(Value);
 }

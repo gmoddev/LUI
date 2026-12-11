@@ -10,6 +10,7 @@ import base64
 import hashlib
 import http.client
 import http.server
+import ipaddress
 import json
 import os
 import pathlib
@@ -34,7 +35,7 @@ def OpenSsl(Folder, *Arguments, Input=None):
     return Result.stdout
 
 
-def Provision(Folder):
+def Provision(Folder,ServerAddress=None):
     (Folder / "index.txt").write_text("")
     (Folder / "serial").write_text("1000\n")
     (Folder / "crlnumber").write_text("1000\n")
@@ -65,6 +66,7 @@ basicConstraints = critical,CA:FALSE
 keyUsage = critical,digitalSignature
 extendedKeyUsage = clientAuth
 """
+    if ServerAddress:Config=Config.replace('DNS:localhost,IP:127.0.0.1','DNS:localhost,IP:127.0.0.1,IP:'+ServerAddress)
     (Folder / "ca.cnf").write_text(Config)
     OpenSsl(Folder, "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem",
             "-days", "1", "-subj", "/CN=Synthetic Workstation CA", "-addext", "basicConstraints=critical,CA:TRUE",
@@ -139,11 +141,11 @@ class Control(http.server.BaseHTTPRequestHandler):
             pass
 
 
-def Source(Port, Case):
+def Source(Port, Case,Address='127.0.0.1',Published=False):
     return f"""local S=app:GetService('ServiceHost')
 local W=require('@Workstation/Workstation')
 local Json=require('@Json/Json')
-local Server=app:GetService('HttpServerService'):CreateServer({{Address='127.0.0.1',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}})
+local Server=app:GetService('HttpServerService'):CreateServer({{Address='{Address}',Port={Port},TLS=true,MaxConnections=1,MaxRequestBytes=65536,MaxResponseBytes=65536}})
 local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boolean)
  local Context=assert(Request.Context)
  assert(tostring(Context)=='NativeHandle')
@@ -166,7 +168,7 @@ local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boole
    local function Send()
     if '{Case}'=='missing-release' then assert(not Respond({{Body='synthetic-protected-output'}}));return end
     assert(Respond({{Body='synthetic-protected-output',Release=Lease}}))
-    if '{Case}'=='duplicate' then assert(not Respond({{Body='must-not-send',Release=Lease}})) end
+    if '{Case}'=='duplicate' or '{Case}'=='duplicate-close' then assert(not Respond({{Body='must-not-send',Release=Lease}})) end
    end
    print('[LUI:WorkstationTest] Projected')
    if '{Case}'=='revoked' or '{Case}'=='unavailable' then task.delay(0.15,Send)
@@ -186,6 +188,7 @@ local function Handler(Request: HttpRequest,Respond: (HttpReplyOptions) -> boole
  end)
 end
 Server:RouteAsync('GET','/entries',Handler);Server:RouteAsync('POST','/note',Handler)
+{'Server:RouteAsync("GET","/operation",Handler);Server:RouteAsync("GET","/receipt",Handler)' if Published else ''}
 S.Stopping:Connect(function() print('[LUI:WorkstationTest] Stopping');Server:Close();print('[LUI:WorkstationTest] ServerClosed') end)
 Server:Start();S:Ready()
 """
@@ -196,13 +199,22 @@ def Main():
     Parser.add_argument('Host',type=pathlib.Path);Parser.add_argument('Destination',type=pathlib.Path)
     Parser.add_argument('Checker',type=pathlib.Path,nargs='?');Parser.add_argument('DatabasePort',type=int,nargs='?');Parser.add_argument('DependencyNative',type=pathlib.Path,nargs='?')
     Parser.add_argument('--wrapper-module',dest='WrapperModule',type=pathlib.Path);Parser.add_argument('--expect-initialization-effect',dest='ExpectInitializationEffect',action='store_true')
+    Parser.add_argument('--published-profile',dest='Published',action='store_true')
     Options=Parser.parse_args()
     Host, Destination = Options.Host.resolve(), Options.Destination.resolve()
+    ConnectAddress='127.0.0.1'
+    if Options.Published:
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as Route:
+            Route.connect(('192.0.2.1',9));ConnectAddress=Route.getsockname()[0]
+        assert not ipaddress.ip_address(ConnectAddress).is_loopback,'No actual non-loopback namespace interface'
     Wrapper=(Options.WrapperModule or Root/'libraries/Workstation/Workstation.luau').read_bytes()
     Report = {"Scope": "Actual loopback native host transport, synthetic mTLS/issuer/control and single writer; not CAD", "HostSha256":hashlib.sha256(Host.read_bytes()).hexdigest(),"RuntimeSha256":hashlib.sha256((Host.parent/'libLuiRuntime.so').read_bytes()).hexdigest(),"FixtureSha256":hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),"PublicWorkstationWrapperSha256":hashlib.sha256(Wrapper).hexdigest(),"PublicWrapperRequired":True,"Cases": []}
+    Report['Profile']='SyntheticPublishedSingleWriterLinuxV1' if Options.Published else 'SyntheticSingleWriterLinuxV1'
+    Report['ConnectAddress']=ConnectAddress
+    if Options.Published:Report['Scope']='Actual non-loopback namespace socket; synthetic mTLS/control, not physical NAT/firewall/CAD evidence'
     with tempfile.TemporaryDirectory(prefix="LuiVerifiedWorkstation-") as Temporary:
         Folder = pathlib.Path(Temporary)
-        Provision(Folder)
+        Provision(Folder,ConnectAddress if Options.Published else None)
         DatabasePort = Options.DatabasePort
         Database = None
         if DatabasePort:
@@ -225,25 +237,31 @@ def Main():
         Thread = threading.Thread(target=ControlServer.serve_forever, kwargs={"poll_interval": 0.05})
         Thread.start()
         try:
-            Cases = ['normal','note','duplicate','missing-release','signature','issuer','audience','device','revoked','unavailable','expiry','authority','rollback','queue']
+            Cases = ['normal','note','close-header','duplicate','duplicate-close','missing-release','signature','issuer','audience','device','revoked','unavailable','expiry','authority','rollback','queue']
             if Options.ExpectInitializationEffect:Cases=['normal']
             if Database and not Options.ExpectInitializationEffect:
                 Cases += ['database','database-revoked','database-expiry','database-cancel','database-commit-expiry']
+            if Options.Published:
+                Cases+=['operation','receipt','published-peer','published-policy','published-duration','published-routes','published-listen','published-vm','published-control','legacy-published-policy']
+                if Database:Cases+=['published-pg','published-audit']
             for Case in Cases:
-                IsDatabase = Case.startswith('database')
+                IsDatabase = Case.startswith('database') or Case in ('published-pg','published-audit')
+                StartupError=Case in ('published-policy','published-duration','published-routes','published-listen','published-vm','published-control','legacy-published-policy','published-pg','published-audit')
                 Withheld = Case in ("missing-release", "revoked", "unavailable", "expiry", "authority", "rollback", "queue") or (IsDatabase and Case!='database')
-                PreDenied = Case in ("signature", "issuer", "audience", "device")
+                PreDenied = Case in ("signature", "issuer", "audience", "device",'published-peer')
                 with ControlServer.Lock:
                     ControlServer.Token, ControlServer.Claims, ControlServer.Mode, ControlServer.Queries = '', {}, "active", 0
                     ControlServer.PauseRelease = Case == "queue"
                     ControlServer.ReleaseMode = 'inactive' if Case=='revoked' else 'unavailable' if Case=='unavailable' else None
                 with socket.socket() as Probe:
-                    Probe.bind(("127.0.0.1", 0))
+                    Probe.bind((ConnectAddress, 0))
                     Port = Probe.getsockname()[1]
                 Project = Folder / Case
                 Project.mkdir()
                 (Project / "Src").mkdir()
-                Code = (Root / 'tests/workstation/Guarded.luau').read_text().replace('__PORT__',str(Port)).replace('__CASE__',Case) if IsDatabase else Source(Port, Case)
+                ListenAddress='0.0.0.0' if Options.Published else '127.0.0.1'
+                if Case=='published-listen':ListenAddress='127.0.0.1'
+                Code = (Root / 'tests/workstation/Guarded.luau').read_text().replace('__PORT__',str(Port)).replace('__CASE__',Case).replace('__ADDRESS__',ListenAddress) if IsDatabase else Source(Port, Case,ListenAddress,Options.Published)
                 (Project / "Src/Main.luau").write_text(Code)
                 for Name in ("Service", "Workstation"):
                     (Project / (Name + ".json")).write_bytes((Root / "libraries" / Name / "Host.json").read_bytes())
@@ -252,6 +270,11 @@ def Main():
                             "NetworkPolicy": {"ServerLoopbackOnly": True, "ClientLoopbackOnly": True, "ServerPortMin": Port, "ServerPortMax": Port, "ClientPortMin": 1, "ClientPortMax": 65535},
                             "Modules": {"Root": "Src", "Files": ["Main.luau"], "Requires": [], "Dependencies": []}}
                 Flags = []
+                if Options.Published:
+                    Manifest['NetworkPolicy']['ServerLoopbackOnly']=False
+                    Manifest['Sandbox']={'MaxMemoryBytes':67108864,'MaxInterrupts':100000000}
+                    if Case=='published-policy':Manifest['NetworkPolicy']['ServerPortMin']=max(1,Port-1)
+                    if Case=='published-vm':Manifest['Sandbox']['MaxMemoryBytes']=134217728
                 Packages=[]
                 Aliases=['Json','Workstation']+(['PostgreSQL'] if IsDatabase else [])
                 for Name in Aliases:
@@ -266,13 +289,23 @@ def Main():
                     for Name in ('Host','HostAudit'):
                         (Project/(Name+'.json')).write_bytes((Root/'libraries/PostgreSQL'/(Name+'.json')).read_bytes());Manifest['ExtensionDeclarations'].append(Name+'.json')
                     for Name, Id in (('foreground','Foreground'),('audit','Audit')):
-                        (Project/(Name+'.json')).write_text(json.dumps({**DatabaseProfile,'Id':Id}))
+                        DbConfig={**DatabaseProfile,'Id':Id}
+                        if (Case=='published-pg' and Name=='foreground') or (Case=='published-audit' and Name=='audit'):
+                            DbConfig.update(Address='192.0.2.1',AllowInsecureLoopback=False,RootCertificate=str(Folder/'ca.pem'))
+                        (Project/(Name+'.json')).write_text(json.dumps(DbConfig))
                     Flags=['--postgresql-profile',str(Project/'foreground.json'),'--postgresql-audit-profile',str(Project/'audit.json')]
                 (Project / "lui.json").write_text(json.dumps(Manifest))
                 Password = {"Kind": "File", "Reference": str(Folder / "password.txt")}
                 Profile = {"SchemaVersion": 1, "Profile": "SyntheticSingleWriterLinuxV1", "ProviderInstanceId": "synthetic-provider", "Issuer": "https://issuer.invalid", "Audience": "https://resource.invalid", "TrustRevision": "synthetic-1", "ExpiresAtUtcMilliseconds": (int(time.time()) + 600) * 1000,
                            "SigningKeys": [{"Id": "key-1", "PublicKeyFile": str(Folder / "issuer.pub")}], "DeviceCaFile": str(Folder / "ca.pem"), "DeviceCrlFile": str(Folder / "device.crl"), "ServerPkcs12File": str(Folder / "server.p12"), "ServerPassword": Password,
                            "ControlCaFile": str(Folder / "ca.pem"), "ControlPkcs12File": str(Folder / "control.p12"), "ControlPassword": Password, "IntrospectionEndpoint": f"https://localhost:{ControlServer.server_port}/introspect", "ControlAddress": "127.0.0.1", "Routes": [{"Method": "GET", "Path": "/entries"}, {"Method": "POST", "Path": "/note"}]}
+                if Options.Published:
+                    Profile['Profile']='SyntheticPublishedSingleWriterLinuxV1'
+                    Profile['PeerCertificateThumbprint']=base64.urlsafe_b64encode(hashlib.sha256(ssl.PEM_cert_to_DER_cert((Folder/('other.pem' if Case=='published-peer' else 'device.pem')).read_text())).digest()).rstrip(b'=').decode()
+                    Profile['Routes'] += [{'Method':'GET','Path':'/operation'},{'Method':'GET','Path':'/receipt'}]
+                    if Case=='published-routes':Profile['Routes'].append({'Method':'GET','Path':'/extra'})
+                    if Case=='published-control':Profile['ControlAddress']='192.0.2.1'
+                    if Case=='legacy-published-policy':Profile['Profile']='SyntheticSingleWriterLinuxV1'
                 if Case in ('database-expiry','database-commit-expiry'):
                     Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+1500
                 (Project / "profile.json").write_text(json.dumps(Profile))
@@ -284,6 +317,9 @@ def Main():
                     assert Checked.returncode == 0, {"Name":Case,"Stage":"FixtureTypeCheck","Output":Checked.stdout + Checked.stderr}
                 if Case in ('database-expiry','database-commit-expiry'):
                     Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+1500
+                    (Project/'profile.json').write_text(json.dumps(Profile))
+                elif Options.Published:
+                    Profile['ExpiresAtUtcMilliseconds']=int(time.time()*1000)+(25000 if Case=='published-duration' else 23000)
                     (Project/'profile.json').write_text(json.dumps(Profile))
                 Process = subprocess.Popen([str(Host), "--project", str(Project / "lui.json"), "--service", "--grant", "network.server", "--workstation-profile", str(Project / "profile.json"), "--timeout-ms", "12000", "--diagnostics", "development",*Flags], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 Lines, Ready, DatabaseObserved = [], threading.Event(), threading.Event()
@@ -297,6 +333,12 @@ def Main():
                 Reader.start()
                 Body, Status = b"", None
                 try:
+                    if StartupError:
+                        Exit=Process.wait(timeout=5);Reader.join(timeout=2);Output=''.join(Lines)
+                        Code='RuntimeFailed' if Case in ('published-listen','published-vm') else 'InvalidPostgreSQLProfile' if Case in ('published-pg','published-audit') else 'InvalidWorkstationProfile'
+                        assert Exit==1 and not Ready.is_set() and Code in Output and 'NativeResources=0' in Output,(Case,Exit,Output)
+                        Report['Cases'].append({'Name':Case,'Exit':Exit,'ExpectedRejection':Code,'Ready':False,'HttpRequests':0,'NativeResources':0})
+                        continue
                     if Options.ExpectInitializationEffect:
                         Exit=Process.wait(timeout=5);Reader.join(timeout=2)
                         Output=''.join(Lines)
@@ -325,9 +367,12 @@ def Main():
                         Monitor=threading.Thread(target=ObserveDatabase);Monitor.start()
                     Client = ssl.create_default_context(cafile=str(Folder / "ca.pem"))
                     Client.load_cert_chain(Folder / ("other.pem" if Case == "device" else "device.pem"), Folder / ("other.key" if Case == "device" else "device.key"))
-                    Connection = http.client.HTTPSConnection("localhost", Port, timeout=5, context=Client)
+                    Connection = http.client.HTTPSConnection(ConnectAddress if Options.Published else 'localhost', Port, timeout=5, context=Client)
                     try:
-                        Connection.request("POST" if Case == "note" else "GET", "/note" if Case == "note" else "/entries", headers={"Authorization": "Bearer " + Wire})
+                        Headers={"Authorization":"Bearer "+Wire}
+                        if Case in ('close-header','duplicate-close'):Headers['Connection']='close'
+                        Path='/note' if Case=='note' else '/operation' if Case=='operation' else '/receipt' if Case=='receipt' else '/entries'
+                        Connection.request("POST" if Case == "note" else "GET",Path,headers=Headers)
                         Response = Connection.getresponse()
                         Status, Body = Response.status, Response.read()
                     except (http.client.RemoteDisconnected, ConnectionResetError, ssl.SSLError):

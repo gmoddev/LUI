@@ -50,6 +50,42 @@ and fresh UTC/boot-time samples. Unavailable/unsynchronized/error states deny.
 This is not proof of an authenticated operational time source. No time setting,
 clock daemon configuration or continuous theme/health polling is performed.
 
+## Published synthetic profile
+
+`SyntheticPublishedSingleWriterLinuxV1` is a separately named, bounded producer
+profile under qualification. The legacy `SyntheticSingleWriterLinuxV1` continues
+to require server loopback policy. This does not globally remove that guard.
+
+The published profile uses the same captured issuer/keys/CA/CRL/credentials,
+certificate-bound token, actual TLS exporter, kernel time-health, issuer status,
+foreground database guard, audit-provider ownership and native release path. It
+adds `PeerCertificateThumbprint`: exactly one 43-character unpadded base64url
+SHA-256 digest of the approved client's leaf certificate DER. Native code compares
+it with the existing actually verified peer certificate. It is trusted owner
+configuration, not a request header, original-IP assertion or stronger assurance.
+
+Required existing network policy is ClientLoopbackOnly=true,
+ServerLoopbackOnly=false, and one nonzero ServerPortMin=ServerPortMax. The HTTP
+listener must use explicit IPv4 `Address="0.0.0.0"` on that captured port, TLS,
+one connection and at most 64 KiB request/reply bodies. At binding, the existing
+VM budget must be positive and no greater than 64 MiB/100 million interrupts.
+Global profile expiry must be future and no more than 24 seconds from actual
+native installation time; session maximum remains 30 seconds and issuer-status
+freshness remains 100 ms. This is a bounded test profile, not sustained deployment.
+
+Captured routes must be exactly GET `/entries`, GET `/operation`, POST `/note`
+and GET `/receipt`. The numeric native control address and both captured
+PostgreSQL provider addresses must remain loopback in the server namespace.
+The PostgreSQL address check runs before provider registration/network work;
+it changes no SQL, public ABI/wire protocol or credential-selection API.
+
+For the intended Docker Desktop consumer, layer-4 publishing is separately bound
+to HOSTPC 10.253.3.2:52483 with the temporary external rule restricted to client
+10.253.3.1. TLS remains end-to-end to the actual client certificate. Native socket
+addresses may be Docker NAT/proxy addresses and are never relabeled as the original
+fiber peer. Host publish/firewall/image facts require the consumer's actual
+physical qualification; namespace-socket producer tests are not a substitute.
+
 ## Authority, database and transport ordering
 
 The opaque native authority gate implements the reviewed single-authoritative-

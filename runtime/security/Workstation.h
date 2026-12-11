@@ -22,4 +22,5 @@ bool Admit(const std::shared_ptr<Context>& Value,const std::shared_ptr<Output>& 
 void Retire(const std::shared_ptr<Context>& Value);
 void Stop(LuiRuntime* Runtime);
 bool AllowRoute(LuiRuntime* Runtime,const std::string& Method,const std::string& Path);
+bool AllowListener(LuiRuntime* Runtime,const std::string& Address,const std::string& Family,unsigned Port);
 }

@@ -508,6 +508,7 @@ void Install(LuiRuntime* Runtime,const std::string& File,std::shared_ptr<Request
         if(PQlibVersion()<170000 || !PQisthreadsafe()) throw std::runtime_error("PostgreSQLUnavailable");
         if(ServiceName.empty() || ServiceName.size()>64 || !std::all_of(ServiceName.begin(),ServiceName.end(),[](unsigned char C){return (C>='a'&&C<='z') || (C>='A'&&C<='Z') || (C>='0'&&C<='9') || C=='_';}))throw std::runtime_error("InvalidPostgreSQLProfile");
         auto Owner=std::make_unique<Provider>();Owner->Name=ServiceName;Owner->Admission=std::move(Admission);Owner->Config=LoadProfile(File);Owner->Host.StructSize=sizeof(Owner->Host);Owner->Host.AbiVersion=2;
+        if(Owner->Admission && Owner->Admission->ValidateAddress && !Owner->Admission->ValidateAddress(Owner->Config.Address))throw std::runtime_error("InvalidPostgreSQLProfile");
         if(Owner->Config.Connections>4 || Owner->Config.Pending>32) std::fputs("{\"System\":\"LUI:PostgreSQL\",\"Code\":\"ResourceBudgetsAboveInitialProfile\"}\n",stderr);
         if(!Owner->Config.IdleTransactionTimeoutMs) std::fputs("{\"System\":\"LUI:PostgreSQL\",\"Code\":\"IdleTransactionTimeoutDisabled\"}\n",stderr);
         const LuiNativeServiceV2 Service{sizeof(Service),2,Owner->Name.c_str(),Methods,7,2,LUI_CAPABILITY_HOST_SERVICES,1,0};

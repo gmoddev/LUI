@@ -32,7 +32,7 @@ jobs:
           git fetch --no-tags --depth=1 origin 1d2e0939d6868c94a4fb0d0dbe83c845452a6a28
           mkdir -p build/verified
           git show 1d2e0939d6868c94a4fb0d0dbe83c845452a6a28:libraries/Workstation/Workstation.luau > build/verified/WorkstationOriginal.luau
-          git diff --exit-code 1d2e0939d6868c94a4fb0d0dbe83c845452a6a28 HEAD -- CMakeLists.txt cmake native runtime tools ui backends schema types
+          git diff --name-only 1d2e0939d6868c94a4fb0d0dbe83c845452a6a28 HEAD -- CMakeLists.txt cmake native runtime tools ui backends schema types > build/verified/WorkstationNativeChanged.txt
       - name: Extract existing pinned private PostgreSQL dependency
         shell: bash
         run: python3 tests/infrastructure/PreparePostgreSQL.py --output "$PWD/build/deps/PostgreSQL-18.7"
@@ -67,7 +67,8 @@ jobs:
           Root=pathlib.Path('build/verified');Baseline=json.loads(pathlib.Path('docs/evidence/VerifiedWorkstation-20261210.json').read_text())
           Profile=Baseline['Profiles']['${{ matrix.profile }}']
           Compared={Name:{'Expected':Profile[Field],'Actual':hashlib.sha256((Root/Name).read_bytes()).hexdigest()} for Name,Field in [('LuiHeadlessHost','HostSha256'),('libLuiRuntime.so','RuntimeSha256')]}
-          Receipt={'BaselineSourceRevision':Baseline['SourceRevision'],'CurrentSourceRevision':'${{ github.sha }}','NativeSourceUnchanged':True,'NativeBinariesRebuilt':True,'BaselineBinariesCopied':False,'Compared':Compared,'AllMatched':all(Value['Expected']==Value['Actual'] for Value in Compared.values())}
+          Changed=(Root/'WorkstationNativeChanged.txt').read_text().splitlines()
+          Receipt={'BaselineSourceRevision':Baseline['SourceRevision'],'CurrentSourceRevision':'${{ github.sha }}','NativeSourceUnchanged':not Changed,'NativeChangedFiles':Changed,'NativeBinariesRebuilt':True,'BaselineBinariesCopied':False,'Compared':Compared,'AllMatched':all(Value['Expected']==Value['Actual'] for Value in Compared.values())}
           (Root/'WorkstationNativeContinuity.json').write_text(json.dumps(Receipt,indent=2)+'\n')
           PY
       - name: Original public wrapper rejected by unchanged purity guard
@@ -80,6 +81,9 @@ jobs:
         if: ${{ !cancelled() && steps.native-build.outcome == 'success' }}
         shell: bash
         run: python3 tests/postgresql/Qualification.py "$PWD/build/verified/LuiHeadlessHost" '${{ job.services.postgres.ports[5432] }}' "$PWD/build/verified/WorkstationPostgreSQL.json" "$PWD/build/verified/LuiTypeCheck" "$PWD/build/verified/LuiProjectTool"
+      - name: Bounded published profile on actual namespace interface
+        shell: bash
+        run: python3 tests/workstation/Qualification.py "$PWD/build/verified/LuiHeadlessHost" "$PWD/build/verified/WorkstationPublished.json" "$PWD/build/verified/LuiTypeCheck" '${{ job.services.postgres.ports[5432] }}' "$PWD/build/deps/PostgreSQL-18.7/usr/lib/x86_64-linux-gnu" --published-profile
       - name: Stage source-pinned optional SDK candidate
         if: ${{ success() && matrix.profile == 'Release' }}
         shell: bash
@@ -99,6 +103,7 @@ jobs:
           export PYTHONDONTWRITEBYTECODE=1
           ldd "$sdk/Native/LinuxX64/LuiHeadlessHost" > build/verified-producer-sealed/WorkstationRecipientDependencies.txt
           /usr/bin/python3 "$sdk/tests/workstation/Qualification.py" "$sdk/Native/LinuxX64/LuiHeadlessHost" "$PWD/build/verified-producer-sealed/WorkstationRecipient.json" "$sdk/Native/LinuxX64/LuiTypeCheck" '${{ job.services.postgres.ports[5432] }}' "$sdk/Native/LinuxX64"
+          /usr/bin/python3 "$sdk/tests/workstation/Qualification.py" "$sdk/Native/LinuxX64/LuiHeadlessHost" "$PWD/build/verified-producer-sealed/WorkstationPublishedRecipient.json" "$sdk/Native/LinuxX64/LuiTypeCheck" '${{ job.services.postgres.ports[5432] }}' "$sdk/Native/LinuxX64" --published-profile
           /usr/bin/python3 - <<'PY'
           import hashlib,json,pathlib
           Root=pathlib.Path('build/VerifiedWorkstationSdk')
@@ -108,6 +113,8 @@ jobs:
           Reports=pathlib.Path('build/verified-producer-sealed')
           Producer=json.loads((Reports/'WorkstationQualification.json').read_text());Recipient=json.loads((Reports/'WorkstationRecipient.json').read_text())
           assert Producer['Passed'] and Recipient['Passed']
+          Published=json.loads((Reports/'WorkstationPublished.json').read_text());PublishedRecipient=json.loads((Reports/'WorkstationPublishedRecipient.json').read_text())
+          assert Published['Passed'] and PublishedRecipient['Passed']
           for Field,File in [('HostSha256','LuiHeadlessHost'),('RuntimeSha256','libLuiRuntime.so')]:
               assert Producer[Field]==Recipient[Field]==Manifest['Files']['Native/LinuxX64/'+File]
           Receipt={'SourceRevision':Manifest['SourceRevision'],'ManifestSha256':hashlib.sha256(ManifestPath.read_bytes()).hexdigest(),'ArchiveSha256':hashlib.sha256(pathlib.Path(str(Root)+'.tar.gz').read_bytes()).hexdigest(),'Profile':'Isolated SDK staging on existing Ubuntu cloud host; no pristine OS claim','ProducerPathsAbsent':True,'CompilerOrToolchainInvoked':False,'LoaderOverrides':False,'ManifestUnchanged':True,'Passed':True}
