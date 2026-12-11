@@ -18,6 +18,9 @@ now covers actual producer, guarded database and native byte-admission paths.
 The [public-wrapper supplement](WORKSTATION-WRAPPER-QUALIFICATION.md) closes the
 later CAD-discovered import-purity defect with actual public-module execution.
 CAD consumer admission and real deployment producers remain independent gates.
+The [published-profile successor](PUBLISHED-WORKSTATION-QUALIFICATION.md) fixes
+the later closing-response serial defect and qualifies a separately bounded
+non-loopback producer; physical consumer evidence remains independent.
 It does not reuse the desktop ID token as an API bearer or change frozen V7.
 
 ## Requirements and existing capabilities

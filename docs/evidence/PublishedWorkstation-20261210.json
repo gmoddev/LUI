@@ -1,0 +1,1067 @@
+{
+  "SchemaVersion": 1,
+  "Status": "Scoped producer qualification passed; physical consumer admission/execution remains separate",
+  "SourceRevision": "08db766f9cc68afdb2a807bcd23c0763df92e2ea",
+  "NativeImplementationSource": "1ed84b111ecb665cf0ced5e59b774a289d9badf3",
+  "Run": 48709620309,
+  "RunUrl": "https://github.com/gmoddev/LUI/actions/runs/48709620309",
+  "Scope": [
+    "Unconditional accepted-request serial increment before close-condition evaluation; duplicate/late protection and100request cap retained.",
+    "Separately named SyntheticPublishedSingleWriterLinuxV1; legacy loopback default retained."
+  ],
+  "Sdk": {
+    "Archive": "VerifiedWorkstation-Release/build/VerifiedWorkstationSdk.tar.gz",
+    "ArchiveSha256": "83bad22a46d115d2e5409fb254ec6a130eacd1c8546ce9afb1ce698ae37ac158",
+    "ArchiveBytes": 6067959,
+    "ManifestSha256": "9a516d5a3fdf6d400b92de673ad9f6eb4d8f7d1c609d28e7f170c047e9bdb731",
+    "DeclaredFiles": 74,
+    "RegularFilesIncludingManifest": 75,
+    "ExactMemberClosureAndHashesVerified": true,
+    "NativeFiles": {
+      "Native/LinuxX64/LuiHeadlessHost": "80346e5700004e118c9825e3582815f2e6187f5341a68793fa2ba8a44807a4d7",
+      "Native/LinuxX64/LuiProjectTool": "67cc3f350969b6306358f2c2ea340d940a2ae8ea491dbce40e524ac2d2b71f56",
+      "Native/LinuxX64/LuiTypeCheck": "7319b4dbf58692879a0e62d891856c90217a2d24bb5b78c52334b5a983f4289a",
+      "Native/LinuxX64/libLuiRuntime.so": "b799d6fb317440637705682fc4263ca7392cca2cb2beea2da6fcecd975fb340f",
+      "Native/LinuxX64/libpq.so.5": "c223559f65f0b94f5d16740a3ff567041bd98fc8e61291513fa4833166644eac"
+    }
+  },
+  "Profiles": {
+    "Release": {
+      "NativeTestProcesses": 12,
+      "Failed": 0,
+      "Skipped": 0,
+      "PublicPostgreSQLCases": 16,
+      "StrictDeclarationsExit": 0,
+      "LegacyCases": [
+        {
+          "Name": "normal",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "note",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "close-header",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate-close",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "missing-release",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 2,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "signature",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "issuer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "audience",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "device",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "unavailable",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "authority",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "rollback",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "queue",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database-revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 18,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-cancel",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-commit-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 20,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        }
+      ],
+      "PublishedCases": [
+        {
+          "Name": "normal",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "note",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "close-header",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate-close",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "missing-release",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 2,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "signature",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "issuer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "audience",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "device",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "unavailable",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "authority",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "rollback",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "queue",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database-revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 18,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-cancel",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-commit-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 20,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "operation",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "receipt",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "published-peer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "published-policy",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-duration",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-routes",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-listen",
+          "Exit": 1,
+          "ExpectedRejection": "RuntimeFailed",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": 0,
+          "NativeResourceEvidence": "Reported"
+        },
+        {
+          "Name": "published-vm",
+          "Exit": 1,
+          "ExpectedRejection": "RuntimeFailed",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": 0,
+          "NativeResourceEvidence": "Reported"
+        },
+        {
+          "Name": "published-control",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "legacy-published-policy",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-pg",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidPostgreSQLProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-audit",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidPostgreSQLProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        }
+      ],
+      "ActualNamespaceAddress": "10.0.130.197",
+      "ResourceCountersUnavailableBeforeEntry": [
+        "published-policy",
+        "published-duration",
+        "published-routes",
+        "published-control",
+        "legacy-published-policy",
+        "published-pg",
+        "published-audit"
+      ],
+      "Reports": {
+        "WorkstationRegressions.xml": "558ba391e985bd53a83433bd25185f02b87f0c7d6be26243031fe688ad1eee62",
+        "WorkstationQualification.json": "2eea8ae9d37f243d442a60dd3e149c31459bebd91955aebb0f8e93f8832e13c8",
+        "WorkstationPublished.json": "68ad7c626070be1c39e365f200e7d3d653f8bc08c7c819472a4519e5cb888940",
+        "WorkstationPostgreSQL.json": "bfea1a3baf77f8779b0568d24be6cb09462e7717e5f500a3c8f1f7fd4931b9be",
+        "WorkstationWrapperRed.json": "ccd122955932c5e2b611845035d84ea0df50f9617dfcd573f073b5f363b3ec3c",
+        "WorkstationNativeContinuity.json": "ab0af67fa8786cc4a402472183a01ec0b79f9b9552338dbb46259dbf8919f580",
+        "WorkstationNativeChanged.txt": "df17110d475c538af863b9875d67a27dce43d2e714f797c10dd9748e840e3c20",
+        "WorkstationEnvironment.txt": "3012492f3d3371d1ffb2c8a76f477c6a05afc0341d12a03b47cafdec8fb0198f",
+        "WorkstationDependencies.txt": "881aef296f736554a37deb0f415154c52bce850488455b5709e65e4973812f99",
+        "WorkstationSource.txt": "e94c4b6f87b038d2d5850eac38d44a0bb504cd1003b3a191cd3eaa5bc99dc870",
+        "WorkstationSourceSha256.txt": "76486aa622d66ac77f5f0b8cb73bdc090d2b1d5c40ee037d03451659ffb2167a",
+        "Testing/Temporary/LastTest.log": "21a803439dafcdf315cd426eac176ac6addf8c73600dda5f5b9a08808e9df799",
+        "WorkstationSdk.json": "3027252e446d726018b2e807c7e26fb3d04539f741b152d5476eff73405c4a31",
+        "WorkstationRecipient.json": "2eea8ae9d37f243d442a60dd3e149c31459bebd91955aebb0f8e93f8832e13c8",
+        "WorkstationPublishedRecipient.json": "68ad7c626070be1c39e365f200e7d3d653f8bc08c7c819472a4519e5cb888940",
+        "WorkstationRecipientPin.json": "7dd41b159ef67188427138ce4be665fe79657c0ab9fa8994069d42671043a377",
+        "WorkstationRecipientDependencies.txt": "19a228f47918fbe27c9980d265d354398b7dbeba920eb56e9fd9d78fba0dcd87"
+      },
+      "HostSha256": "80346e5700004e118c9825e3582815f2e6187f5341a68793fa2ba8a44807a4d7",
+      "RuntimeSha256": "b799d6fb317440637705682fc4263ca7392cca2cb2beea2da6fcecd975fb340f"
+    },
+    "Sanitized": {
+      "NativeTestProcesses": 12,
+      "Failed": 0,
+      "Skipped": 0,
+      "PublicPostgreSQLCases": 16,
+      "StrictDeclarationsExit": 0,
+      "LegacyCases": [
+        {
+          "Name": "normal",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "note",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "close-header",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate-close",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "missing-release",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 2,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "signature",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "issuer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "audience",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "device",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "unavailable",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "authority",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "rollback",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "queue",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database-revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 17,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-cancel",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-commit-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 19,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        }
+      ],
+      "PublishedCases": [
+        {
+          "Name": "normal",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "note",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "close-header",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "duplicate-close",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "missing-release",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 2,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "signature",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "issuer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "audience",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "device",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "unavailable",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "authority",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "rollback",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "queue",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "database-revoked",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 17,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-cancel",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 5,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "database-commit-expiry",
+          "Exit": 0,
+          "ProtectedOutput": false,
+          "ControlQueries": 19,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": true
+        },
+        {
+          "Name": "operation",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "receipt",
+          "Exit": 0,
+          "ProtectedOutput": true,
+          "ControlQueries": 3,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "published-peer",
+          "Exit": 130,
+          "ProtectedOutput": false,
+          "ControlQueries": 0,
+          "NativeResources": 0,
+          "ConfirmedDatabaseWait": false
+        },
+        {
+          "Name": "published-policy",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-duration",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-routes",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-listen",
+          "Exit": 1,
+          "ExpectedRejection": "RuntimeFailed",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": 0,
+          "NativeResourceEvidence": "Reported"
+        },
+        {
+          "Name": "published-vm",
+          "Exit": 1,
+          "ExpectedRejection": "RuntimeFailed",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": 0,
+          "NativeResourceEvidence": "Reported"
+        },
+        {
+          "Name": "published-control",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "legacy-published-policy",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidWorkstationProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-pg",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidPostgreSQLProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        },
+        {
+          "Name": "published-audit",
+          "Exit": 1,
+          "ExpectedRejection": "InvalidPostgreSQLProfile",
+          "Ready": false,
+          "HttpRequests": 0,
+          "NativeResources": null,
+          "NativeResourceEvidence": "Pre-entry configuration rejection does not emit a resource counter; process exited before application/network work"
+        }
+      ],
+      "ActualNamespaceAddress": "10.1.0.80",
+      "ResourceCountersUnavailableBeforeEntry": [
+        "published-policy",
+        "published-duration",
+        "published-routes",
+        "published-control",
+        "legacy-published-policy",
+        "published-pg",
+        "published-audit"
+      ],
+      "Reports": {
+        "WorkstationRegressions.xml": "4037a8efadbc04cbccb7a07b253ec9a24a35cb9ea022216f14145d8e9946f1b9",
+        "WorkstationQualification.json": "ee18d00f90b0f8d9b9f8f14a8cd90fe4c8a7ea6a24509909da04ff2a2fe21a2b",
+        "WorkstationPublished.json": "d7be0967a3c05e36b4bd08f6f424180216c8b110527f93436d438b22d8e1d634",
+        "WorkstationPostgreSQL.json": "0ebc8e1774b390416957590623ba1e174dcbb1cce171bb2e24896beab7034f4f",
+        "WorkstationWrapperRed.json": "a16f2c9208138e51160caed8487e51efbb25c8f93470048c9d57eaaaf33eecac",
+        "WorkstationNativeContinuity.json": "6e03a8fa906b74e04a3eebfe03c283c395a02a2d703b96ccc680a25e7ae84877",
+        "WorkstationNativeChanged.txt": "df17110d475c538af863b9875d67a27dce43d2e714f797c10dd9748e840e3c20",
+        "WorkstationEnvironment.txt": "b62a43faa44ff5d974432f971fd7213fec0ffa4c4637753af9aff482447a8da0",
+        "WorkstationDependencies.txt": "69fa921a8a159b8779ba8f63b67b2327e6654402b73de3022767063e40f7257f",
+        "WorkstationSource.txt": "e94c4b6f87b038d2d5850eac38d44a0bb504cd1003b3a191cd3eaa5bc99dc870",
+        "WorkstationSourceSha256.txt": "76486aa622d66ac77f5f0b8cb73bdc090d2b1d5c40ee037d03451659ffb2167a",
+        "Testing/Temporary/LastTest.log": "37cac6da43f34b22ced12aad4a0b93d67e119e30dd980fb745a404e96ff0043b"
+      },
+      "HostSha256": "9fe926ba8a6a913dc6c1e1dcfb13c00fba15e841f0e005a02f12f1b93a51d956",
+      "RuntimeSha256": "210355cdd96fb2a4ca6a8631a75b45192076817c015edd08dc81017bf31968fd"
+    }
+  },
+  "Recipients": {
+    "WorkstationRecipient.json": {
+      "Passed": true,
+      "Cases": 21,
+      "PublicWrapperRequired": true,
+      "Profile": "SyntheticSingleWriterLinuxV1"
+    },
+    "WorkstationPublishedRecipient.json": {
+      "Passed": true,
+      "Cases": 33,
+      "PublicWrapperRequired": true,
+      "Profile": "SyntheticPublishedSingleWriterLinuxV1"
+    }
+  },
+  "RecipientPin": {
+    "SourceRevision": "08db766f9cc68afdb2a807bcd23c0763df92e2ea",
+    "ManifestSha256": "9a516d5a3fdf6d400b92de673ad9f6eb4d8f7d1c609d28e7f170c047e9bdb731",
+    "ArchiveSha256": "83bad22a46d115d2e5409fb254ec6a130eacd1c8546ce9afb1ce698ae37ac158",
+    "Profile": "Isolated SDK staging on existing Ubuntu cloud host; no pristine OS claim",
+    "ProducerPathsAbsent": true,
+    "CompilerOrToolchainInvoked": false,
+    "LoaderOverrides": false,
+    "ManifestUnchanged": true,
+    "Passed": true
+  },
+  "PublishedContract": {
+    "Name": "SyntheticPublishedSingleWriterLinuxV1",
+    "Listener": "Explicit IPv4 0.0.0.0 on existing exact nonzero ServerPortMin==ServerPortMax",
+    "PeerCertificateThumbprint": "One trusted-owner43character unpadded base64url SHA256(leaf DER), compared to actually verified TLS peer; existing cnf/exporter checks retained",
+    "Routes": [
+      "GET /entries",
+      "GET /operation",
+      "POST /note",
+      "GET /receipt"
+    ],
+    "MaximumGlobalValidityMilliseconds": 24000,
+    "SessionMaximumMilliseconds": 30000,
+    "IssuerFreshnessMilliseconds": 100,
+    "HttpConnections": 1,
+    "MaximumBodyBytes": 65536,
+    "MaximumVmBytes": 67108864,
+    "MaximumVmInterrupts": 100000000,
+    "NamespaceEndpoints": "Native issuer-control and both PostgreSQL provider addresses must be numeric loopback",
+    "TrustBoundary": "TLS end-to-end; socket namespace/NAT address is not original fiber identity. External exact publish/firewall facts belong to physical consumer qualification."
+  },
+  "FailedAttemptsRetained": [
+    {
+      "Run": 48707083062,
+      "ArtifactFile": "WorkstationPublished.json",
+      "Sha256": "55d41a0532883b3c0039bec85dceae3a58da5bc80869ecd3a8d01b5c78f3c1b7",
+      "Disposition": "Failed and retained",
+      "Finding": "Expected pre-entry invalid profile rejected; obsolete fixture expected an unavailable resource counter."
+    },
+    {
+      "Run": 48707886318,
+      "ArtifactFile": "WorkstationRegressions.xml",
+      "Sha256": "3037cdd60c278e8fbd9317bd8a2d2f2c4aca8a774e48425cb47b1cbd021c585f",
+      "Disposition": "Failed and retained",
+      "Finding": "Existing overload test saw its expected admission reset during connect/send, outside its old catch."
+    },
+    {
+      "Run": 48708779029,
+      "ArtifactFile": "WorkstationPublished.json",
+      "Sha256": "fb833786c949fcce871a58e8919f393ea8479339e548d8be3e52154a84ed3b94",
+      "Disposition": "Failed and retained",
+      "Finding": "Pre-Ready Modules LoadFailed after four published cases; retained and unattributed. Fixture subsequently reserved the same wildcard bind surface and added fixed bind markers; no native fix was attributed to this failure."
+    }
+  ],
+  "CounterLimitation": "Seven expected pre-entry config rejections per published cohort do not emit native resource counters; explicitlynull. All emitted counters are0, all such rejections have noReady/HTTP and process exit1; sanitizer errors are not accepted as expected rejection.",
+  "Preservation": [
+    "V7 and original23975fa SDK artifacts/evidence unchanged.",
+    "Existing mTLS/certificate-bound token/time-health/revocation/foreground DB/audit/release mechanisms retained; no new IdP/security/coordination stack.",
+    "No physical worker admission, CAD checkout edit, machine-wide change or release by this producer campaign.",
+    "M-02 Provisional, presentation and historical latency findings unchanged."
+  ],
+  "Next": "Independent exact-source/package/profile review by CAD owner, then normal worker admission for the existing bounded physical fiber journey; not physical qualification from namespace tests."
+}

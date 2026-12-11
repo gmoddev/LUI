@@ -1,5 +1,8 @@
 # Verified workstation scoped qualification
 
+Latest bounded producer: [closing responses and published profile](PUBLISHED-WORKSTATION-QUALIFICATION.md),
+source `08db766`. The following earlier receipts remain historical scoped evidence.
+
 Frozen V7 and the original `32a60c9` access-token component remain independent.
 The corrected public-wrapper SDK at `23975fa16cd0d0ab1d27651403595cfc6cb90025`
 passes its declared synthetic profile; its exact package and public consumed-path
