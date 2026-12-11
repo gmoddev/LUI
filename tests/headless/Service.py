@@ -154,8 +154,10 @@ Server:Start(); S:Ready()"""
                 Connections.append(Connection)
             Excess = http.client.HTTPConnection("127.0.0.1", Port, timeout=4)
             try:
-                Excess.request("GET", "/")
                 try:
+                    # Immediate admission RST can surface at connect/send or
+                    # response read; either rejects this over-budget socket.
+                    Excess.request("GET", "/")
                     Excess.getresponse(); raise AssertionError("over-budget connection admitted")
                 except (ConnectionError, http.client.RemoteDisconnected):
                     pass
