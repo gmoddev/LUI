@@ -1,0 +1,16 @@
+[package]
+name = "lui-setup"
+version = "0.1.0-preview.6"
+edition = "2024"
+publish = false
+
+[dependencies.windows-sys]
+version = "=0.61.2"
+features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_SystemInformation", "Win32_UI_Controls", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

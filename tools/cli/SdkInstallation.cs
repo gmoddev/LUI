@@ -14,6 +14,7 @@ internal sealed class SdkInstallation
     internal string Digest { get; }
     internal Dictionary<string, string> Components { get; } = new(StringComparer.Ordinal);
     private readonly Dictionary<string,string> ExampleInventory = new(StringComparer.Ordinal);
+    private readonly bool HasDirect2D;
     private static readonly string[] Names = ["Cli", "Checker", "Definitions", "Runtime", "PreviewHost", "NativeHost", "ProjectTool"];
 
     private SdkInstallation(string DirectoryPath)
@@ -44,6 +45,7 @@ internal sealed class SdkInstallation
             if(File.Name.StartsWith("Examples/",StringComparison.Ordinal)) ExampleInventory.Add(File.Name,Expected);
         }
         JsonElement Parts = Data.GetProperty("Components");
+        HasDirect2D = Inventory.ContainsKey("Cli/Lui.Direct2D.Native.exe") && Inventory.ContainsKey("Cli/LuiDirect2D.dll");
         string[] ComponentNames = Version is "0.1.0-preview.1" or "0.1.0-preview.2" or "0.1.0-preview.2b" ? Names : [..Names, "HeadlessHost"];
         Fields(Parts, ComponentNames);
         foreach (string Name in ComponentNames)
@@ -101,7 +103,19 @@ internal sealed class SdkInstallation
                 if (!Components.ContainsKey("HeadlessHost")) throw Invalid("HeadlessUnavailable: select a candidate SDK with a headless host");
                 Component("--host", "HeadlessHost");
             }
-            else if (!(Command == "build" && Options.GetValueOrDefault("--format") == "lpac")) Component("--host", "NativeHost");
+            else if (!(Command == "build" && Options.GetValueOrDefault("--format") == "lpac"))
+            {
+                if (!Options.Remove("--backend", out var Backend)) Component("--host", "NativeHost");
+                else {
+                    if (!OperatingSystem.IsWindows() || Options.ContainsKey("--host") || Options.GetValueOrDefault("--mode") != "project")
+                        throw Invalid("BackendRequiresWindowsProject");
+                    if (Backend == "direct2d" && HasDirect2D)
+                        Options["--host"] = GetPath("Cli/Lui.Direct2D.Native.exe");
+                    else if (Backend == "winui" && Path.GetFileName(Components["NativeHost"]) == "Lui.WinUI.exe")
+                        Component("--host", "NativeHost");
+                    else throw Invalid("BackendUnavailable: select direct2d or install the WinUI profile");
+                }
+            }
         }
         if (Command == "preview") { Component("--host", "PreviewHost"); Component("--runtime", "Runtime"); }
         if (Command is "stage" or "verify" or "inspect" or "sign" ||

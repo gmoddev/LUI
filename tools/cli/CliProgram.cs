@@ -40,7 +40,8 @@ internal static class CliProgram
                     "  lui sign <app.lpac> --key <private.pem> --output <new app.lpac.sig>\n" +
                     "  lui inspect <app.lpac> | lui verify <app.lpac> --signature <app.lpac.sig> --publisher-key <trusted.pem>\n" +
                     "  lui run <app.lpac> --mode headless|project --signature <app.lpac.sig> --publisher-key <trusted.pem>\n" +
-                    "  lui run [manifest v2] --mode project --host <WinUI or GTK host directory or executable> [--allow-native true]\n" +
+                    "  lui run [manifest v2] --mode project --host <desktop host directory or executable> [--allow-native true]\n" +
+                    "  lui run|build [manifest v2] --sdk <Windows SDK> [--backend direct2d|winui]\n" +
                     "  lui run [manifest v2] --mode headless [--grant network.client,network.server] [--http-origin <origin>|--http-public-only true] [--trusted-ffi true [--trusted-ffi-workers true]] [--stdio true [-- application arguments]]\n" +
                     "  lui preview [manifest v2] --mode project --host <preview host dll or exe> --runtime <library>\n" +
                     "  lui build [manifest v2] --mode headless --sdk <candidate SDK> --output <new directory>\n" +
@@ -248,6 +249,8 @@ internal static class CliProgram
                     if(OperatingSystem.IsLinux() && Options.GetValueOrDefault("--mode")!="project" && !HeadlessBuild)
                         throw new InvalidDataException("[LUI:CLI] Linux launch requires --mode project");
                     string Host = ResolveHost(Required(Options, "--host"));
+                    if (PackageBuilder.IsDirect2D(Host) && (Compiled || Options.GetValueOrDefault("--mode") != "project"))
+                        throw new ArgumentException("Direct2D requires a source project. Use the WinUI SDK for compiled desktop packages.");
                     if(Options.GetValueOrDefault("--mode")=="project") {
                         ProcessStartInfo Start=new(Host){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(Path.GetFullPath(Position??"lui.json"))!};
                         Start.ArgumentList.Add(Compiled ? "--package" : "--project"); Start.ArgumentList.Add(Path.GetFullPath(Position??"lui.json"));
@@ -299,6 +302,8 @@ internal static class CliProgram
                     if(Compiled) {
                         if(Options.GetValueOrDefault("--mode") is not ("project" or "headless")) throw new ArgumentException("Compiled distribution requires --mode project or headless");
                         string CompiledHost=HeadlessBuild?Path.GetFullPath(Required(Options,"--host")):ResolveHost(Required(Options,"--host"));
+                        if (PackageBuilder.IsDirect2D(CompiledHost))
+                            throw new ArgumentException("Use the WinUI SDK to distribute a compiled desktop package.");
                         string HostRoot=Path.GetDirectoryName(CompiledHost)!;
                         if(OperatingSystem.IsLinux()) {
                             if(Path.GetFileName(HostRoot)!="bin") throw new InvalidDataException("[LUI:Package] InstalledHostRequired");
@@ -318,7 +323,8 @@ internal static class CliProgram
                             if(Path.GetFileName(ProjectHostDirectory)!="bin") throw new InvalidDataException("[LUI:Package] InstalledHostRequired");
                             ProjectHostDirectory=Path.GetDirectoryName(ProjectHostDirectory)!;
                         }
-                        PackageBuilder.StageProject(ManifestPath,ProjectHostDirectory,Required(Options,"--output"),Tool,HeadlessBuild); return 0;
+                        PackageBuilder.StageProject(ManifestPath,ProjectHostDirectory,Required(Options,"--output"),Tool,HeadlessBuild,
+                            Direct2D: PackageBuilder.IsDirect2D(ProjectHost)); return 0;
                     }
                     AppManifest Manifest = AppManifest.Load(ManifestPath);
                     string Host = ResolveHost(Required(Options, "--host"));
@@ -665,9 +671,9 @@ internal static class CliProgram
             return Host;
         }
         if (Directory.Exists(Host)) Host = Path.Combine(Host, "Lui.WinUI.exe");
-        if (!Path.GetFileName(Host).Equals("Lui.WinUI.exe", StringComparison.OrdinalIgnoreCase) ||
+        if ((!Path.GetFileName(Host).Equals("Lui.WinUI.exe", StringComparison.OrdinalIgnoreCase) && !PackageBuilder.IsDirect2D(Host)) ||
             !File.Exists(Host) || !File.Exists(Path.Combine(Path.GetDirectoryName(Host)!, "LuiRuntime.dll")))
-            throw new FileNotFoundException("WinUI host with LuiRuntime.dll was not found", Host);
+            throw new FileNotFoundException("Windows desktop host with LuiRuntime.dll was not found", Host);
         return Host;
     }
 
