@@ -1,6 +1,6 @@
 [package]
 name = "lui-setup"
-version = "0.1.0-preview.6"
+version = "0.1.0-preview.6b"
 edition = "2024"
 publish = false
 

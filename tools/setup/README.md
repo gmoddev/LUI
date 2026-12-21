@@ -1,6 +1,8 @@
-# LUI Setup for Windows x64
+# LUI Setup Preview.6b for Windows x64
 
-Run `LUI-Setup-Preview.6-x64.exe` and choose an edition. Setup suggests a versioned folder inside `%LOCALAPPDATA%\LUI\SDKs`. Change the parent directory with **Change folder** or start the wizard with `--directory <parent>`. The wizard asks before installing. Existing directories are preserved.
+Preview.6b is a Windows installer update for the Preview.6 SDK. [Download the installer](https://github.com/gmoddev/LUI/releases/download/sdk-v0.1.0-preview.6b/LUI-Setup-Preview.6b-x64.exe) and choose one edition. The compact archives come from Preview.6b. Portable uses the existing Preview.6 ZIP. All three SDK folders retain their Preview.6 names.
+
+Run `LUI-Setup-Preview.6b-x64.exe`. Setup suggests a versioned folder inside `%LOCALAPPDATA%\LUI\SDKs`. Change the parent directory with **Change folder** or start the wizard with `--directory <parent>`. The wizard asks before installing. Existing directories are preserved.
 
 | Edition | ZIP | Installed | Runtime requirements |
 | --- | ---: | ---: | --- |

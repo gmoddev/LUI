@@ -39,6 +39,22 @@ fn refuses_corrupt_local_file_and_leaves_no_dest() {
 }
 
 #[test]
+fn installer_release_routes() {
+    for profile in [Direct, Shared] {
+        assert!(
+            profile
+                .url()
+                .contains("/sdk-v0.1.0-preview.6b/LUI-0.1.0-preview.6-WindowsX64-")
+        );
+    }
+    assert!(
+        Portable
+            .url()
+            .ends_with("/sdk-v0.1.0-preview.6/LUI-0.1.0-preview.6-WindowsX64.zip")
+    );
+}
+
+#[test]
 fn download_portable() {
     let Some(base) = env::var_os("LUI_SETUP_NETWORK_TEST") else {
         return;

@@ -26,7 +26,7 @@ use windows_sys::Win32::{
     UI::{Controls::*, Shell::*, WindowsAndMessaging::*},
 };
 
-const TITLE: &str = "LUI Setup  ·  Preview.6";
+const TITLE: &str = "LUI Setup  ·  Preview.6b";
 const ENGINE: &str = "https://github.com/gmoddev/gargantuan";
 const NET: &str = "https://dotnet.microsoft.com/en-us/download/dotnet/10.0";
 const WINDOWS: &str = "https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads";
@@ -267,7 +267,7 @@ fn Wizard() {
     'choose: loop {
         let profile = match Page(
             "Choose your Windows SDK",
-            "LUI Preview.6  ·  Windows x64\nEach edition includes the CLI, examples and VS Code extension.",
+            "Preview.6b setup  ·  Windows x64\nEach edition includes the Preview.6 SDK, CLI, examples and VS Code extension.",
             &[
                 (
                     110,

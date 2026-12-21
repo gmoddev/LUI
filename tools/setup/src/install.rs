@@ -32,6 +32,17 @@ pub enum Profile {
 use Profile::*;
 
 impl Profile {
+    pub fn url(self) -> String {
+        // Setup 6b shares the existing portable archive. SDK names and project pins stay at 6.
+        let release = match self {
+            Portable => "sdk-v0.1.0-preview.6",
+            Direct | Shared => "sdk-v0.1.0-preview.6b",
+        };
+        format!(
+            "https://github.com/gmoddev/LUI/releases/download/{release}/{}",
+            self.zip()
+        )
+    }
     pub fn name(self) -> &'static str {
         match self {
             Direct => "LUI-0.1.0-preview.6-WindowsX64-Direct2D",
@@ -210,10 +221,7 @@ pub fn install(
         }
         fs::copy(src, &zip).map_err(io_error)?;
     } else {
-        let url = format!(
-            "https://github.com/gmoddev/LUI/releases/download/sdk-v0.1.0-preview.6/{}",
-            profile.zip()
-        );
+        let url = profile.url();
         let mut cmd = hidden(&sys.join("curl.exe"));
         cmd.current_dir(&stage.0).args([
             "-q",
