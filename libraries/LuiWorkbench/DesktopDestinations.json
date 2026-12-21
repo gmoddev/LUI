@@ -1,0 +1,61 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopDestinations",
+      "Methods": [
+        {
+          "Name": "Available",
+          "Arguments": [
+            "string",
+            "string"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Location",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Read",
+          "Arguments": [
+            "string",
+            "string"
+          ],
+          "Returns": "string"
+        },
+        {
+          "Name": "Name",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "string"
+        },
+        {
+          "Name": "Open",
+          "Arguments": [
+            "string",
+            "boolean"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Clear",
+          "Arguments": [],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "Changed",
+          "Arguments": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "DesktopSurface",
+    "Methods": [
+      {"Name":"Configure","Arguments":["string","boolean","boolean","boolean"],"Returns":"number"},
+      {"Name":"WorkArea","Arguments":["string","number","number"],"Returns":"number"},
+      {"Name":"Activate","Arguments":["string"],"Returns":"number"}
+    ],
+    "Signals": [
+      {"Name":"ActivationChanged","Arguments":["number"]},
+      {"Name":"WorkAreaChanged","Arguments":[]}
+    ]
+  }]
+}

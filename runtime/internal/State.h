@@ -3,6 +3,7 @@
 #include "LuiRuntime.h"
 #include "LuiNativeServices.h"
 #include "LuiApplicationServices.h"
+#include "LuiNetworkResources.h"
 #include "../../native/ffi/Scoped.h"
 #include "Diagnostics.h"
 
@@ -76,8 +77,9 @@ struct KeyboardInputValue {
     bool TextEditing = false;
 };
 
-// Disposable facts normalized from validated local style properties. Keep the
-// authoritative values in StyleProperties; ancestor composition stays in layout.
+// Disposable geometry facts. Legacy normalizes local properties; new profiles
+// normalize resolved appearance and conservatively refuse unknown native opacity.
+// Authored values remain in StyleProperties; layout remains authoritative.
 struct StyleGeometryValue {
     enum Fact : unsigned char {
         Background = 1u, NoTransparency = 2u, SquareCorners = 4u,
@@ -98,6 +100,7 @@ static_assert(sizeof(StyleGeometryValue) == 1, "Style geometry facts must stay c
 struct NodeHandle;
 struct ImageResourceHandle;
 struct ImageSourceDomain;
+struct LuiAppearanceContext;
 struct Node {
     NodeHandle* Handle = nullptr;
     bool Sensitive=false, EffectiveSensitive=false;
@@ -163,6 +166,9 @@ struct Node {
     int ZIndex = 0;
     std::unordered_map<std::string, std::string> StyleProperties;
     std::string StyleProjection;
+    uint64_t StyleResolvedRevision = 0;
+    std::string AppearanceTheme;
+    std::shared_ptr<LuiAppearanceContext> ResolvedAppearance;
     SizeValue CellSize{{0, 100}, {0, 100}};
     SizeValue CellPadding;
     VectorValue AnchorPoint;
@@ -329,6 +335,8 @@ struct LuiRuntime {
     void* LogContext = nullptr;
     LuiLogCallback LogCallback = nullptr;
     std::string BackendName = "headless";
+    bool AppearanceSupported = false;
+    uint64_t AppearanceRevision = 1;
     uint64_t GrantedCapabilities = 0;
     uint32_t NetworkPolicyFlags = 0;
     uint32_t ClientPortMin = 0;
@@ -336,6 +344,11 @@ struct LuiRuntime {
     uint32_t ServerPortMin = 0;
     uint32_t ServerPortMax = 0;
     bool NetworkPolicyDeclared = false;
+    LuiNetworkResourcesV1 NetworkResources{sizeof(LuiNetworkResourcesV1),1,
+        64,32,32,128,256*1024,8,1024*1024,1024*1024,4*1024*1024,16,32,
+        128ull*1024*1024,0,608ull*1024*1024};
+    bool NetworkResourcesConfigured = false;
+    bool NetworkDraining = false;
     std::shared_ptr<HttpRuntimeState> HttpState;
     std::shared_ptr<WebSocketRuntimeState> WebSocketState;
     uint64_t VmBytes = 0;
@@ -350,6 +363,7 @@ struct LuiRuntime {
     int ModuleDepth = 0;
     std::shared_ptr<ModuleContext> Modules;
     std::shared_ptr<Lui::Tls::Settings> TlsSettings;
+    std::shared_ptr<void> WorkstationOwner; // Optional trusted host, stopped before network teardown.
     bool InitializingExtension = false;
     bool UiCompletionRunning = false;
     std::atomic<bool> ShuttingDown{false};

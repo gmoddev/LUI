@@ -32,6 +32,11 @@ internal sealed class PreparedProject : IDisposable
     [StructLayout(LayoutKind.Sequential)] private struct Capabilities {public uint StructSize, AbiVersion; public ulong Granted;}
     [StructLayout(LayoutKind.Sequential)] private struct NetworkPolicy {public uint StructSize, AbiVersion, Flags, ClientMin, ClientMax, ServerMin, ServerMax;}
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PrepareCall(ref PrepareOptions Options, byte[] Path, ulong Bytes, out IntPtr Project, byte[] Error, ulong Capacity);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ApplicationCall(
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string Path, [MarshalAs(UnmanagedType.LPUTF8Str)] string Signature,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string Publisher, out IntPtr Project, byte[] Error, ulong Capacity);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ResourceCall(IntPtr Project,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string Name, [Out] byte[]? Buffer, ulong Capacity, out ulong Required);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int SummaryCall(IntPtr Project, ref Summary Value);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int SourceCall(IntPtr Project, uint Index, ref SourceView Value);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void ReleaseCall(IntPtr Project);
@@ -52,10 +57,11 @@ internal sealed class PreparedProject : IDisposable
     public string SourceDigest {get;}
     public string Entry {get;}
     public uint DiagnosticMode {get;}
+    public bool IsCompiled {get;}
     public IReadOnlyList<SourceIdentity> Sources {get;}
     internal sealed record SourceIdentity(string Id,string Path,string Hash);
     private T Export<T>(string Name) where T:Delegate => Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(Library,Name));
-    public PreparedProject(string Path,string RuntimePath,uint OwnerMode=1)
+    public PreparedProject(string Path,string RuntimePath,uint OwnerMode=1,string? Signature=null,string? PublisherKey=null)
     {
         ManifestPath=System.IO.Path.GetFullPath(Path);
         Library=NativeLibrary.Load(System.IO.Path.GetFullPath(RuntimePath));
@@ -63,7 +69,12 @@ internal sealed class PreparedProject : IDisposable
         {
             PrepareOptions Options=new(){StructSize=(uint)Marshal.SizeOf<PrepareOptions>(),AbiVersion=1};
             byte[] Bytes=Encoding.UTF8.GetBytes(ManifestPath), Error=new byte[256];
-            if(Export<PrepareCall>("Lui_ProjectPrepare")(ref Options,Bytes,(ulong)Bytes.Length,out Handle,Error,(ulong)Error.Length)==0)
+            IsCompiled=Signature is not null || PublisherKey is not null;
+            if (IsCompiled && (Signature is null || PublisherKey is null)) throw new InvalidDataException("[LUI:Project] PublisherTrustRequired");
+            int Prepared=IsCompiled
+                ? Export<ApplicationCall>("Lui_ApplicationPrepareV1")(ManifestPath,System.IO.Path.GetFullPath(Signature!),System.IO.Path.GetFullPath(PublisherKey!),out Handle,Error,(ulong)Error.Length)
+                : Export<PrepareCall>("Lui_ProjectPrepare")(ref Options,Bytes,(ulong)Bytes.Length,out Handle,Error,(ulong)Error.Length);
+            if(Prepared==0)
                 throw new InvalidDataException(Encoding.UTF8.GetString(Error).TrimEnd('\0'));
             Summary Value=new(){StructSize=(uint)Marshal.SizeOf<Summary>(),AbiVersion=1};
             if(Export<SummaryCall>("Lui_ProjectGetSummary")(Handle,ref Value)==0 || Value.DescriptorBytes>2*1024*1024 || Value.SourceCount is 0 or >256)
@@ -126,5 +137,14 @@ internal sealed class PreparedProject : IDisposable
         return Export<RunCall>("Lui_RunProject")(Runtime,Handle,ref Value)!=0;
     }
     public string Error(IntPtr Runtime) => Marshal.PtrToStringUTF8(Export<ErrorCall>("Lui_GetLastError")(Runtime))??"[LUI:Project] LoadFailed";
+    public byte[] ReadResource(string Name)
+    {
+        ResourceCall Copy=Export<ResourceCall>("Lui_ProjectCopyResourceV1");
+        if(!IsCompiled || Copy(Handle,Name,null,0,out ulong Required)==0 || Required>16*1024*1024)
+            throw new InvalidDataException("[LUI:Project] MissingResource");
+        byte[] Bytes=new byte[checked((int)Required)];
+        if(Copy(Handle,Name,Bytes,(ulong)Bytes.Length,out _) == 0) throw new InvalidDataException("[LUI:Project] IntegrityMismatch");
+        return Bytes;
+    }
     public void Dispose() {if(Handle!=IntPtr.Zero) {Export<ReleaseCall>("Lui_ProjectRelease")(Handle); Handle=IntPtr.Zero;} if(Library!=IntPtr.Zero) {NativeLibrary.Free(Library); Library=IntPtr.Zero;}}
 }

@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory=$true)][string]$NativeDirectory,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
     [Parameter(Mandatory=$true)][string]$CppRuntimeDirectory,
-    [Parameter(Mandatory=$true)][ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$')][string]$SdkVersion
+    [Parameter(Mandatory=$true)][ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$')][string]$SdkVersion,
+    [ValidatePattern('^$|^[0-9]+\.[0-9]+\.[0-9]+$')][string]$RuntimeFrameworkVersion = ''
 )
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -26,17 +27,26 @@ foreach ($Part in @(
     @{ Project='tools/preview-host/Lui.PreviewHost.csproj'; Directory='Preview' },
     @{ Project='backends/winui3/Lui.WinUI.csproj'; Directory='Native' }
 )) {
+    $RuntimeArgs = @()
+    if ($RuntimeFrameworkVersion) {
+        # WinUI also references the Windows SDK framework; do not apply the .NET
+        # runtime version to that separate framework's NuGet package identity.
+        $RuntimeArgs += if ($Part.Directory -eq 'Native') { "-p:LuiRuntimeFrameworkVersion=$RuntimeFrameworkVersion" } else { "-p:RuntimeFrameworkVersion=$RuntimeFrameworkVersion" }
+    }
+    $PartOutput = (Join-Path $Output $Part.Directory) + [IO.Path]::DirectorySeparatorChar
     # Keep SDK resources separate from ordinary builds. A reused framework-dependent
     # WinUI PRI can omit the self-contained theme resources despite a successful publish.
     & dotnet publish (Join-Path $Root $Part.Project) --configuration Release --runtime win-x64 --self-contained true --artifacts-path $ManagedBuild -m:2 `
         -p:Platform=x64 -p:LuiProductionPackage=true -p:WindowsAppSDKSelfContained=true `
         -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -p:DebugType=None -p:DebugSymbols=false `
-        "-p:LuiNativeDll=$(Join-Path $Native 'LuiRuntime.dll')" --output (Join-Path $Output $Part.Directory)
+        -p:UseSharedCompilation=false -nodeReuse:false `
+        "-p:LuiNativeDll=$(Join-Path $Native 'LuiRuntime.dll')" --output $PartOutput @RuntimeArgs
     if ($LASTEXITCODE -ne 0) { throw '[LUI:SDK] Managed publish failed; preserve partial output for diagnosis' }
+    if ($Part.Directory -eq 'Native') { & (Join-Path $Root 'scripts/Test-WinUIResources.ps1') -HostDirectory $PartOutput }
 }
 New-Item -ItemType Directory -Path (Join-Path $Output 'Tools') | Out-Null
 Copy-Item -LiteralPath (Join-Path $Native 'LuiTypeCheck.exe'),(Join-Path $Native 'LuiProjectTool.exe') -Destination (Join-Path $Output 'Tools')
-if ($SdkVersion -eq '0.1.0-preview.3') {
+if ($SdkVersion -eq '0.1.0-preview.6') {
     Copy-Item -LiteralPath (Join-Path $Native 'LuiHeadlessHost.exe') -Destination (Join-Path $Output 'Native')
 }
 Copy-Item -LiteralPath (Join-Path $Root 'types/LUI.d.luau') -Destination (Join-Path $Output 'Tools/LUI.d.luau')

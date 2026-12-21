@@ -13,18 +13,35 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.UI.ViewManagement;
 using Lui.Project;
+using Lui.Desktop;
 
 namespace Lui.WinUI;
 
-internal sealed partial class WinUIBackend : IDisposable
+internal sealed partial class WinUIBackend : WindowsDesktopHost, IDisposable
 {
     internal static void Diagnostic(string Message)
     {
         LuiDiagnostics.Log("WinUI", Message);
     }
 
-    private sealed class View
+    private sealed class View : DesktopView
     {
+        public override nint Handle => Window == null ? 0 : WinRT.Interop.WindowNative.GetWindowHandle(Window);
+        public override bool CanConfigure => Window?.AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter;
+        public override double? RasterScale => Window?.Content?.XamlRoot?.RasterizationScale;
+        public override object? DropRoot => Container;
+        public override void ActivateWindow() => Window?.Activate();
+        public override void MoveAndResize(int X, int Y, int Width, int Height) =>
+            Window!.AppWindow.MoveAndResize(new Windows.Graphics.RectInt32(X, Y, Width, Height));
+        public override (int X, int Y, int Width, int Height) Frame
+        {
+            get
+            {
+                var App = Window!.AppWindow;
+                return (App.Position.X, App.Position.Y, App.Size.Width, App.Size.Height);
+            }
+        }
+
         public Microsoft.UI.Xaml.Window? Window;
         public UIElement? Element;
         public Canvas? Container;
@@ -36,14 +53,17 @@ internal sealed partial class WinUIBackend : IDisposable
         public double CodeWidth, CodeHeight;
         public double BoundsX;
         public double BoundsY;
+        // LUI is the sole owner of the element clip. Keep the geometry with
+        // its view instead of allocating XAML/WinRT objects on each scroll.
+        public RectangleGeometry? PresentationClip;
+        public Windows.Foundation.Rect LastClip;
         public bool ApplyingProperty;
-        public bool IsAlive = true;
-        public bool Visible = true;
         public bool Enabled = true;
         public bool InputVisible = true;
         public bool Multiline, Secret, Composing;
         public int SelectionStart, SelectionLength, MaxLength = 65534;
         public string Text = string.Empty, Placeholder = string.Empty, StyleJson = string.Empty;
+        public bool AppearanceApplied;
         public ulong ImageToken;
         public ImageEntry? ImageResource;
         public Canvas? ImageViewport;
@@ -51,7 +71,6 @@ internal sealed partial class WinUIBackend : IDisposable
         public string ClassName = string.Empty;
         public bool PendingResize;
         public double ViewportWidth, ViewportHeight;
-        public bool NativeClosed;
         public bool CloseApproved, CloseQueued;
         public Action? RetireCloseHook;
         public readonly Dictionary<uint, HashSet<int>> ActivePointerButtons = new();
@@ -78,7 +97,6 @@ internal sealed partial class WinUIBackend : IDisposable
     private readonly Native.StartPlatformRequestCallback OpenFileCallback;
     private readonly Native.RequestFocusCallback RequestFocusCallback;
     private readonly CodeEditorHost.EditorEvent CodeEditorEventCallback;
-    private readonly IntPtr Runtime;
     private string LastReportedError = string.Empty;
     private int FocusedViewId;
     private ulong FocusGeneration;
@@ -113,6 +131,7 @@ internal sealed partial class WinUIBackend : IDisposable
         if (Runtime == IntPtr.Zero) throw new InvalidOperationException("Could not initialize Luau");
         Native.Lui_SetLogCallback(Runtime, IntPtr.Zero, LogCallback);
         Native.Lui_SetBackendName(Runtime, "winui3");
+        if (Native.Lui_SetAppearanceSupportV1(Runtime, 1) != 1) throw new InvalidOperationException("Appearance registration failed");
         Native.Lui_SetBackend(Runtime, new Native.BackendCallbacks
         {
             Create = CreateCallback,
@@ -144,7 +163,7 @@ internal sealed partial class WinUIBackend : IDisposable
             throw new InvalidOperationException("Presentation callbacks failed: " + LastError);
         StartImages();
         StartFrames();
-        CompositionTarget.Rendering += OnRendering;
+        WatchRendering(true);
         if (Native.Lui_SetPlatformCallbacks(Runtime, ref Platform) != 1)
             throw new InvalidOperationException("Platform callbacks failed: " + LastError);
         CheckTheme();
@@ -157,13 +176,15 @@ internal sealed partial class WinUIBackend : IDisposable
         IsDisposing = true;
         StopFilePickers();
         StopOwnerWake();
-        CompositionTarget.Rendering -= OnRendering;
+        WatchRendering(false);
         try { StopFrames(); }
         finally {
             try { StopImages(); }
             finally {
-                WindowMetrics?.ReleaseOwners();
+                StopPanelTimer();
+                StopDesktopServices();
                 Native.Lui_Destroy(Runtime);
+                StopDesktopInventory();
                 IsDisposed = true;
                 IsDisposing = false;
                 // Destroy synchronously closes the XAML windows. Start final
@@ -239,14 +260,15 @@ internal sealed partial class WinUIBackend : IDisposable
     {
         Project.Configure(Runtime,true,AllowNative,() => {
             StartDesktopServices();
-            if (Project.Manifest.TryGetProperty("ExtensionDeclarations", out var Declarations) &&
-                Declarations.EnumerateArray().Any(PathName => Path.GetFileName(PathName.GetString()) == "DesktopWindowMetrics.json"))
-                StartWindowMetrics();
+            RegisterDesktopProject(Project, AllowNative, ResumeTimer);
         });
         foreach(var Asset in Project.Manifest.GetProperty("Assets").EnumerateArray()) {
             string Name=Asset.GetString()!;
-            AssetPaths[Name]=Path.Combine(Path.GetDirectoryName(Project.ManifestPath)!,Name);
-            CaptureAsset(Name, AssetPaths[Name]);
+            if(Project.IsCompiled) CaptureAsset(Name,Project.ReadResource(Name));
+            else {
+                AssetPaths[Name]=Path.Combine(Path.GetDirectoryName(Project.ManifestPath)!,Name);
+                CaptureAsset(Name, AssetPaths[Name]);
+            }
         }
         return Project.Run(Runtime);
     }
@@ -373,8 +395,13 @@ internal sealed partial class WinUIBackend : IDisposable
                 }
             }
         }
-        CheckTheme();
+        if (DesktopInventory == 0 || Environment.TickCount64 >= NextThemeRead)
+        {
+            CheckTheme();
+            NextThemeRead = Environment.TickCount64 + 250;
+        }
         OwnerPumpObservation?.Invoke();
+        PumpDesktopServices();
         int Completed = Native.Lui_Pump(Runtime);
         DrainFrameRetirements();
         if (Completed > 0) LuiDiagnostics.Log("Scheduler", $"Completed {Completed} callback(s)");
@@ -384,7 +411,7 @@ internal sealed partial class WinUIBackend : IDisposable
             LastReportedError = Error;
             LuiDiagnostics.Error("Runtime", Error);
         }
-        }finally{Pumping=false;OwnerWake?.RefreshFrameDeadline();}
+        }finally{Pumping=false;OwnerWake?.RefreshFrameDeadline();UpdateIdleTimer();}
     }
 
     private void CheckTheme()
@@ -496,7 +523,7 @@ internal sealed partial class WinUIBackend : IDisposable
 
     private int OnCreate(IntPtr Context, int Id, string ClassName)
     {
-        Diagnostic($"Create begin {Id} {ClassName}");
+        if (LuiDiagnostics.IsEnabled) Diagnostic($"Create begin {Id} {ClassName}");
         View NewView = new() { ClassName = ClassName };
         try
         {
@@ -510,7 +537,16 @@ internal sealed partial class WinUIBackend : IDisposable
                     ConfigureWindowLifecycle(Id, NewView);
                     // Bubble only unhandled keys, after the focused native control's
                     // editing/default behavior. No Handled flag or key state is changed.
-                    NewView.Container.KeyDown += (_, Args) => OnWindowShortcut(Id, NewView, Args);
+                    NewView.Container.KeyDown += (_, Args) => { ResumeTimer(); OnWindowShortcut(Id, NewView, Args); };
+                    NewView.Container.PointerWheelChanged += (_, Args) =>
+                    {
+                        if (!Args.Handled && NewView.IsAlive && WindowMetrics?.HasDesktopWheel == true)
+                        {
+                            var Point = Args.GetCurrentPoint(NewView.Container);
+                            if (!Point.Properties.IsHorizontalMouseWheel)
+                                WindowMetrics.Wheel(Runtime, Id, Point.Position.X, Point.Position.Y, Point.Properties.MouseWheelDelta);
+                        }
+                    };
                     NewView.Window.AppWindow.Changed += (_, _) => {
                         if(IsDisposed || IsDisposing || !NewView.IsAlive) return;
                         if(!NewView.Window.DispatcherQueue.TryEnqueue(() => {
@@ -523,8 +559,10 @@ internal sealed partial class WinUIBackend : IDisposable
                         })) LuiDiagnostics.Error("CodeEditor","Window move dispatch unavailable");
                     };
                     NewView.Window.Activated += (_, Args) => {
-                        if (Args.WindowActivationState != WindowActivationState.Deactivated || IsDisposed || IsDisposing || !NewView.IsAlive) return;
-                        CancelWindowInput(Id);
+                        if (IsDisposed || IsDisposing || !NewView.IsAlive) return;
+                        ResumeTimer();
+                        WindowMetrics?.ActivationChanged();
+                        if (Args.WindowActivationState == WindowActivationState.Deactivated) CancelWindowInput(Id);
                     };
                     NewView.Window.Closed += (_, _) =>
                     {
@@ -554,7 +592,8 @@ internal sealed partial class WinUIBackend : IDisposable
                     Button Button = new();
                     Button.Click += (_, _) => {
                         if (!NewView.IsAlive) return;
-                        Diagnostic($"Click {Id}"); ActivateMeasured(Id);
+                        if (LuiDiagnostics.IsEnabled) Diagnostic($"Click {Id}");
+                        ActivateMeasured(Id);
                     };
                     NewView.Element = Button;
                     break;
@@ -574,17 +613,20 @@ internal sealed partial class WinUIBackend : IDisposable
                     CheckBox Check = new();
                     Check.Checked += (_, _) => {
                         if (NewView.IsAlive && !NewView.ApplyingProperty) {
-                            Diagnostic($"Checked {Id}"); Native.Lui_CheckedChanged(Runtime, Id, 1);
+                            if (LuiDiagnostics.IsEnabled) Diagnostic($"Checked {Id}");
+                            Native.Lui_CheckedChanged(Runtime, Id, 1);
                         }
                     };
                     Check.Unchecked += (_, _) => {
                         if (NewView.IsAlive && !NewView.ApplyingProperty) {
-                            Diagnostic($"Unchecked {Id}"); Native.Lui_CheckedChanged(Runtime, Id, 0);
+                            if (LuiDiagnostics.IsEnabled) Diagnostic($"Unchecked {Id}");
+                            Native.Lui_CheckedChanged(Runtime, Id, 0);
                         }
                     };
                     Check.Click += (_, _) => {
                         if (!NewView.IsAlive) return;
-                        Diagnostic($"Click {Id}"); ActivateMeasured(Id);
+                        if (LuiDiagnostics.IsEnabled) Diagnostic($"Click {Id}");
+                        ActivateMeasured(Id);
                     };
                     NewView.Element = Check;
                     break;
@@ -592,7 +634,8 @@ internal sealed partial class WinUIBackend : IDisposable
                     Slider Slider = new();
                     Slider.ValueChanged += (_, Args) => {
                         if (NewView.IsAlive && !NewView.ApplyingProperty) {
-                            Diagnostic($"ValueChanged {Id} {Args.NewValue}"); Native.Lui_ValueChanged(Runtime, Id, Args.NewValue);
+                            if (LuiDiagnostics.IsEnabled) Diagnostic($"ValueChanged {Id} {Args.NewValue}");
+                            Native.Lui_ValueChanged(Runtime, Id, Args.NewValue);
                         }
                     };
                     NewView.Element = Slider;
@@ -623,19 +666,24 @@ internal sealed partial class WinUIBackend : IDisposable
                 };
                 NewView.Element.GotFocus += (_, _) => {
                     if (!NewView.IsAlive) return;
-                    Diagnostic($"GotFocus {Id}"); SyncFocus(NewView.Element);
+                    if (LuiDiagnostics.IsEnabled) Diagnostic($"GotFocus {Id}");
+                    SyncFocus(NewView.Element);
                 };
                 NewView.Element.LostFocus += (_, _) => {
                     if (!NewView.IsAlive) return;
-                    Diagnostic($"LostFocus {Id}"); SyncFocus(NewView.Element);
+                    if (LuiDiagnostics.IsEnabled) Diagnostic($"LostFocus {Id}");
+                    SyncFocus(NewView.Element);
                 };
                 NewView.Element.PointerEntered += (_, _) => {
                     if (!NewView.IsAlive) return;
-                    Diagnostic($"PointerEntered {Id}"); Native.Lui_HoverChanged(Runtime, Id, 1);
+                    ResumeTimer();
+                    if (LuiDiagnostics.IsEnabled) Diagnostic($"PointerEntered {Id}");
+                    Native.Lui_HoverChanged(Runtime, Id, 1);
                 };
                 NewView.Element.PointerExited += (_, Args) => {
                     if (!NewView.IsAlive) return;
-                    Diagnostic($"PointerExited {Id}");
+                    if (LuiDiagnostics.IsEnabled) Diagnostic($"PointerExited {Id}");
+                    ResumeTimer();
                     Native.Lui_HoverChanged(Runtime, Id, 0);
                     if (!NewView.ActivePointerButtons.ContainsKey(Args.Pointer.PointerId)) OnPointerInput(Id, NewView, 3, Args);
                 };
@@ -660,13 +708,14 @@ internal sealed partial class WinUIBackend : IDisposable
                 NewView.Container.SizeChanged += (_, Args) =>
                 {
                     if (!NewView.IsAlive || Args.NewSize.Width <= 0 || Args.NewSize.Height <= 0) return;
-                    Diagnostic($"WindowResized {Id} {Args.NewSize.Width} {Args.NewSize.Height}");
+                    if (LuiDiagnostics.IsEnabled) Diagnostic($"WindowResized {Id} {Args.NewSize.Width} {Args.NewSize.Height}");
                     NewView.ViewportWidth = Args.NewSize.Width; NewView.ViewportHeight = Args.NewSize.Height;
                     NewView.PendingResize = true;
                     WindowResizePending = true;
+                    ResumeTimer();
                 };
             }
-            Diagnostic($"Create end {Id} {ClassName}");
+            if (LuiDiagnostics.IsEnabled) Diagnostic($"Create end {Id} {ClassName}");
             return 1;
         }
         catch (Exception Error)
@@ -683,6 +732,7 @@ internal sealed partial class WinUIBackend : IDisposable
     {
         try
         {
+            ResumeTimer();
             if (!Target.IsAlive || Target.Element is null || !Views.TryGetValue(Id, out View? Current) ||
                 !ReferenceEquals(Target, Current)) return;
             int Device = Args.Pointer.PointerDeviceType switch
@@ -695,6 +745,14 @@ internal sealed partial class WinUIBackend : IDisposable
             };
             if (Device < 0) return;
             uint PointerId = Args.Pointer.PointerId;
+            // Routed presses also arrive on every enclosing frame. A native
+            // control owns its press, including its built-in button capture.
+            // Capturing it again on an ancestor cancels cross-button drags.
+            if (Phase == 0 && Args.OriginalSource is DependencyObject Source)
+            {
+                int Origin = GetViewId(Source);
+                if (Origin != Id && Views.TryGetValue(Origin, out var Leaf) && Leaf.Element is Control) return;
+            }
             if (Phase == 3)
             {
                 CancelCapturedPointer(Id, Target, PointerId, Device, Args);
@@ -730,7 +788,8 @@ internal sealed partial class WinUIBackend : IDisposable
                 {
                     Buttons = new HashSet<int>(); Target.ActivePointerButtons.Add(PointerId, Buttons);
                     Target.CaptureGenerations[PointerId] = ++Target.NextCaptureGeneration;
-                    if (!Target.Element.CapturePointer(Args.Pointer))
+                    bool Captured = Target.Element.PointerCaptures?.Any(Pointer => Pointer.PointerId == PointerId) == true;
+                    if (!Captured && !Target.Element.CapturePointer(Args.Pointer))
                     {
                         Target.ActivePointerButtons.Remove(PointerId);
                         Target.CaptureGenerations.Remove(PointerId);
@@ -763,11 +822,12 @@ internal sealed partial class WinUIBackend : IDisposable
         if (Args is not null) Target.Element?.ReleasePointerCapture(Args.Pointer);
     }
 
-    private void CancelCapturedPointers(View Target)
+    private void CancelCapturedPointers(int Id, View Target)
     {
-        if (Target.ActivePointerButtons.Count == 0) return;
-        int Id = Views.FirstOrDefault(Entry => ReferenceEquals(Entry.Value, Target)).Key;
-        if (Id == 0) return;
+        // The caller already has the id. A capturing LINQ predicate used to
+        // allocate a closure even on the empty fast path of every presentation.
+        if (Target.ActivePointerButtons.Count == 0 ||
+            !Views.TryGetValue(Id, out var Current) || !ReferenceEquals(Current, Target)) return;
         foreach (uint PointerId in Target.ActivePointerButtons.Keys.ToArray())
             CancelCapturedPointer(Id, Target, PointerId, 0);
         Target.Element?.ReleasePointerCaptures();
@@ -797,7 +857,7 @@ internal sealed partial class WinUIBackend : IDisposable
                     if (!Views.TryGetValue(Id, out View? Current) || !ReferenceEquals(Target, Current)) return;
                     if (!Target.CaptureGenerations.TryGetValue(PointerId, out ulong ActiveGeneration) ||
                         ActiveGeneration != Generation) return;
-                    Diagnostic($"PointerCaptureLost {Id} {PointerId}");
+                    if (LuiDiagnostics.IsEnabled) Diagnostic($"PointerCaptureLost {Id} {PointerId}");
                     CancelCapturedPointer(Id, Target, PointerId, Device);
                 }
                 catch (Exception Error) { LuiDiagnostics.Error("Input", "Pointer capture: " + Error); }
@@ -808,6 +868,7 @@ internal sealed partial class WinUIBackend : IDisposable
 
     private void SyncFocus(UIElement Source)
     {
+        ResumeTimer();
         try
         {
             if (Source.XamlRoot is null) return;
@@ -820,7 +881,7 @@ internal sealed partial class WinUIBackend : IDisposable
             ++FocusGeneration;
             if (PreviousId != 0) {
                 Native.Lui_FocusChanged(Runtime, PreviousId, 0);
-                if (Views.TryGetValue(PreviousId, out View? Previous)) CancelCapturedPointers(Previous);
+                if (Views.TryGetValue(PreviousId, out View? Previous)) CancelCapturedPointers(PreviousId, Previous);
             }
             if (NewId != 0) Native.Lui_FocusChanged(Runtime, NewId, 1);
         }
@@ -847,7 +908,7 @@ internal sealed partial class WinUIBackend : IDisposable
             string? Key = GetPortableKey(Args.Key);
             if (Key is null) return;
             int Phase = Released ? 2 : Args.KeyStatus.WasKeyDown ? 1 : 0;
-            Diagnostic($"KeyInput {Id} {Phase} {Key}");
+            if (LuiDiagnostics.IsEnabled) Diagnostic($"KeyInput {Id} {Phase} {Key}");
             long Started = Stopwatch.GetTimestamp();
             Native.Lui_KeyInput(Runtime, Id, Phase, Key);
             Native.Lui_RecordPerformance(Runtime, 1, Stopwatch.GetElapsedTime(Started).TotalMilliseconds);
@@ -937,8 +998,14 @@ internal sealed partial class WinUIBackend : IDisposable
             int PreviousId = FocusedViewId; FocusedViewId = 0; ++FocusGeneration;
             Native.Lui_FocusChanged(Runtime, PreviousId, 0);
         }
-        foreach (KeyValuePair<int, View> Entry in Views.ToArray())
-            if (IsInWindow(Entry.Key, WindowId)) CancelCapturedPointers(Entry.Value);
+        // Only active captures need a snapshot across reentrant callbacks.
+        // Ordinary menu dismissal has none, even with hundreds of views.
+        List<KeyValuePair<int, View>>? Captures = null;
+        foreach (var Entry in Views)
+            if (Entry.Value.ActivePointerButtons.Count != 0 && IsInWindow(Entry.Key, WindowId))
+                (Captures ??= new()).Add(Entry);
+        if (Captures != null)
+            foreach (var Entry in Captures) CancelCapturedPointers(Entry.Key, Entry.Value);
     }
 
     private int OnRequestFocus(IntPtr Context, int Id)
@@ -961,12 +1028,12 @@ internal sealed partial class WinUIBackend : IDisposable
         FocusedViewId = 0;
         ++FocusGeneration;
         Native.Lui_FocusChanged(Runtime, PreviousId, 0);
-        if (Views.TryGetValue(PreviousId, out View? Previous)) CancelCapturedPointers(Previous);
+        if (Views.TryGetValue(PreviousId, out View? Previous)) CancelCapturedPointers(PreviousId, Previous);
     }
 
     private int OnProperty(IntPtr Context, int Id, string Name, string Value)
     {
-        Diagnostic($"Property begin {Id} {Name}");
+        if (LuiDiagnostics.IsEnabled) Diagnostic($"Property begin {Id} {Name}");
         try
         {
             if (!Views.TryGetValue(Id, out View? Target))
@@ -982,6 +1049,9 @@ internal sealed partial class WinUIBackend : IDisposable
                     (Name == "Enabled" && Target.Enabled != (Value == "true"))) MarkPresentation();
                 switch (Name)
                 {
+                    case "__Appearance":
+                        ApplyWindowAppearance(Target, Value);
+                        break;
                     case "__TextConfig":
                         if (Target.ClassName == "CodeEditor") ConfigureCodeEditor(Target, Value);
                         else Target = ConfigureText(Id, Target, Value);
@@ -1072,8 +1142,12 @@ internal sealed partial class WinUIBackend : IDisposable
                         break;
                     case "Visible" when Target.Window is not null:
                         Target.Visible = Value == "true";
-                        if (Value == "true") Target.Window.Activate();
-                        else Target.Window.AppWindow.Hide();
+                        if (!Target.Visible) {
+                            WindowMetrics?.RemovePanel(Id);
+                            Target.Window.AppWindow.Hide();
+                        }
+                        else if (Target.ActivateOnShow) Target.Window.Activate();
+                        else Target.Window.AppWindow.Show(false);
                         break;
                     case "Visible" when Target.Element is not null:
                         Target.Visible = Value == "true";
@@ -1090,7 +1164,7 @@ internal sealed partial class WinUIBackend : IDisposable
                 if (Name is "Enabled" or "Visible") ClearInvalidFocus();
             }
             finally { Target.ApplyingProperty = false; }
-            Diagnostic($"Property end {Id} {Name}");
+            if (LuiDiagnostics.IsEnabled) Diagnostic($"Property end {Id} {Name}");
             return 1;
         }
         catch (Exception Error) { return ReportBackendFailure("Property", Error); }
@@ -1116,6 +1190,11 @@ internal sealed partial class WinUIBackend : IDisposable
     {
         Target.StyleJson = Value;
         using var Document = JsonDocument.Parse(Value); var Style = Document.RootElement;
+        if (Style.TryGetProperty("_Profile", out var Profile) && Profile.GetString() != "Legacy") {
+            ApplyAppearanceStyle(Target, Style); return;
+        }
+        if(Target.AppearanceApplied && (Target.Content??Target.Element) is Control PreviousControl) ClearAppearanceResources(PreviousControl);
+        Target.AppearanceApplied=false;
         bool Contrast = Style.GetProperty("HighContrast").GetBoolean();
         Brush? Color(string Name, double Alpha, Windows.UI.ViewManagement.UIColorType Role) {
             var Channels = Style.GetProperty(Name);
@@ -1129,7 +1208,7 @@ internal sealed partial class WinUIBackend : IDisposable
         var Border = Color("BorderColor3", 1, Windows.UI.ViewManagement.UIColorType.Foreground);
         double BorderSize = Style.GetProperty("BorderSizePixel").GetDouble(), Radius = Style.GetProperty("CornerRadius").GetDouble();
         var Family = new FontFamily(Style.GetProperty("FontFamily").GetString() is "System" ? "Segoe UI" : Style.GetProperty("FontFamily").GetString());
-        var Weight = new Windows.UI.Text.FontWeight { Weight = Style.GetProperty("FontWeight").GetString() is "Bold" ? (ushort)700 : (ushort)400 };
+        var Weight = new Windows.UI.Text.FontWeight { Weight = FontWeightNumber(Style.GetProperty("FontWeight").GetString()) };
         double Size = Style.GetProperty("TextSize").GetDouble();
         if (Target.Element is not null) Target.Element.Opacity = Style.GetProperty("Opacity").GetDouble();
         if (Target.Decoration is not null) {
@@ -1226,7 +1305,7 @@ internal sealed partial class WinUIBackend : IDisposable
         if (Target.Secret != Secret || Target.Composing) {
             UIElement? Previous = Target.Element;
             int ParentId = Target.ParentId;
-            CancelCapturedPointers(Target);
+            CancelCapturedPointers(Id, Target);
             Target.IsAlive = false; Views.Remove(Id);
             if (ParentId != 0 && Views.TryGetValue(ParentId, out var Parent)) Parent.Container?.Children.Remove(Previous!);
             if (OnCreate(IntPtr.Zero, Id, "TextBox") != 1) throw new InvalidOperationException("Text replacement failed");
@@ -1253,7 +1332,11 @@ internal sealed partial class WinUIBackend : IDisposable
             if (Next.Element is FrameworkElement Element && Previous is FrameworkElement Old) {
                 Element.Width = Old.Width; Element.Height = Old.Height;
                 Element.Visibility = Old.Visibility; Element.Opacity = Old.Opacity;
-                Element.Clip = Old.Clip is null ? null : new RectangleGeometry {Rect = Old.Clip.Rect};
+                if (Target.PresentationClip is not null)
+                {
+                    Next.LastClip = Target.LastClip;
+                    Element.Clip = Next.PresentationClip = new RectangleGeometry { Rect = Next.LastClip };
+                }
                 Canvas.SetLeft(Element, Canvas.GetLeft(Old)); Canvas.SetTop(Element, Canvas.GetTop(Old)); Canvas.SetZIndex(Element, Canvas.GetZIndex(Old));
                 AutomationProperties.SetName(Element, AutomationProperties.GetName(Old));
                 AutomationProperties.SetHelpText(Element, AutomationProperties.GetHelpText(Old));
@@ -1277,7 +1360,7 @@ internal sealed partial class WinUIBackend : IDisposable
 
     private int OnParent(IntPtr Context, int Id, int ParentId)
     {
-        Diagnostic($"Parent {Id} {ParentId}");
+        if (LuiDiagnostics.IsEnabled) Diagnostic($"Parent {Id} {ParentId}");
         try
         {
             View Child = Views[Id];
@@ -1353,12 +1436,27 @@ internal sealed partial class WinUIBackend : IDisposable
             if (!Views.TryGetValue(Id, out View? Target)) return 0;
             Target.InputVisible = InputVisible != 0;
             if(Target.ClassName=="CodeEditor") PresentCodeEditor(Id,Target,HasClip,X,Y,Width,Height);
-            if (!Target.InputVisible) {ClearInvalidFocus(); CancelCapturedPointers(Target);}
+            if (!Target.InputVisible) {ClearInvalidFocus(); CancelCapturedPointers(Id, Target);}
             UIElement? Element = Target.Element ?? Target.Container;
             if (Element is not null) {
                 var Clip = new Windows.Foundation.Rect(X, Y, Width, Height);
-                if (HasClip == 0) {if (Element.Clip is not null) {MarkPresentation(); Element.Clip = null;}}
-                else if (Element.Clip is null || Element.Clip.Rect != Clip) {MarkPresentation(); Element.Clip = new RectangleGeometry {Rect = Clip};}
+                if (HasClip == 0)
+                {
+                    if (Target.PresentationClip is not null)
+                    {
+                        MarkPresentation();
+                        Element.Clip = Target.PresentationClip = null;
+                    }
+                }
+                else if (Target.PresentationClip is null || Target.LastClip != Clip)
+                {
+                    MarkPresentation();
+                    if (Target.PresentationClip is null)
+                        Element.Clip = Target.PresentationClip = new RectangleGeometry { Rect = Clip };
+                    else
+                        Target.PresentationClip.Rect = Clip;
+                    Target.LastClip = Clip;
+                }
                 if (Canvas.GetZIndex(Element) != Rank) {MarkPresentation(); Canvas.SetZIndex(Element, Rank);}
                 if (Element is Control Control && Control.IsEnabled != (Target.Enabled && Target.InputVisible)) {MarkPresentation(); Control.IsEnabled = Target.Enabled && Target.InputVisible;}
             }
@@ -1366,7 +1464,20 @@ internal sealed partial class WinUIBackend : IDisposable
         } catch (Exception Error) {return ReportBackendFailure("Present", Error);}
     }
 
-    private void MarkPresentation() {if (PresentationAt == 0) PresentationAt = Stopwatch.GetTimestamp();}
+    private bool WatchingRendering;
+    private void WatchRendering(bool Enabled)
+    {
+        if (WatchingRendering == Enabled) return;
+        if (Enabled) CompositionTarget.Rendering += OnRendering;
+        else CompositionTarget.Rendering -= OnRendering;
+        WatchingRendering = Enabled;
+    }
+    private void MarkPresentation()
+    {
+        if (IsDisposed || IsDisposing || PresentationAt != 0) return;
+        PresentationAt = Stopwatch.GetTimestamp();
+        WatchRendering(true);
+    }
     private void OnRendering(object? Sender, object Args)
     {
         RecordFrameRendering();
@@ -1375,6 +1486,11 @@ internal sealed partial class WinUIBackend : IDisposable
             Native.Lui_RecordPerformance(Runtime, 2, Elapsed);
             PresentationAt = 0;
         }
+        // A panel without frame uploads only needs a single rendering
+        // notification per changed frame. A delayed task (e.g. a hover
+        // timer) must not keep generating WinRT events at the refresh rate.
+        if (Parked || (IdleTimer != null && FrameResources.Count == 0 && PresentationAt == 0))
+            WatchRendering(false);
     }
     private void ActivateMeasured(int Id)
     {
@@ -1384,10 +1500,10 @@ internal sealed partial class WinUIBackend : IDisposable
 
     private int OnDestroy(IntPtr Context, int Id)
     {
-        Diagnostic($"Destroy {Id}");
+        if (LuiDiagnostics.IsEnabled) Diagnostic($"Destroy {Id}");
         try
         {
-            if (Views.TryGetValue(Id, out View? Existing)) CancelCapturedPointers(Existing);
+            if (Views.TryGetValue(Id, out View? Existing)) CancelCapturedPointers(Id, Existing);
             if (!Views.Remove(Id, out View? Target)) return 1;
             if (Target.Window is not null) WindowMetrics?.Remove(Id);
             Target.IsAlive = false;
@@ -1587,6 +1703,8 @@ internal sealed partial class WinUIBackend : IDisposable
         internal static extern void Lui_ReportBackendError(IntPtr Runtime, [MarshalAs(UnmanagedType.LPUTF8Str)] string Message);
         [DllImport("LuiRuntime.dll", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void Lui_SetBackendName(IntPtr Runtime, [MarshalAs(UnmanagedType.LPUTF8Str)] string Name);
+        [DllImport("LuiRuntime", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int Lui_SetAppearanceSupportV1(IntPtr Runtime, uint Version);
         [DllImport("LuiRuntime.dll", CallingConvention = CallingConvention.Cdecl)]
         internal static extern void Lui_SetLogCallback(IntPtr Runtime, IntPtr Context, LogCallback Callback);
         [DllImport("LuiRuntime.dll", CallingConvention = CallingConvention.Cdecl)]

@@ -7,6 +7,14 @@ target_compile_definitions(LuiHeadlessTests PRIVATE LUI_WINUI_FOCUS_CASE_PATH="$
 target_compile_definitions(LuiHeadlessTests PRIVATE LUI_WINUI_INPUT_CASE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/tests/winui/InputQualification.luau")
 target_compile_definitions(LuiHeadlessTests PRIVATE LUI_WINUI_NATIVE_CASE_PATH="${CMAKE_CURRENT_SOURCE_DIR}/tests/winui/NativeMapping.luau")
 enable_testing()
+add_executable(LuiNetworkResourceTests tests/network/Resources.cpp tests/network/ResourcesLayout.c)
+set_target_properties(LuiNetworkResourceTests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
+target_link_libraries(LuiNetworkResourceTests PRIVATE LuiRuntime)
+add_test(NAME LuiNetworkResourceTests COMMAND LuiNetworkResourceTests)
+set_tests_properties(LuiNetworkResourceTests PROPERTIES TIMEOUT 10)
+add_executable(LuiDesktopWindowsTests tests/runtime/DesktopWindows.cpp)
+target_link_libraries(LuiDesktopWindowsTests PRIVATE LuiRuntime nlohmann_json::nlohmann_json)
+add_test(NAME LuiDesktopWindowsTests COMMAND LuiDesktopWindowsTests)
 add_executable(LuiWebSocketProtocolTests tests/network/WebSocketProtocol.cpp)
 target_link_libraries(LuiWebSocketProtocolTests PRIVATE LuiWebSocket)
 add_test(NAME LuiWebSocketProtocolTests COMMAND LuiWebSocketProtocolTests)
@@ -43,7 +51,7 @@ foreach(Name Compression Crypto SQLite Regex Toml Ffi)
     endif()
 endforeach()
 add_executable(LuiHeadlessHost tools/headless/Main.cpp tools/headless/Stdio.cpp tools/headless/StandardProviders.cpp
-    tools/headless/Environment.cpp tools/headless/ProcessHost.cpp tools/headless/ProcessLinux.cpp tools/headless/ProcessWindows.cpp)
+    tools/headless/Environment.cpp tools/headless/ServiceHost.cpp tools/headless/ProcessHost.cpp tools/headless/ProcessLinux.cpp tools/headless/ProcessWindows.cpp)
 if(LuiProviderTargets)
     set(PinDir "${CMAKE_CURRENT_BINARY_DIR}/StandardPins/$<CONFIG>")
     file(GENERATE OUTPUT "${PinDir}/Selection.txt" CONTENT "${LuiProviderTargets}\n")
@@ -56,6 +64,26 @@ if(LuiProviderTargets)
     target_include_directories(LuiHeadlessHost PRIVATE "${PinDir}")
 endif()
 target_link_libraries(LuiHeadlessHost PRIVATE LuiRuntime nlohmann_json::nlohmann_json)
+if(LUI_BUILD_VERIFIED_WORKSTATION)
+    target_compile_definitions(LuiHeadlessHost PRIVATE LUI_VERIFIED_WORKSTATION=1)
+endif()
+option(LUI_POSTGRESQL "Build the optional trusted PostgreSQL headless host adapter" OFF)
+if(LUI_POSTGRESQL)
+    add_subdirectory(native/postgresql)
+    target_link_libraries(LuiHeadlessHost PRIVATE LuiPostgreSQL)
+    target_compile_definitions(LuiHeadlessHost PRIVATE LUI_POSTGRESQL=1)
+    if(WIN32)
+        set(LUI_POSTGRESQL_RUNTIME_DIRECTORY "" CACHE PATH "Private upstream libpq DLL directory; copied beside the optional host")
+        if(LUI_POSTGRESQL_RUNTIME_DIRECTORY)
+            if(NOT EXISTS "${LUI_POSTGRESQL_RUNTIME_DIRECTORY}/libpq.dll")
+                message(FATAL_ERROR "[LUI:PostgreSQL] Private runtime directory must contain libpq.dll")
+            endif()
+            file(GLOB LuiPostgreSQLRuntimeFiles CONFIGURE_DEPENDS "${LUI_POSTGRESQL_RUNTIME_DIRECTORY}/*.dll")
+            add_custom_command(TARGET LuiHeadlessHost POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${LuiPostgreSQLRuntimeFiles} "$<TARGET_FILE_DIR:LuiHeadlessHost>" VERBATIM)
+        endif()
+    endif()
+endif()
 if(WIN32)
     target_link_libraries(LuiHeadlessHost PRIVATE shell32)
 endif()
@@ -78,8 +106,26 @@ add_test(NAME LuiExecutionTests COMMAND LuiExecutionTests)
 set_tests_properties(LuiExecutionTests PROPERTIES TIMEOUT 10)
 add_test(NAME LuiHttpPolicyTests COMMAND LuiHttpPolicyTests)
 set_tests_properties(LuiHttpPolicyTests PROPERTIES TIMEOUT 60)
+add_executable(LuiServiceClientProbe tests/headless/ServiceClientProbe.cpp)
+target_compile_features(LuiServiceClientProbe PRIVATE cxx_std_17)
+target_include_directories(LuiServiceClientProbe PRIVATE "${asio_SOURCE_DIR}/asio/include")
+target_compile_definitions(LuiServiceClientProbe PRIVATE ASIO_STANDALONE)
+target_link_libraries(LuiServiceClientProbe PRIVATE nlohmann_json::nlohmann_json)
+if(UNIX)
+    target_link_libraries(LuiServiceClientProbe PRIVATE Threads::Threads)
+endif()
+if(WIN32)
+    target_compile_definitions(LuiServiceClientProbe PRIVATE _WIN32_WINNT=0x0A00)
+    target_link_libraries(LuiServiceClientProbe PRIVATE ws2_32)
+endif()
 find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
+    add_test(NAME LuiServiceHostTests COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/headless/Service.py" "$<TARGET_FILE:LuiHeadlessHost>" "$<TARGET_FILE:LuiTypeCheck>")
+    set_tests_properties(LuiServiceHostTests PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
+    add_test(NAME LuiServiceWebSocketTests COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/headless/ServiceWebSocket.py" "$<TARGET_FILE:LuiHeadlessHost>")
+    set_tests_properties(LuiServiceWebSocketTests PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
     add_test(NAME LuiWebSocketHeadlessTests COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/headless/WebSocket.py" "$<TARGET_FILE:LuiHeadlessHost>")
     set_tests_properties(LuiWebSocketHeadlessTests PROPERTIES TIMEOUT 90 RUN_SERIAL TRUE)
@@ -376,9 +422,31 @@ target_include_directories(LuiSandboxTests PRIVATE native/host)
 target_link_libraries(LuiSandboxTests PRIVATE LuiRuntime)
 add_test(NAME LuiSandboxTests COMMAND LuiSandboxTests)
 
+add_executable(LuiCredentialTests tests/credentials/Resolve.cpp native/credentials/Resolve.cpp)
+target_compile_features(LuiCredentialTests PRIVATE cxx_std_17)
+target_include_directories(LuiCredentialTests PRIVATE native/credentials)
+if(WIN32)
+    target_compile_definitions(LuiCredentialTests PRIVATE _WIN32_WINNT=0x0A00)
+    target_link_libraries(LuiCredentialTests PRIVATE crypt32)
+endif()
+add_test(NAME LuiCredentialTests COMMAND LuiCredentialTests)
+set_tests_properties(LuiCredentialTests PROPERTIES TIMEOUT 10)
+add_executable(LuiPostgreSQLResultTests tests/postgresql/ResultSize.cpp)
+target_compile_features(LuiPostgreSQLResultTests PRIVATE cxx_std_17)
+target_include_directories(LuiPostgreSQLResultTests PRIVATE native/postgresql)
+target_link_libraries(LuiPostgreSQLResultTests PRIVATE nlohmann_json::nlohmann_json)
+add_test(NAME LuiPostgreSQLResultTests COMMAND LuiPostgreSQLResultTests)
+set_tests_properties(LuiPostgreSQLResultTests PROPERTIES TIMEOUT 10)
+
 add_executable(LuiThemeTests tests/theme/Theme.cpp)
 target_link_libraries(LuiThemeTests PRIVATE LuiRuntime)
 add_test(NAME LuiThemeTests COMMAND LuiThemeTests)
+add_executable(LuiAppearanceTests tests/presentation/Appearance.cpp)
+target_link_libraries(LuiAppearanceTests PRIVATE LuiRuntime nlohmann_json::nlohmann_json)
+add_test(NAME LuiAppearanceTests COMMAND LuiAppearanceTests)
+add_executable(LuiAppearanceDesignTests tests/presentation/DesignCases.cpp)
+target_link_libraries(LuiAppearanceDesignTests PRIVATE nlohmann_json::nlohmann_json)
+add_test(NAME LuiAppearanceDesignTests COMMAND LuiAppearanceDesignTests "${PROJECT_SOURCE_DIR}/tests/presentation/AppearanceCases.json")
 
 add_executable(LuiPlatformTests tests/platform/Services.cpp)
 target_link_libraries(LuiPlatformTests PRIVATE LuiRuntime)
@@ -404,6 +472,7 @@ add_test(NAME LuiAssetTests COMMAND LuiAssetTests)
 
 # Canonical dependency closure for native/tooling qualification on every OS.
 add_custom_target(LuiNativeQualification DEPENDS
+    LuiDesktopWindowsTests
     LuiSelectedFileTests
     LuiFileServiceTests
     LuiWebSocketProtocolTests
@@ -448,6 +517,8 @@ add_custom_target(LuiNativeQualification DEPENDS
     LuiHostTests
     LuiSandboxTests
     LuiThemeTests
+    LuiAppearanceTests
+    LuiAppearanceDesignTests
     LuiPlatformTests
     LuiNetworkTests
     LuiHttpTests

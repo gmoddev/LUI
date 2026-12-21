@@ -35,6 +35,11 @@ internal static class CliProgram
                     "  lui build [manifest] --host <published WinUI host directory> --output <empty directory> [--extensions <directory>]\n" +
                     "  lui stage [manifest v2] --output <new directory> [--project-tool <LuiProjectTool executable>]\n" +
                     "  lui verify <staged directory> [--project-tool <LuiProjectTool executable>]\n" +
+                    "  lui build [manifest v2] --format lpac --identity <id> --version <major.minor.patch> --output <new app.lpac> [--target WindowsX64|LinuxX64] [--debug-output <new app.ldbg>]\n" +
+                    "  lui build <app.lpac> --mode project|headless --signature <sig> --publisher-key <trusted.pem> --output <new directory>\n" +
+                    "  lui sign <app.lpac> --key <private.pem> --output <new app.lpac.sig>\n" +
+                    "  lui inspect <app.lpac> | lui verify <app.lpac> --signature <app.lpac.sig> --publisher-key <trusted.pem>\n" +
+                    "  lui run <app.lpac> --mode headless|project --signature <app.lpac.sig> --publisher-key <trusted.pem>\n" +
                     "  lui run [manifest v2] --mode project --host <WinUI or GTK host directory or executable> [--allow-native true]\n" +
                     "  lui run [manifest v2] --mode headless [--grant network.client,network.server] [--http-origin <origin>|--http-public-only true] [--trusted-ffi true [--trusted-ffi-workers true]] [--stdio true [-- application arguments]]\n" +
                     "  lui preview [manifest v2] --mode project --host <preview host dll or exe> --runtime <library>\n" +
@@ -63,7 +68,9 @@ internal static class CliProgram
                 Output.WriteLine(Format == "json" ? JsonSerializer.Serialize(Sdk!.Describe()) : $"[LUI:SDK] Ready: {Sdk!.Version} ({Sdk.Target}); local integrity verified, publisher authenticity is separate");
                 return 0;
             }
-            if (Sdk is not null && Command is "check" or "run" or "preview" or "build")
+            bool Compiled = Position?.EndsWith(".lpac", StringComparison.Ordinal) == true;
+            if (Sdk is not null && !Compiled && !(Command == "build" && Options.GetValueOrDefault("--format") == "lpac") &&
+                Command is "check" or "run" or "preview" or "build")
             {
                 if (new FileInfo(Position ?? "lui.json").Length > 256 * 1024) throw new InvalidDataException("[LUI:Project] LimitExceeded");
                 using JsonDocument Metadata = JsonDocument.Parse(File.ReadAllText(Position ?? "lui.json"));
@@ -77,6 +84,34 @@ internal static class CliProgram
                 }
             }
             Sdk?.Configure(Options, Command);
+            if ((Command == "build" && Options.GetValueOrDefault("--format") == "lpac") ||
+                (Compiled && Command is "verify" or "inspect" or "sign"))
+            {
+                RequireOptions(Options, Command switch {
+                    "build" => ["--format", "--identity", "--version", "--output", "--project-tool", "--target", "--debug-output"],
+                    "sign" => ["--key", "--output", "--project-tool"],
+                    "verify" => ["--signature", "--publisher-key", "--project-tool", "--debug"],
+                    _ => ["--project-tool"],
+                });
+                string Tool = Path.GetFullPath(Options.GetValueOrDefault("--project-tool") ??
+                    Environment.GetEnvironmentVariable("LUI_PROJECT_TOOL") ?? Path.Combine(AppContext.BaseDirectory,
+                        OperatingSystem.IsWindows() ? "LuiProjectTool.exe" : "LuiProjectTool"));
+                string Input = Path.GetFullPath(Position ?? "lui.json");
+                string[] ToolArguments = Command switch
+                {
+                    "build" => ["--compile", Input, Path.GetFullPath(Required(Options, "--output")), Required(Options, "--identity"), Required(Options, "--version")],
+                    "sign" => ["--sign-application", Input, Path.GetFullPath(Required(Options, "--key")), Path.GetFullPath(Required(Options, "--output"))],
+                    "verify" => ["--verify-application", Input, Path.GetFullPath(Required(Options, "--signature")), Path.GetFullPath(Required(Options, "--publisher-key"))],
+                    _ => ["--inspect-application", Input],
+                };
+                if(Command == "build" && Options.TryGetValue("--target", out string? Target)) ToolArguments = [..ToolArguments, Target];
+                JsonElement Built = ProjectPackager.Run(Tool, ToolArguments);
+                if(Command == "build" && Options.TryGetValue("--debug-output", out string? Debug))
+                    ProjectPackager.Run(Tool, "--debug", Input, Path.GetFullPath(Required(Options,"--output")), Path.GetFullPath(Debug));
+                if(Command == "verify" && Options.TryGetValue("--debug", out string? Sidecar))
+                    ProjectPackager.Run(Tool, "--verify-debug", Input, Path.GetFullPath(Sidecar));
+                Output.WriteLine(Built.GetRawText()); return 0;
+            }
             switch (Command)
             {
                 case "stage":
@@ -187,7 +222,9 @@ internal static class CliProgram
                 }
                 case "run":
                 {
-                    RequireOptions(Options, "--host", "--mode", "--allow-native", "--grant", "--http-origin", "--http-public-only", "--diagnostics", "--timeout-ms", "--poll-ms", "--stdio", "--read-file", "--write-file", "--read-directory", "--write-directory", "--database-root", "--storage-root", "--providers", "--trusted-ffi", "--trusted-ffi-workers", "--tool", "--tool-cwd", "--context", "--env-keys", "--child-env-keys");
+                    RequireOptions(Options, "--host", "--mode", "--allow-native", "--grant", "--http-origin", "--http-public-only", "--diagnostics", "--timeout-ms", "--poll-ms", "--stdio", "--read-file", "--write-file", "--read-directory", "--write-directory", "--database-root", "--storage-root", "--providers", "--trusted-ffi", "--trusted-ffi-workers", "--tool", "--tool-cwd", "--context", "--env-keys", "--child-env-keys", "--signature", "--publisher-key");
+                    if (Compiled) { Required(Options, "--signature"); Required(Options, "--publisher-key"); }
+                    else if (Options.ContainsKey("--signature") || Options.ContainsKey("--publisher-key")) throw new ArgumentException("Publisher trust options require an .lpac application");
                     if (Options.GetValueOrDefault("--mode") == "headless")
                     {
                         if (Options.ContainsKey("--allow-native")) throw new ArgumentException("--allow-native applies to desktop launches. Use --providers or --trusted-ffi for headless execution.");
@@ -213,7 +250,10 @@ internal static class CliProgram
                     string Host = ResolveHost(Required(Options, "--host"));
                     if(Options.GetValueOrDefault("--mode")=="project") {
                         ProcessStartInfo Start=new(Host){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(Path.GetFullPath(Position??"lui.json"))!};
-                        Start.ArgumentList.Add("--project"); Start.ArgumentList.Add(Path.GetFullPath(Position??"lui.json"));
+                        Start.ArgumentList.Add(Compiled ? "--package" : "--project"); Start.ArgumentList.Add(Path.GetFullPath(Position??"lui.json"));
+                        if (Compiled) foreach (string Key in new[] {"--signature", "--publisher-key"}) {
+                            Start.ArgumentList.Add(Key); Start.ArgumentList.Add(Path.GetFullPath(Required(Options, Key)));
+                        }
                         if(Options.GetValueOrDefault("--allow-native")=="true") Start.ArgumentList.Add("--allow-native");
                         return RunNative(Start, Errors);
                     }
@@ -249,13 +289,27 @@ internal static class CliProgram
                 }
                 case "build":
                 {
-                    RequireOptions(Options, "--host", "--output", "--extensions", "--mode", "--project-tool");
+                    RequireOptions(Options, "--host", "--output", "--extensions", "--mode", "--project-tool", "--signature", "--publisher-key", "--allow-native", "--providers");
                     if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
                         throw new PlatformNotSupportedException("Packaging requires Windows or Linux");
                     bool HeadlessBuild=Options.GetValueOrDefault("--mode")=="headless";
                     if(OperatingSystem.IsLinux() && Options.GetValueOrDefault("--mode")!="project" && !HeadlessBuild)
                         throw new InvalidDataException("[LUI:CLI] Linux packaging requires project or headless mode");
                     string ManifestPath = Path.GetFullPath(Position ?? "lui.json");
+                    if(Compiled) {
+                        if(Options.GetValueOrDefault("--mode") is not ("project" or "headless")) throw new ArgumentException("Compiled distribution requires --mode project or headless");
+                        string CompiledHost=HeadlessBuild?Path.GetFullPath(Required(Options,"--host")):ResolveHost(Required(Options,"--host"));
+                        string HostRoot=Path.GetDirectoryName(CompiledHost)!;
+                        if(OperatingSystem.IsLinux()) {
+                            if(Path.GetFileName(HostRoot)!="bin") throw new InvalidDataException("[LUI:Package] InstalledHostRequired");
+                            HostRoot=Path.GetDirectoryName(HostRoot)!;
+                        }
+                        PackageBuilder.StageProject(ManifestPath,HostRoot,Required(Options,"--output"),Required(Options,"--project-tool"),HeadlessBuild,
+                            Required(Options,"--signature"),Required(Options,"--publisher-key"),Options.GetValueOrDefault("--allow-native")=="true",Options.GetValueOrDefault("--providers"));
+                        return 0;
+                    }
+                    if(Options.Keys.Any(Key=>Key is "--signature" or "--publisher-key" or "--allow-native" or "--providers"))
+                        throw new ArgumentException("Compiled distribution options require an .lpac input");
                     if(Options.GetValueOrDefault("--mode")=="project" || HeadlessBuild) {
                         string ProjectHost=HeadlessBuild?Path.GetFullPath(Required(Options,"--host")):ResolveHost(Required(Options,"--host"));
                         string Tool=Path.GetFullPath(Required(Options,"--project-tool"));
@@ -499,7 +553,9 @@ internal static class CliProgram
     {
         string Project = Path.GetFullPath(Manifest);
         ProcessStartInfo Start = new(Path.GetFullPath(Host)) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(Project)! };
-        Start.ArgumentList.Add("--project"); Start.ArgumentList.Add(Project);
+        Start.ArgumentList.Add(Project.EndsWith(".lpac", StringComparison.Ordinal) ? "--package" : "--project"); Start.ArgumentList.Add(Project);
+        foreach (string Key in new[] {"--signature", "--publisher-key"})
+            if (Options.TryGetValue(Key, out string? Value)) { Start.ArgumentList.Add(Key); Start.ArgumentList.Add(Path.GetFullPath(Value)); }
         if (Options.TryGetValue("--grant", out string? Names))
         {
             foreach (string Name in Names.Split(','))

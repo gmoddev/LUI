@@ -89,7 +89,7 @@ internal static class SdkTests
         var Historical=SdkInstallation.Resolve(Root,null,true)!;
         try { Historical.Configure(new() { ["--mode"]="headless" },"run"); throw new Exception("unexpected historical headless host"); }
         catch (InvalidDataException Error) when (Error.Message.Contains("HeadlessUnavailable")) {}
-        Candidate["SdkVersion"] = "0.1.0-preview.3";
+        Candidate["SdkVersion"] = "0.1.0-preview.6";
         File.WriteAllText(Metadata,Candidate.ToJsonString());
         Require(Invoke("doctor","--sdk",Root).Code==1,"next SDK silently lacked its headless component");
         string HeadlessRelative=OperatingSystem.IsWindows()?"Cli/LuiHeadlessHost.exe":"Native/HeadlessHost";

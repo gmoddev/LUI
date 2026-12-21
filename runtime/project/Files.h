@@ -16,6 +16,9 @@ public:
     virtual ~SourceReader() = default;
     virtual FileData Read(const std::string& Relative, size_t Maximum, const std::function<bool()>& Canceled = {}) const = 0;
     virtual void Validate(const std::string& Relative) const = 0;
+    // Compiled-package readers supply authenticated original source identities.
+    // Ordinary source readers always hash the captured bytes.
+    virtual std::string GetSourceHash(const std::string&, std::string_view Bytes) const;
 };
 class Anchor : public SourceReader {
 public:

@@ -1,0 +1,14 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "ServiceHost",
+    "Methods": [
+      {"Name": "Ready", "Arguments": [], "Returns": "boolean"},
+      {"Name": "Stop", "Arguments": [], "Returns": "boolean"},
+      {"Name": "GetState", "Arguments": [], "Returns": "string"}
+    ],
+    "Signals": [{"Name": "Stopping", "Arguments": ["string"]}]
+  }]
+}

@@ -1,0 +1,37 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopEdge",
+      "Methods": [
+        {
+          "Name": "Configure",
+          "Arguments": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Pointer",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "Changed",
+          "Arguments": [
+            "number",
+            "number"
+          ]
+        }
+      ]
+    }
+  ]
+}

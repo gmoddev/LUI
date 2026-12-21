@@ -17,6 +17,9 @@
 #include "internal/Diagnostics.h"
 #include "internal/Scheduler.h"
 #include "internal/Network.h"
+#if defined(LUI_VERIFIED_WORKSTATION)
+#include "security/Workstation.h"
+#endif
 #include "internal/Modules.h"
 #include "project/Host.h"
 #include "../ui/layout/Layout.h"
@@ -225,7 +228,7 @@ static void QueueParent(LuiRuntime* Runtime, const Node* Value) {
 }
 
 static bool ImageRegionsAvailable(const LuiRuntime* Runtime) {
-    return Runtime->BackendName=="winui3" || Runtime->BackendName=="gtk4";
+    return Runtime->BackendName=="winui3" || Runtime->BackendName=="gtk4" || Runtime->BackendName=="direct2d";
 }
 
 static void QueueImageRegion(LuiRuntime* Runtime, const Node* Value) {
@@ -433,6 +436,7 @@ static void SetParent(LuiRuntime* Runtime, Node* Value, Node* Parent) {
         Siblings.erase(std::remove(Siblings.begin(), Siblings.end(), Value->Id), Siblings.end());
     }
     Value->ParentId = Parent ? Parent->Id : 0;
+    LuiStyle::Invalidate(Runtime);
     if (Parent) Parent->Children.push_back(Value->Id);
     if(Parent && Parent->EffectiveSensitive) ClassifyNode(Runtime,Value);
     QueueParent(Runtime, Value);
@@ -523,8 +527,8 @@ static void SetProperty(lua_State* State, Node* Value, const char* Name, int Val
             (Length == 7 && std::memcmp(Mode, "Stretch", 7) == 0))) luaL_error(State, "[LUI:FrameSurface] InvalidArgument");
         Value->ScaleMode.assign(Mode, Length);
         QueueProperty(Runtime, Value, "ScaleMode", Value->ScaleMode);
-    } else if (LuiStyle::Set(State, Value, Key, ValueIndex)) {
-        Runtime->LayoutDirty = true;
+    } else if (LuiStyle::Set(State, Runtime, Value, Key, ValueIndex)) {
+        // Style setters invalidate only when authored declarations change.
     } else if (Key == "Secret" || Key == "Multiline" || Key == "MaxLength" || Key == "PlaceholderText") {
         if (Value->ClassName == "CodeEditor" && (Key == "Secret" || Key == "Multiline"))
             luaL_error(State, "[LUI:CodeEditor] Editing mode is immutable");
@@ -949,6 +953,7 @@ static bool CloneTree(lua_State* State, LuiRuntime* Runtime, const Node* Source,
     Value->ClipsDescendants = Source->ClipsDescendants;
     Value->ZIndex = Source->ZIndex;
     Value->StyleProperties = Source->StyleProperties;
+    Value->AppearanceTheme = Source->AppearanceTheme;
     Value->StyleGeometry = Source->StyleGeometry;
     Value->CellSize = Source->CellSize;
     Value->CellPadding = Source->CellPadding;
@@ -1198,6 +1203,20 @@ static int NodeSetStyles(lua_State* State) {
     return 1;
 }
 
+static int NodeResetStyle(lua_State* State) {
+    CheckModuleEffect(State);
+    auto* Runtime = GetRuntime(State);
+    Node* Value = GetNode(State, 1);
+    if (Value->WindowClosed || Value->WindowClosePending) luaL_error(State, "[LUI:Window] Closed or closing");
+    size_t Length = 0;
+    const char* Text = luaL_checklstring(State, 2, &Length);
+    const std::string Name(Text, Length);
+    if (LuiStyle::Reset(State, Runtime, Value, Name)) {
+        RecordSourceMutation(State, Value, Name.c_str());
+        FireSignal(Runtime, Value, "Changed");
+    }
+    return 0;
+}
 static int NodeIndex(lua_State* State) {
     Node* Value = GetNode(State, 1, true);
     const std::string Key = luaL_checkstring(State, 2);
@@ -1211,6 +1230,7 @@ static int NodeIndex(lua_State* State) {
         else if (Key == "SubmitFrame") lua_pushcfunction(State, NodeSubmitFrame, Method->Name);
         else if (Key == "ClearFrame") lua_pushcfunction(State, NodeClearFrame, Method->Name);
         else if (Key == "Focus") lua_pushcfunction(State, NodeFocus, Method->Name);
+        else if (Key == "ResetStyle") lua_pushcfunction(State, NodeResetStyle, Method->Name);
         else if (Key == "SetStyles") lua_pushcfunction(State, NodeSetStyles, Method->Name);
         else if (Key == "RequestClose") lua_pushcfunction(State, NodeRequestClose, Method->Name);
         else if (Key == "PreventClose") lua_pushcfunction(State, NodePreventClose, Method->Name);
@@ -1494,6 +1514,16 @@ static int UDim2FromScale(lua_State* State) {
     return 1;
 }
 
+void SandboxTaskThread(LuiRuntime* Runtime, lua_State* Thread) {
+    if (!Runtime->Sandboxed) return;
+    // Closures retain their authored/module environments. Only the new thread's
+    // fallback globals use the owner root; wrapping the caller's task proxy
+    // would keep every preceding recursive timer/task environment alive.
+    lua_xpush(Runtime->State, Thread, LUA_GLOBALSINDEX);
+    lua_replace(Thread, LUA_GLOBALSINDEX);
+    luaL_sandboxthread(Thread);
+}
+
 static int TaskSchedule(lua_State* State) {
     CheckModuleEffect(State);
     luaL_checktype(State, 1, LUA_TFUNCTION);
@@ -1501,7 +1531,7 @@ static int TaskSchedule(lua_State* State) {
     if (Runtime->TaskLimit && Runtime->Tasks.size() + Runtime->TaskRound.size() - Runtime->TaskRoundIndex >= Runtime->TaskLimit)
         luaL_error(State, "[LUI:Scheduler] PendingLimit");
     lua_State* Thread = lua_newthread(State);
-    if (Runtime->Sandboxed) luaL_sandboxthread(Thread);
+    SandboxTaskThread(Runtime, Thread);
     int Reference = lua_ref(State, -1);
     lua_pop(State, 1);
     lua_pushvalue(State, 1);
@@ -1521,7 +1551,7 @@ static int TaskDelay(lua_State* State) {
     if (Runtime->TaskLimit && Seconds > 31536000)
         luaL_error(State, "[LUI:Scheduler] DelayLimit");
     lua_State* Thread = lua_newthread(State);
-    if (Runtime->Sandboxed) luaL_sandboxthread(Thread);
+    SandboxTaskThread(Runtime, Thread);
     int Reference = lua_ref(State, -1);
     lua_pop(State, 1);
     lua_pushvalue(State, 2);
@@ -1659,7 +1689,7 @@ static int PlatformServiceSupports(lua_State* State) {
     const char* Capability = luaL_checkstring(State, 2);
     auto* Runtime = GetRuntime(State);
     const std::string Name = Capability;
-    lua_pushboolean(State, (Name == "NativeExtensions" &&
+    lua_pushboolean(State, (Name == "AppearanceProfiles" && LuiStyle::Supported(Runtime)) || (Name == "NativeExtensions" &&
         (Runtime->GrantedCapabilities & LUI_CAPABILITY_NATIVE_EXTENSIONS) != 0) ||
         (Name == "HostServices" &&
         (!Runtime->Sandboxed || (Runtime->GrantedCapabilities & LUI_CAPABILITY_HOST_SERVICES) != 0)) ||
@@ -1678,10 +1708,26 @@ static int PlatformServiceSupports(lua_State* State) {
     return 1;
 }
 
+static int SetWindowTheme(lua_State* State) {
+    CheckModuleEffect(State);
+    auto* Runtime = GetRuntime(State); Node* Window = GetNode(State, 2);
+    if (Window->ClassName != "Window" || Window->WindowClosed || Window->WindowClosePending)
+        luaL_error(State, "[LUI:Theme] Expected open Window");
+    LuiStyle::SetTheme(State, Runtime, Window, 3);
+    return 0;
+}
+static int GetWindowTheme(lua_State* State) {
+    const Node* Window = GetNode(State, 2);
+    if (Window->ClassName != "Window") luaL_error(State, "[LUI:Theme] Expected Window");
+    LuiStyle::PushTheme(State, Window);
+    return 1;
+}
 static int ThemeServiceIndex(lua_State* State) {
     const std::string Name = luaL_checkstring(State, 2);
     auto* Runtime = GetRuntime(State);
     if (Name == "CurrentTheme") lua_pushstring(State, Runtime->CurrentTheme.c_str());
+    else if (Name == "SetWindowTheme") lua_pushcfunction(State, SetWindowTheme, "ThemeService.SetWindowTheme");
+    else if (Name == "GetWindowTheme") lua_pushcfunction(State, GetWindowTheme, "ThemeService.GetWindowTheme");
     else if (Name == "ThemeChanged") {
         *static_cast<SignalValue*>(lua_newuserdata(State, sizeof(SignalValue))) = {0, "ThemeChanged"};
         lua_getfield(State, LUA_REGISTRYINDEX, "LuiSignalMeta");
@@ -1739,6 +1785,7 @@ static void DeliverTheme(LuiRuntime* Runtime) {
         return;
     }
     Runtime->CurrentTheme.swap(Runtime->PendingTheme);
+    LuiStyle::Invalidate(Runtime);
     Runtime->LayoutDirty = true;
     Runtime->PendingTheme.clear();
     const std::vector<int> Snapshot = Runtime->ThemeListeners;
@@ -1970,6 +2017,11 @@ extern "C" LUI_API void LUI_CALL Lui_ReportBackendError(LuiRuntime* Runtime, con
     if (CheckOwner(Runtime) && Message) Runtime->BackendError = Message;
 }
 
+extern "C" LUI_API int LUI_CALL Lui_SetAppearanceSupportV1(LuiRuntime* Runtime, uint32_t Version) {
+    if (!CheckOwner(Runtime) || Runtime->ApplicationStarted || Runtime->ShuttingDown || Version != 1) return 0;
+    Runtime->AppearanceSupported = true;
+    return 1;
+}
 extern "C" LUI_API void LUI_CALL Lui_SetBackendName(LuiRuntime* Runtime, const char* Name) {
     if (!CheckOwner(Runtime) || !Name) return;
     if (!Runtime->ServiceRefs.empty()) {
@@ -2580,6 +2632,7 @@ extern "C" LUI_API int LUI_CALL Lui_SystemThemeChanged(LuiRuntime* Runtime, cons
     }
     if (!Runtime->ApplicationStarted) {
         Runtime->CurrentTheme = Value;
+        LuiStyle::Invalidate(Runtime);
         return 1;
     }
     Runtime->PendingTheme = Value;
@@ -2601,6 +2654,9 @@ static void StopGeneration(LuiRuntime* Runtime) {
         Runtime->ShuttingDown = true;
         Runtime->PendingUiCompletions.clear();
     }
+#if defined(LUI_VERIFIED_WORKSTATION)
+    Lui::Workstation::Stop(Runtime);
+#endif
     CloseNetwork(Runtime);
     RetireDesktopServices(Runtime);
     CloseNativeServices(Runtime);

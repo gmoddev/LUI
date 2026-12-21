@@ -101,10 +101,11 @@ internal sealed class SdkInstallation
                 if (!Components.ContainsKey("HeadlessHost")) throw Invalid("HeadlessUnavailable: select a candidate SDK with a headless host");
                 Component("--host", "HeadlessHost");
             }
-            else Component("--host", "NativeHost");
+            else if (!(Command == "build" && Options.GetValueOrDefault("--format") == "lpac")) Component("--host", "NativeHost");
         }
         if (Command == "preview") { Component("--host", "PreviewHost"); Component("--runtime", "Runtime"); }
-        if (Command is "stage" or "verify" || (Command == "build" && Options.GetValueOrDefault("--mode") is ("project" or "headless"))) Component("--project-tool", "ProjectTool");
+        if (Command is "stage" or "verify" or "inspect" or "sign" ||
+            (Command == "build" && (Options.GetValueOrDefault("--format") == "lpac" || Options.GetValueOrDefault("--mode") is ("project" or "headless")))) Component("--project-tool", "ProjectTool");
     }
 
     internal object Describe() => new { SchemaVersion = 1, Status = "Ready", SdkVersion = Version, Target, SdkManifestSha256 = Digest, SdkRoot = Root, Components,

@@ -12,6 +12,18 @@ extern "C" {
 #define LUI_PROJECT_ABI_VERSION 1u
 typedef struct LuiProject LuiProject;
 
+/* Additive desktop/headless host API. All three paths are host-selected absolute
+   UTF-8, NUL-terminated, at most 4096 bytes. PublicPem is an external trusted
+   Ed25519 publisher key; Signature is a detached 64-byte signature. No implicit
+   trust, source overrides, native dependency loading or VM execution occurs.
+   Uses bounded immutable captured package bytes. Existing project ABI unchanged. */
+LUI_API int LUI_CALL Lui_ApplicationPrepareV1(const char* PackagePath, const char* SignaturePath,
+    const char* PublicPem, LuiProject** Output, char* Error, uint64_t ErrorCapacity);
+/* Copy authenticated packaged resource bytes. Null Buffer/zero Capacity queries
+   required size. Source projects return zero. No filesystem reread. */
+LUI_API int LUI_CALL Lui_ProjectCopyResourceV1(const LuiProject* Project, const char* Name,
+    void* Buffer, uint64_t Capacity, uint64_t* RequiredBytes);
+
 /* Desktop owner only. Zero on success; LUI_NATIVE_* status otherwise. Call on
    the runtime owner thread after explicit Storage grant, before native binding
    or execution. Project must declare Storage.ApplicationId. DataRoot is an
@@ -98,6 +110,14 @@ LUI_API int LUI_CALL Lui_ProjectResolve(const LuiProject* Project,
 /* Opt-in for an owner that already verified its first-party native images.
    Freezes the Luau globals. Native machine code still has process privileges. */
 #define LUI_PROJECT_RUN_SANDBOX_NATIVE_SCRIPT 2u
+/* Host-only, opt-in attribution. No Luau reflection or capability change. */
+#define LUI_PROJECT_RUN_MODULE_METRICS 4u
+typedef struct LuiProjectModuleMetricsV1 {
+    uint32_t StructSize, AbiVersion;
+    uint64_t ResolveCalls, CacheHits, LoadedModules;
+    uint64_t ResolveNanoseconds, LoadNanoseconds;
+} LuiProjectModuleMetricsV1;
+LUI_API int LUI_CALL Lui_ProjectGetModuleMetricsV1(LuiRuntime* Runtime, LuiProjectModuleMetricsV1* Output);
 typedef struct LuiProjectRunOptionsV1 {
     uint32_t StructSize, AbiVersion;
     uint32_t Flags;

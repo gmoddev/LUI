@@ -57,8 +57,10 @@ struct WebSocketWrite {
 struct WebSocketConnection {
     // Reservation is released after all payloads, protocol storage and handlers.
     std::shared_ptr<WebSocketReservation> Reservation;
-    explicit WebSocketConnection(NetworkContext* Network) : Network(Network), Deadline(Network->Io), CloseDeadline(Network->Io),
-        IdleTimer(Network->Io), PingTimer(Network->Io), PongTimer(Network->Io) {}
+    explicit WebSocketConnection(NetworkContext* Network,size_t SendSlots) : Network(Network), SendReferences(SendSlots,0), Deliveries(SendSlots+2),
+        Deadline(Network->Io), CloseDeadline(Network->Io), IdleTimer(Network->Io), PingTimer(Network->Io), PongTimer(Network->Io) {
+        for(auto& Delivery:Deliveries) Delivery=0;
+    }
     NetworkContext* Network;
     std::shared_ptr<void> HostedLease;
     std::function<void()> HostedClosed;
@@ -67,8 +69,8 @@ struct WebSocketConnection {
     bool OwnerPublished = false;
     int Id = 0, ConnectReference = 0;
     int OwnerConnectReference = 0;
-    std::array<int, 16> SendReferences{}; // Owner only, includes queued results.
-    std::array<std::atomic<int>, 18> Deliveries{}; // Positive pending, negative queued, zero retired; protected by CompletionMutex when queuing.
+    std::vector<int> SendReferences; // Owner only; bounded by the admitted message-count budget.
+    std::vector<std::atomic<int>> Deliveries; // Fixed size for this socket; positive pending, negative queued, zero retired.
     std::atomic<int> Emergency{0}; // Allocation-free worker-to-owner failure handoff.
     std::atomic<int> TerminalFailure{0};
     int ReceiveReference = 0; // Owner-only admission flag; cleared before resume.
@@ -159,7 +161,7 @@ static void DrainWebSocketFailures(LuiRuntime* Runtime) {
         const auto& Socket = Entry.second; const int Failure = Socket->Emergency.exchange(0);
         if (!Failure) continue;
         try {
-            std::array<int, 18> References{}; References[0] = Socket->OwnerConnectReference; References[1] = Socket->ReceiveReference;
+            std::vector<int> References(Socket->SendReferences.size()+2); References[0] = Socket->OwnerConnectReference; References[1] = Socket->ReceiveReference;
             std::copy(Socket->SendReferences.begin(), Socket->SendReferences.end(), References.begin() + 2);
             for (int Reference : References) if (Reference) {
                 NetworkCompletion Completion; Completion.WebSocket = Socket; Completion.Reference = Reference;
@@ -443,10 +445,15 @@ static void WriteWebSocketHandshake(const std::shared_ptr<WebSocketConnection>& 
     else asio::async_write(Socket->Connection->Socket, asio::buffer(Socket->HandshakeWire), std::move(Handler));
 }
 static void CancelWebSockets(NetworkContext* Network, const HttpTokenRoot& Token) {
-    std::array<std::shared_ptr<WebSocketConnection>, 8> Active{}; size_t Count = 0;
-    for (const auto& Entry : Network->ActiveWebSockets) Active[Count++] = Entry.second;
-    for (size_t Index = 0; Index < Count; ++Index) if (Active[Index]->Cancellation == Token)
-        WebSocketGuard(Active[Index], [Socket = Active[Index]] { FinishWebSocket(Socket, "[LUI:WebSocket] Canceled"); })();
+    // Finish can erase/restart roots and invalidate hash iterators. Re-find one
+    // matching root each time; cancellation must not allocate an old eight-slot snapshot.
+    for(;;) {
+        auto Found=std::find_if(Network->ActiveWebSockets.begin(),Network->ActiveWebSockets.end(),[&](const auto& Pair){return Pair.second->Cancellation==Token;});
+        if(Found==Network->ActiveWebSockets.end()) break;
+        auto Socket=Found->second;
+        if(Socket->Phase==3) {Network->ActiveWebSockets.erase(Found);continue;}
+        WebSocketGuard(Socket,[Socket]{FinishWebSocket(Socket,"[LUI:WebSocket] Canceled");})();
+    }
 }
 static void CloseWebSockets(NetworkContext* Network) {
     // Worker is already joined; do not queue any callbacks into a retiring VM.
@@ -500,6 +507,7 @@ static int WebSocketDenseArray(lua_State* State, int Table, int Max) {
 }
 static int ConnectWebSocketImpl(lua_State* State) {
     CheckModuleEffect(State); auto* Runtime = GetRuntime(State);
+    if (Runtime->NetworkDraining) return Raise(State,"[LUI:WebSocket] Draining");
     if (!(Runtime->GrantedCapabilities & LUI_CAPABILITY_NETWORK_CLIENT)) return Raise(State, "[LUI:WebSocket] PermissionDenied");
     size_t Length = 0; const char* UrlText = luaL_checklstring(State, 2, &Length);
     if (Length > 8192) return Raise(State, "[LUI:WebSocket] InvalidUrl");
@@ -565,13 +573,13 @@ static int ConnectWebSocketImpl(lua_State* State) {
     Code = Lui::WebSocket::BuildHandshake(Destination, Headers, Protocols, RequestOrigin, Wire, Accept);
     if (Code != Lui::WebSocket::Error::None) return Raise(State, "[LUI:WebSocket] %s", Lui::WebSocket::GetErrorName(Code));
     CheckAwait(State);
-    const uint64_t Reserved = 3ull * MaxQueue + 2ull * MaxMessage + 512 * 1024;
+    const uint64_t Reserved = 3ull * MaxQueue + 2ull * MaxMessage + 512 * 1024 + 256ull*(MaxMessages>16?MaxMessages-16:0);
     if (Limits->LiveConnections >= Limits->MaxConnections || Reserved > Limits->MaxReservedBytes || Limits->ReservedBytes > Limits->MaxReservedBytes - Reserved) {
         ++Limits->Rejected; return Raise(State, "[LUI:WebSocket] ResourceExhausted");
     }
     auto* Network = Context(Runtime);
     if (Network->NextId <= 0 || Network->NextId == 2147483647) return Raise(State, "[LUI:WebSocket] ResourceExhausted");
-    auto Socket = std::make_shared<WebSocketConnection>(Network); Socket->Id = Network->NextId++;
+    auto Socket = std::make_shared<WebSocketConnection>(Network,MaxMessages); Socket->Id = Network->NextId++;
     Socket->Reservation = std::make_shared<WebSocketReservation>(Limits, Reserved); Socket->Cancellation = std::move(Cancellation);
     Socket->HandshakeWire = std::move(Wire); Socket->Handshake = std::make_unique<Lui::WebSocket::Handshake>(Accept, Protocols);
     Socket->Parser = std::make_unique<Lui::WebSocket::Parser>(MaxMessage, MaxFrame); Socket->MaxMessageBytes = MaxMessage; Socket->MaxFrameBytes = MaxFrame;

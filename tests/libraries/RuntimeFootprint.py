@@ -81,7 +81,7 @@ def SdkFootprint():
     Added = set(Profiles) - {'Baseline'} | {'asset-report', 'app-tests', 'timestamp-viewer'}
     with tempfile.TemporaryDirectory(prefix='lui-sdk-footprint-') as Temp:
         Folder = Path(Temp)
-        Package.StageOptionalLibraries(Root, Folder, '0.1.0-preview.3')
+        Package.StageOptionalLibraries(Root, Folder, '0.1.0-preview.6')
         Files = [(File.relative_to(Folder).as_posix(), File) for File in sorted(Folder.rglob('*')) if File.is_file()]
         Previous = Payload([(Name, File) for Name, File in Files if Name.split('/')[1] not in Added])
         Current = Payload(Files)

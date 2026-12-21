@@ -1,6 +1,8 @@
 #include "Files.h"
+#include "Project.h"
 
 namespace Lui::Project::Internal {
+std::string SourceReader::GetSourceHash(const std::string&, std::string_view Bytes) const { return Hash(Bytes); }
 std::string Fold(std::string_view Text) {
     std::string Result(Text);
     for (char& Character : Result) if (Character >= 'A' && Character <= 'Z') Character += 'a' - 'A';

@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "DesktopPreferences",
+    "Methods": [{"Name":"Read","Arguments":["string"],"Returns":"number"}],
+    "Signals": [{"Name":"Changed","Arguments":[]}]
+  }]
+}

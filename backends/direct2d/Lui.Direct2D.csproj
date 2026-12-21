@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ApplicationManifest>Direct2D.manifest</ApplicationManifest>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Desktop.cs;FileDrop.cs" />
+    <Compile Include="../../tools/project/PreparedProject.cs" Link="PreparedProject.cs" />
+    <Compile Include="../windows/WindowsDesktopHost.cs" Link="Desktop/WindowsDesktopHost.cs" />
+    <Compile Include="../winui3/WinUIBackend.Desktop*.cs"
+             Exclude="../winui3/WinUIBackend.DesktopDrag.cs;../winui3/WinUIBackend.DesktopWindows.cs"
+             Link="Desktop/%(Filename)%(Extension)" />
+    <Compile Include="../winui3/WinUIBackend.Application*.cs;../winui3/WinUIBackend.WindowMetrics.cs;../winui3/WinUIBackend.ShellCatalog.cs"
+             Link="Desktop/%(Filename)%(Extension)" />
+    <None Include="$(LuiShellGuard)" Link="LuiShellGuard.exe" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiShellGuard)' != ''" />
+    <None Include="$(LuiNativeDll)" Link="LuiRuntime.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiNativeDll)' != ''" />
+    <None Include="$([System.IO.Path]::GetDirectoryName('$(LuiNativeDll)'))/LuiDirect2D.dll" Link="LuiDirect2D.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiNativeDll)' != ''" />
+    <None Include="../../third_party/licenses/OpenSSL.txt;../../third_party/licenses/Json.txt" Link="THIRD-PARTY-LICENSES/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

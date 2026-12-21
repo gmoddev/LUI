@@ -1,0 +1,47 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopApplications",
+      "Methods": [
+        {
+          "Name": "Pinned",
+          "Arguments": [],
+          "Returns": "string"
+        },
+        {
+          "Name": "Search",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "string"
+        },
+        {
+          "Name": "Retain",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Refresh",
+          "Arguments": [],
+          "Returns": "number"
+        },
+        {
+          "Name": "Status",
+          "Arguments": [],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "IconsChanged",
+          "Arguments": []
+        }
+      ]
+    }
+  ]
+}

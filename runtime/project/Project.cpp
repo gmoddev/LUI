@@ -256,7 +256,7 @@ std::shared_ptr<const Snapshot> Internal::PrepareSources(const SourceReader& Fil
                 if (!Physical.insert(Input.Identity).second) Fail("DuplicateIdentity");
                 if (!Utf8(Input.Bytes)) Fail("InvalidSource");
                 SourceBytes += Input.Bytes.size();
-                Value.Bytes = std::move(Input.Bytes); Value.Hash = Hash(Value.Bytes);
+                Value.Bytes = std::move(Input.Bytes); Value.Hash = Files.GetSourceHash(Value.StagedPath, Value.Bytes);
                 SourceHashes[Value.Id] = Value.Hash;
                 if (Pair.first == "app" && Value.StagedPath == Script) Result->Entry = Value.Id;
                 Result->Sources.emplace(Value.Id, std::move(Value));

@@ -1,0 +1,10 @@
+<Project>
+  <!-- Use only with the Direct2D project and a separate test output. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>Lui.Desktop.WindowsDesktopHost</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)DesktopSearch.cs" />
+  </ItemGroup>
+</Project>

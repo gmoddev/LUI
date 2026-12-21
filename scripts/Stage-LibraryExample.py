@@ -31,7 +31,7 @@ RuntimeExamples = {
     'file-inspector': ('Encoding', 'LuiWorkbench'),
     'app-tests': ('Spec', 'Encoding', 'Binary'),
 }
-ExampleNames = ('commands', 'workbench', 'json-client', 'numeric-input', 'command-shortcuts', 'selected-files', *RuntimeExamples)
+ExampleNames = ('commands', 'workbench', 'json-client', 'numeric-input', 'command-shortcuts', 'selected-files', 'desktop-dock', *RuntimeExamples)
 HostExamples = {'tool-session': ('Stdio','Process','Json'), 'tool-pipeline': ('Stdio','Process','Json'), 'spec-cli': ('Args','Spec','Random','Json','Stdio'), 'source-inspect': ('Language','Process','Json','Stdio'), 'parallel-data': ('Workers','Messages','Json','Stdio'), 'folder-copy': ('LuiWorkbench','Stdio'), 'tool-check': ('Stdio','Process','Json'), 'context-report': ('Stdio','Context'), 'pipe-copy': ('Stdio',), 'atomic-copy': ('Stdio','LuiWorkbench'), 'file-summary': ('LuiWorkbench', 'Stdio'), 'json-lines': ('Stdio','Json')}
 ExampleNames += tuple(HostExamples)
 ProviderExamples = {'codec': ('Compression',), 'digest': ('Crypto',), 'records': ('SQLite',), 'live-records': ('SQLite',), 'regex-filter': ('Regex',), 'toml-config': ('Toml',)}
@@ -62,6 +62,8 @@ def Stage(Root, Name, Output, Sdk=None, Fixture=None):
     Sources = [('LuiWorkbench', Root / 'libraries/LuiWorkbench')]
     if Name in RuntimeExamples:
         Sources = [(Alias, Root / 'libraries' / Alias) for Alias in RuntimeExamples[Name]]
+    if Name == 'desktop-dock':
+        Sources = [(Alias, Root / 'libraries' / Alias) for Alias in ('Json', 'LuiWorkbench')]
     if Name in HostExamples:
         Sources = [(Alias, Root / 'libraries' / Alias) for Alias in HostExamples[Name]]
     if Name in FfiExamples:
@@ -92,6 +94,8 @@ def Stage(Root, Name, Output, Sdk=None, Fixture=None):
                 Desktop = {'DockModel.luau', 'DockHost.luau', 'WindowMetrics.luau', 'Presentation.luau'}
                 Used = {'dock-workspace': Desktop, 'dock-editor': {'DockModel.luau', 'DockHost.luau'}}.get(Name,set())
                 ModuleFiles = [File for File in ModuleFiles if File not in Desktop or File in Used]
+                if Name == 'desktop-dock':
+                    ModuleFiles = ['Preferences.luau']
         else:
             ModuleFiles = ['Scope.luau', 'State.luau', 'VirtualList.luau']
         for File in [Package / Name for Name in sorted(ModuleFiles)]:
@@ -111,6 +115,12 @@ def Stage(Root, Name, Output, Sdk=None, Fixture=None):
             'Lock': 'Modules.lock.json', 'Dependencies': Dependencies}}
     if Name == 'workbench':
         Manifest['Storage'] = {'ApplicationId': 'lui.example.workbench'}
+    if Name == 'desktop-dock':
+        Declaration = 'DesktopWindows.json'
+        (Output / Declaration).write_bytes((Source.parent / Declaration).read_bytes())
+        Manifest['Capabilities'] = ['HostServices', 'Storage']
+        Manifest['ExtensionDeclarations'] = [Declaration]
+        Manifest['Storage'] = {'ApplicationId': 'lui.example.desktop-dock'}
     if Name == 'json-client':
         Manifest['Capabilities'] = ['network.client', 'network.server']
     if Name in ('selected-files', 'file-inspector'):

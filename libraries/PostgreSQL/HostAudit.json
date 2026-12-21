@@ -1,0 +1,76 @@
+{
+  "SchemaVersion": 3,
+  "AbiVersion": 2,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "PostgreSQLAudit",
+      "ResourceKindCount": 2,
+      "Methods": [
+        {
+          "Name": "OpenPool",
+          "Profile": "OwnedAsync",
+          "MaxInputBytes": 128,
+          "MaxResultBytes": 1024,
+          "InputKind": 0,
+          "ResultKind": 1,
+          "DeadlineMilliseconds": 300000
+        },
+        {
+          "Name": "Query",
+          "Profile": "OwnedAsync",
+          "MaxInputBytes": 1048576,
+          "MaxResultBytes": 1048576,
+          "InputKind": 1,
+          "ResultKind": 0,
+          "DeadlineMilliseconds": 300000
+        },
+        {
+          "Name": "Begin",
+          "Profile": "OwnedAsync",
+          "MaxInputBytes": 256,
+          "MaxResultBytes": 4096,
+          "InputKind": 1,
+          "ResultKind": 2,
+          "DeadlineMilliseconds": 300000
+        },
+        {
+          "Name": "TransactionQuery",
+          "Profile": "OwnedAsync",
+          "MaxInputBytes": 1048576,
+          "MaxResultBytes": 1048576,
+          "InputKind": 2,
+          "ResultKind": 0,
+          "DeadlineMilliseconds": 300000
+        },
+        {
+          "Name": "Commit",
+          "Profile": "OwnedAsync",
+          "MaxInputBytes": 2,
+          "MaxResultBytes": 4096,
+          "InputKind": 2,
+          "ResultKind": 0,
+          "DeadlineMilliseconds": 300000
+        },
+        {
+          "Name": "Rollback",
+          "Profile": "OwnedAsync",
+          "MaxInputBytes": 2,
+          "MaxResultBytes": 4096,
+          "InputKind": 2,
+          "ResultKind": 0,
+          "DeadlineMilliseconds": 300000
+        },
+        {
+          "Name": "Stats",
+          "Profile": "OwnedAsync",
+          "MaxInputBytes": 2,
+          "MaxResultBytes": 4096,
+          "InputKind": 1,
+          "ResultKind": 0,
+          "DeadlineMilliseconds": 300000
+        }
+      ]
+    }
+  ]
+}

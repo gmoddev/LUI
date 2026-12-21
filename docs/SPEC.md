@@ -31,10 +31,22 @@ Ready means shared consumption, never visible scanout. Clear and destruction
 invalidate stale uploads; clones start empty. Four live/retained retired surfaces,
 three allocations per surface and 64 MiB including reserved native staging bound
 ownership across runtime replacement. Supports('FrameSurface') requires a native
-adapter; headless CPU tests do not qualify native presentation. A Windows native
-qualification helper exists, while the production fenced presenter gate remains
-incomplete; GTK frame presentation remains unimplemented. Browser/mobile, GPU
-and zero-copy remain unsupported.
+adapter; headless CPU tests do not qualify native presentation. WinUI registers
+the fenced presenter when its matching native presenter is available; GTK4 uses
+owned CPU-backed GdkMemoryTexture presentation. See the [GTK contract](../backends/gtk4/README.md)
+and [presentation ownership](WORKBENCH-PRESENTATION.md). Availability must be queried
+at runtime. These paths do not promise application-supplied GPU resources,
+zero-copy, browser/mobile presentation or physical display latency.
+
+## Appearance profiles
+
+Legacy remains the default. Stage 2 source implements opt-in Native/Portable
+profiles, window color mode/density, semantic colors, typography, TextButton
+variants and ResetStyle through the existing resolution/projection pipeline.
+Authored values and inherited/theme/platform sources remain distinct. See the
+[appearance guide](APPEARANCE.md), [ADR 0096](decisions/0096-appearance-contract.md)
+and [actual evidence and open native gates](PRESENTATION-STAGE2.md). Public SDK
+releases retain their own API/version scope.
 
 ## Modular projects
 

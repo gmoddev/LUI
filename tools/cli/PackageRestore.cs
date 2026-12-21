@@ -6,7 +6,7 @@ namespace Lui.Cli;
 
 internal static class PackageRestore
 {
-    internal const string DefaultSdk = "0.1.0-preview.3";
+    internal const string DefaultSdk = "0.1.0-preview.6";
     private const string CachePath = ".lui/Packages";
     internal const string PinsName = "LuiPackages.lock.json";
     private sealed record Pin(string Name, string Version, string Sha256);

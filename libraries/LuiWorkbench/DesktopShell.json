@@ -1,0 +1,88 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopShell",
+      "Methods": [
+        {
+          "Name": "Watch",
+          "Arguments": [
+            "string",
+            "boolean"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Command",
+          "Arguments": [
+            "string",
+            "string"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Accept",
+          "Arguments": [
+            "string",
+            "number"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Read",
+          "Arguments": [
+            "string",
+            "number"
+          ],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "Changed",
+          "Arguments": [
+            "number"
+          ]
+        },
+        {
+          "Name": "Heartbeat",
+          "Arguments": [
+            "number"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "DesktopEdge",
+      "Methods": [
+        {
+          "Name": "Configure",
+          "Arguments": [
+            "string",
+            "number",
+            "boolean"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Pointer",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "Changed",
+          "Arguments": [
+            "number",
+            "number"
+          ]
+        }
+      ]
+    }
+  ]
+}

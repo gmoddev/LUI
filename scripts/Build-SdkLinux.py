@@ -15,9 +15,11 @@ def Main():
     Parser=argparse.ArgumentParser(description=__doc__)
     Parser.add_argument('--native-build',type=Path,required=True)
     Parser.add_argument('--output',type=Path,required=True)
-    Parser.add_argument('--version',choices=('0.1.0-preview.3',),required=True)
+    Parser.add_argument('--version',choices=('0.1.0-preview.6',),required=True)
+    Parser.add_argument('--runtime-framework-version',default='')
     Args=Parser.parse_args()
     if platform.system()!='Linux' or platform.machine() not in ('x86_64','amd64'):raise ValueError('Linux x64 build required')
+    if Args.runtime_framework_version and not __import__('re').fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',Args.runtime_framework_version):raise ValueError('Invalid runtime version')
     Root=Path(__file__).resolve().parents[1];Build=Args.native_build.resolve(strict=True);Output=Args.output.absolute()
     Managed=Output.parent/(Output.name+'.ManagedBuild')
     if Output.exists() or Managed.exists():raise ValueError('Choose fresh SDK and managed output directories')
@@ -29,7 +31,8 @@ def Main():
     for Project,Part in [('tools/cli/Lui.Cli.csproj','Cli'),('tools/preview-host/Lui.PreviewHost.csproj','Preview')]:
         Run(['dotnet','publish',Root/Project,'--configuration','Release','--runtime','linux-x64','--self-contained','true',
              '--artifacts-path',Managed,'-m:2','-p:PublishTrimmed=false','-p:PublishSingleFile=false',
-             '-p:PublishReadyToRun=false','-p:DebugType=None','-p:DebugSymbols=false','--output',Output/Part])
+             '-p:PublishReadyToRun=false','-p:DebugType=None','-p:DebugSymbols=false','-p:UseSharedCompilation=false','-nodeReuse:false',
+             '--output',Output/Part,*(['-p:RuntimeFrameworkVersion='+Args.runtime_framework_version] if Args.runtime_framework_version else [])])
     Run(['cmake','--install',Build,'--prefix',Output/'Native','--component','GtkHost'])
     Run(['cmake','--install',Build,'--prefix',Output/'Native','--component','SdkHeadless'])
     (Output/'Tools').mkdir()

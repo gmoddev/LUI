@@ -7,11 +7,19 @@ internal static class PackageBuilder
 {
     // Project content stays beneath Application to reserve the platform host
     // namespace. The native index governs every declared application input.
-    public static void StageProject(string Manifest,string HostDirectory,string Output,string Tool,bool Headless=false)
+    public static void StageProject(string Manifest,string HostDirectory,string Output,string Tool,bool Headless=false,
+        string? Signature=null,string? PublisherKey=null,bool AllowNative=false,string? Providers=null)
     {
         Output=Path.GetFullPath(Output); HostDirectory=Path.GetFullPath(HostDirectory);
         if(Directory.Exists(Output) || File.Exists(Output)) throw new InvalidDataException("[LUI:Package] OutputExists");
         bool Linux=OperatingSystem.IsLinux();
+        bool Compiled=Signature is not null || PublisherKey is not null;
+        if(Compiled && (Signature is null || PublisherKey is null || Path.GetExtension(Manifest)!=".lpac"))
+            throw new InvalidDataException("[LUI:Package] PublisherTrustRequired");
+        string[] NativeProviders=Providers?.Split(',')??[];
+        if(NativeProviders.Any(Name=>Name is not ("Crypto" or "Compression" or "SQLite" or "Regex" or "Toml")))
+            throw new InvalidDataException("[LUI:Package] ProviderNotQualified");
+        if((!Headless && NativeProviders.Length>0) || (Headless && AllowNative)) throw new InvalidDataException("[LUI:Package] InvalidOptions");
         if((System.IO.File.GetAttributes(HostDirectory)&FileAttributes.ReparsePoint)!=0 ||
             !System.IO.File.Exists(Path.Combine(HostDirectory,Headless?(Linux?"bin/LuiHeadlessHost":"LuiHeadlessHost.exe"):(Linux?"bin/lui-gtk":"Lui.WinUI.exe"))) ||
             !System.IO.File.Exists(Path.Combine(HostDirectory,Linux?"lib/libLuiRuntime.so":"LuiRuntime.dll"))) throw new InvalidDataException("[LUI:Package] InvalidHost");
@@ -31,7 +39,15 @@ internal static class PackageBuilder
         try {
         // A native staging child performs captured-content creation/validation.
         System.Diagnostics.ProcessStartInfo Start=new(Tool){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
-        foreach(string Arg in new[]{"--stage",Path.GetFullPath(Manifest),Path.Combine(Output,"Application")}) Start.ArgumentList.Add(Arg);
+        string[] PrepareArgs;
+        if(Compiled) {
+            string Application=Path.Combine(Output,"Application");Directory.CreateDirectory(Application);
+            File.Copy(Path.GetFullPath(Manifest),Path.Combine(Application,"App.lpac"));
+            File.Copy(Path.GetFullPath(Signature!),Path.Combine(Application,"App.lpac.sig"));
+            File.Copy(Path.GetFullPath(PublisherKey!),Path.Combine(Application,"Publisher.pem"));
+            PrepareArgs=["--verify-application",Path.Combine(Application,"App.lpac"),Path.Combine(Application,"App.lpac.sig"),Path.Combine(Application,"Publisher.pem")];
+        } else PrepareArgs=["--stage",Path.GetFullPath(Manifest),Path.Combine(Output,"Application")];
+        foreach(string Arg in PrepareArgs) Start.ArgumentList.Add(Arg);
         using var Child=System.Diagnostics.Process.Start(Start)??throw new IOException("[LUI:Package] ToolFailed");
         static async Task ReadBounded(StreamReader Reader) {
             char[] Buffer=new char[1024]; int Total=0, Count;
@@ -44,7 +60,14 @@ internal static class PackageBuilder
         } catch(TimeoutException) {throw new InvalidDataException("[LUI:Package] LimitExceeded");}
         finally {if(!Child.HasExited) Child.Kill(true); Child.WaitForExit();}
         foreach(string File in Files) {string Target=Path.Combine(Output,Path.GetRelativePath(HostDirectory,File)); Directory.CreateDirectory(Path.GetDirectoryName(Target)!); System.IO.File.Copy(File,Target,false);}
-        if(Headless && !Linux) {
+        if(Compiled) {
+            string NativeArguments=Headless?string.Concat(NativeProviders.Select(Name=>" --provider "+Name)):(AllowNative?" --allow-native":"");
+            if(Linux) {
+                string Launcher=Path.Combine(Output,"Start-LUI.sh");
+                File.WriteAllText(Launcher,"#!/bin/sh\nset -eu\nRoot=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexec \"$Root/bin/"+(Headless?"LuiHeadlessHost":"lui-gtk")+"\" --package \"$Root/Application/App.lpac\" --signature \"$Root/Application/App.lpac.sig\" --publisher-key \"$Root/Application/Publisher.pem\""+NativeArguments+" \"$@\"\n");
+                File.SetUnixFileMode(Launcher,UnixFileMode.UserRead|UnixFileMode.UserWrite|UnixFileMode.UserExecute|UnixFileMode.GroupRead|UnixFileMode.GroupExecute|UnixFileMode.OtherRead|UnixFileMode.OtherExecute);
+            } else File.WriteAllText(Path.Combine(Output,"Start-LUI.cmd"),"@echo off\r\n\"%~dp0"+(Headless?"LuiHeadlessHost.exe":"Lui.WinUI.exe")+"\" --package \"%~dp0Application\\App.lpac\" --signature \"%~dp0Application\\App.lpac.sig\" --publisher-key \"%~dp0Application\\Publisher.pem\""+NativeArguments+" %*\r\n");
+        } else if(Headless && !Linux) {
             File.Move(Path.Combine(Output,"LuiHeadlessHost.exe"),Path.Combine(Output,"Start-LUI.exe"));
         } else if(Linux) {
             string Launcher=Path.Combine(Output,"Start-LUI.sh");

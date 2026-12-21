@@ -15,6 +15,8 @@
     <RootNamespace>Lui.WinUI</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Update="Microsoft.NETCore.App" RuntimeFrameworkVersion="$(LuiRuntimeFrameworkVersion)" Condition="'$(LuiRuntimeFrameworkVersion)' != ''" />
+    <Compile Include="../windows/WindowsDesktopHost.cs" Link="Desktop/WindowsDesktopHost.cs" />
     <Compile Include="../../tools/project/AppManifest.cs" Link="AppManifest.cs" />
     <Compile Include="../../tools/project/PreparedProject.cs" Link="PreparedProject.cs" />
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="1.8.260803003" />
@@ -24,6 +26,7 @@
     <None Include="../../examples/controls.luau" Link="examples/controls.luau" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiProductionPackage)' != 'true'" />
     <None Include="../../examples/grid.luau" Link="examples/grid.luau" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiProductionPackage)' != 'true'" />
     <None Include="../../tests/winui/NativeMapping.luau" Link="tests/winui/NativeMapping.luau" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiProductionPackage)' != 'true'" />
+    <None Include="$(LuiShellGuard)" Link="LuiShellGuard.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="'$(LuiShellGuard)' != ''" />
     <None Include="$(LuiNativeDll)" Link="LuiRuntime.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiNativeDll)' != ''" />
     <None Include="$([System.IO.Path]::GetDirectoryName('$(LuiNativeDll)'))/LuiWinUIFrames.dll" Link="LuiWinUIFrames.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiNativeDll)' != ''" />
     <None Include="$([System.IO.Path]::GetDirectoryName('$(LuiNativeDll)'))/LuiWinUIText.dll" Link="LuiWinUIText.dll" CopyToOutputDirectory="PreserveNewest" Condition="'$(LuiNativeDll)' != ''" />

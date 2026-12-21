@@ -1,0 +1,13 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "DesktopPanel",
+    "Methods": [
+      {"Name":"Reserve","Arguments":["string","number","string","number","boolean"],"Returns":"number"},
+      {"Name":"Release","Arguments":["string"],"Returns":"number"}
+    ],
+    "Signals": []
+  }]
+}

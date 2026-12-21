@@ -23,8 +23,9 @@ $NativeDll = Join-Path $Build 'Release/LuiRuntime.dll'
     --configuration Release --runtime win-x64 --self-contained true --artifacts-path $ManagedBuild `
     -p:Platform=x64 -p:LuiProductionPackage=true -p:WindowsAppSDKSelfContained=true `
     -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false `
-    "-p:LuiNativeDll=$NativeDll" --output $PublishedHost
+    "-p:LuiNativeDll=$NativeDll" --output ($PublishedHost + [IO.Path]::DirectorySeparatorChar)
 if ($LASTEXITCODE -ne 0) { throw '[LUI:Package] Windows host publish failed' }
+& (Join-Path $Root 'scripts/Test-WinUIResources.ps1') -HostDirectory $PublishedHost
 & python (Join-Path $Root 'scripts/Stage-WindowsCppRuntime.py') --runtime $CppRuntimeDirectory --destination $PublishedHost
 if ($LASTEXITCODE -ne 0) { throw '[LUI:Package] C++ runtime staging failed' }
 & python (Join-Path $Root 'scripts/Stage-WindowsNotices.py') --native-build $Build --host $PublishedHost

@@ -5,6 +5,10 @@
 struct LuiRuntime;
 struct lua_State;
 
+// Each sandboxed task gets a private environment over the canonical owner
+// globals, rather than retaining an unbounded chain of parent task proxies.
+void SandboxTaskThread(LuiRuntime* Runtime, lua_State* Thread);
+
 // The owner thread resumes a scheduler-owned coroutine. Arguments must already
 // be on its stack. A yielded task retains its registry reference only when an
 // async operation has taken responsibility for completing it.

@@ -95,6 +95,19 @@ function GetProperties(Node, Classes) {
     const Bounds = Node.bounds;
     Properties.push({ name: 'Resolved bounds', type: 'logical units',
         value: `${Bounds.x}, ${Bounds.y} · ${Bounds.width} × ${Bounds.height}` });
+    const Appearance = Node.appearance;
+    if (Appearance && typeof Appearance === 'object' && Array.isArray(Appearance.Properties)) {
+        Properties.push({ name: 'Appearance', type: 'resolved policy',
+            value: `${Appearance.Profile} · ${Appearance.ColorMode} · ${Appearance.Density}${Appearance.Variant ? ' · ' + Appearance.Variant : ''}` });
+        if(typeof Appearance.RequestedColorMode === 'string') Properties.push({ name: 'Requested color mode', type: 'authored', value: Appearance.RequestedColorMode });
+        if(typeof Appearance.State === 'string') Properties.push({ name: 'Interaction state', type: 'native control',
+            value: `${Appearance.State}${Appearance.Focused ? ' · Focused' : ''}` });
+        for (const Style of Appearance.Properties.slice(0, 13)) {
+            if (!Style || typeof Style.Property !== 'string' || typeof Style.Source !== 'string') continue;
+            Properties.push({ name: Style.Property, type: `${Style.Source}${typeof Style.Token === 'string' ? ' · ' + Style.Token : ''}${typeof Style.StateRule === 'string' ? ' · ' + Style.StateRule : ''}`,
+                value: JSON.stringify({ Authored: Style.AuthoredValue, Resolved: Style.ResolvedValue }) });
+        }
+    }
     return Properties;
 }
 

@@ -1,7 +1,7 @@
 {
   "SchemaVersion": 1,
   "Name": "Stdio",
-  "TargetSdk": "0.1.0-preview.3",
+  "TargetSdk": "0.1.0-preview.6",
   "Status": "Development",
   "Requires": [],
   "HostDeclaration": "Host.json",

@@ -26,6 +26,7 @@ def Collect(Root, NativeBuild, ManagedRoot, Nuget=None):
         'Luau.txt': [DependencyRoot('LUAU_SOURCE_DIR', '_deps/luau-src') / 'LICENSE.txt'],
         'Asio.txt': [DependencyRoot('FETCHCONTENT_SOURCE_DIR_ASIO', '_deps/asio-src') / 'asio/LICENSE_1_0.txt',
                      DependencyRoot('FETCHCONTENT_SOURCE_DIR_ASIO', '_deps/asio-src') / 'LICENSE_1_0.txt'],
+        'Miniz.txt': [DependencyRoot('FETCHCONTENT_SOURCE_DIR_LUIMINIZ', '_deps/luiminiz-src') / 'LICENSE'],
     }.items():
         Source = next((File for File in Paths if File.is_file()), None)
         if Source is None:

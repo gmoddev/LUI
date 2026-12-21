@@ -5,6 +5,7 @@ LUI 0.0.1 is experimental. These records describe selected test profiles, not a 
 | Profile | Tested scope |
 | --- | --- |
 | Windows x64 / WinUI 3 | Shared semantics, native controls/input, modular projects, clipboard/dialogs, packaging and advanced UI; recorded desktop observations at scale 1 |
+| Windows x64 / [Direct2D](DIRECT2D.md) | Experimental renderer. Isolated desktop tests for window lifecycle, raw images, mouse and keyboard input, UI Automation button discovery and a three-panel Luau dock. Physical shell replacement and full accessibility remain unqualified. |
 | Ubuntu 24.04.5 x64 / GTK 4.14.5 / Xfce X11 VM | Shared/native mappings, modular projects, clipboard/dialogs, relocatable folders, scales 1/2, light/dark/high contrast and live AT-SPI metadata/focus |
 | Linux headless | Runtime/project/network/tooling regressions without a native desktop |
 | Experimental BrowserHostV1 / Ubuntu 24.04 x64 / X11 software VM | Pinned Chromium 156.0.8078.4, Firefox 157.0 and Playwright WebKit 27.2: captured modular/conversation applications, controls, scalar text/selection, lifecycle, CSP/refusals and bounded in-page DOM latency; selected Firefox IBus/libpinyin and separate Orca 46.1 sessions |

@@ -1,0 +1,13 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "DesktopWindowLayout",
+    "Methods": [
+      {"Name":"Move","Arguments":["string","number"],"Returns":"string"},
+      {"Name":"Tile","Arguments":["string","number","number","number","number","number"],"Returns":"string"}
+    ],
+    "Signals": []
+  }]
+}

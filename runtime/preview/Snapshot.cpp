@@ -1,4 +1,5 @@
 #include "../internal/Dispatch.h"
+#include "../../ui/style/Style.h"
 
 #include <algorithm>
 #include <cmath>
@@ -112,7 +113,12 @@ extern "C" LUI_API const char* LUI_CALL Lui_GetPreviewTreeJson(LuiRuntime* Runti
         Output += ",\"y\":"; AppendNumber(Output, Value.Bounds.Y);
         Output += ",\"width\":"; AppendNumber(Output, Value.Bounds.Width);
         Output += ",\"height\":"; AppendNumber(Output, Value.Bounds.Height);
-        Output += "}}";
+        Output += "}";
+        if (Runtime->Inspecting && !Value.EffectiveSensitive) {
+            Output += ",\"appearance\":";
+            Output += LuiStyle::Inspect(Runtime, &Value);
+        }
+        Output += "}";
     }
     Output += ']';
     if (Output.size() > MaxSnapshotBytes) {

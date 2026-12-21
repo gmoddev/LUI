@@ -1,0 +1,12 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "DesktopWindowIcons",
+    "Methods": [
+      {"Name":"Read","Arguments":["string","number"],"Returns":"string"}
+    ],
+    "Signals": []
+  }]
+}

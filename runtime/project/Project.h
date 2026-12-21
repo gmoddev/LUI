@@ -18,6 +18,7 @@ struct Limits {
 };
 struct Options {
     Limits Bounds;
+    unsigned Optimization = 1, Debug = 2;
     // Trusted cancellation query, called between files and after opening before reading.
     // It must not enter a VM. An already running read is not preempted.
     std::function<bool()> Canceled;
@@ -70,6 +71,7 @@ bool ValidateImports(const Snapshot& Sources, const Options& Settings, std::stri
 struct Artifact {
     std::string Bytes, Hash;
 };
+class ApplicationArchive;
 class CompiledSnapshot {
 public:
     const Snapshot& GetSources() const { return *Sources; }
@@ -78,11 +80,14 @@ public:
     const std::string& GetDescriptor() const { return Descriptor; }
     size_t GetBytecodeBytes() const { return BytecodeBytes; }
     size_t GetRetainedBytes() const { return RetainedBytes; }
+    std::shared_ptr<const ApplicationArchive> GetApplication() const { return Application; }
 private:
     std::shared_ptr<const Snapshot> Sources;
     std::map<std::string, Artifact> Artifacts;
     std::string Digest, Descriptor;
     size_t BytecodeBytes = 0, RetainedBytes = 0;
+    std::shared_ptr<const ApplicationArchive> Application;
+    friend struct ApplicationCapture;
     friend std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot>, const Options&, std::string&);
 };
 // Compiles ALL captured sources, even unused ones. Cancellation is observed between

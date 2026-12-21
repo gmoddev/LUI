@@ -1,0 +1,15 @@
+add_library(LuiDirect2D SHARED Renderer.cpp Canvas.cpp Input.cpp Accessibility.cpp)
+target_link_libraries(LuiDirect2D PRIVATE LuiRuntime nlohmann_json::nlohmann_json d2d1 dwrite windowscodecs ole32 user32 gdi32 comctl32 imm32 advapi32 oleaut32 uiautomationcore)
+target_compile_definitions(LuiDirect2D PRIVATE LUI_DIRECT2D_BUILD UNICODE _UNICODE _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN)
+set_target_properties(LuiDirect2D PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+
+add_executable(LuiDirect2DNative WIN32 Main.cpp)
+target_link_libraries(LuiDirect2DNative PRIVATE LuiDirect2D LuiRuntime nlohmann_json::nlohmann_json shell32 user32 ole32)
+target_compile_definitions(LuiDirect2DNative PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN)
+set_target_properties(LuiDirect2DNative PROPERTIES OUTPUT_NAME "Lui.Direct2D.Native" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+
+add_executable(LuiDirect2DTests EXCLUDE_FROM_ALL ../../tests/direct2d/Renderer.cpp)
+target_include_directories(LuiDirect2DTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(LuiDirect2DTests PRIVATE LuiDirect2D LuiRuntime user32 ole32 oleaut32 uiautomationcore)
+target_compile_definitions(LuiDirect2DTests PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN)
+set_target_properties(LuiDirect2DTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")

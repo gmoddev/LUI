@@ -20,6 +20,10 @@ struct NativeServiceBinding {
     void* DatabaseContext = nullptr;
 };
 void RegisterNativeTypes(lua_State* State);
+// Internal transport-to-service resource transfer; retains an independent
+// userdata reference. No resource ID constructor is exposed to Luau.
+void PushNativeHandle(lua_State* State,const LuiNativeHostV2& Host,LuiNativeIdV2 Id);
+bool ReadNativeHandle(lua_State* State,int Index,const LuiNativeHostV2& Host,LuiNativeIdV2& Id);
 bool HasNativeService(const LuiRuntime* Runtime, const std::string& Name);
 bool NativeServiceNeedsHostGrant(const LuiRuntime* Runtime, const std::string& Name);
 uint32_t RegisterPlatformNativeService(LuiRuntime* Runtime, const LuiNativeServiceV2* Service,

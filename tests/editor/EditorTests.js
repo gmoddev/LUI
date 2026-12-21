@@ -45,6 +45,24 @@ Test('reflection metadata drives inspector properties and invalid trees fail clo
     Assert.throws(() => ValidateTree([{ ...Window, className: 'Unknown' }], Classes), /class/);
 });
 
+Test('appearance inspection keeps authored values and resolved sources distinct', () => {
+    const Classes = ValidateSchema(JSON.parse(Fs.readFileSync(Path.join(__dirname, '../../types/schema.json'), 'utf8')));
+    const Node = {className:'TextButton',bounds:{x:0,y:0,width:100,height:40},appearance:{
+        Profile:'Native',ColorMode:'Dark',Density:'Comfortable',Variant:'Primary',State:'Hover',Focused:true,Properties:[
+            {Property:'CornerRadius',AuthoredValue:null,ResolvedValue:null,Source:'Platform'},
+            {Property:'TextColor3',AuthoredValue:{Role:'TextOnAccent'},ResolvedValue:[1,1,1],Source:'Local',Token:'TextOnAccent'},
+            {Property:'BackgroundColor3',AuthoredValue:null,ResolvedValue:[0.9,0.9,0.9],Source:'Theme',Token:'SurfaceRaised',StateRule:'Hover'}]}};
+    const Properties=GetProperties(Node,Classes);
+    Assert.equal(Properties.find(Property=>Property.name==='CornerRadius').type,'Platform');
+    const Color=Properties.find(Property=>Property.name==='TextColor3');
+    Assert.equal(Color.type,'Local · TextOnAccent');
+    Assert.equal(Properties.find(Property=>Property.name==='Interaction state').value,'Hover · Focused');
+    Assert.equal(Properties.find(Property=>Property.name==='BackgroundColor3').type,'Theme · SurfaceRaised · Hover');
+    Assert.deepEqual(JSON.parse(Color.value),{Authored:{Role:'TextOnAccent'},Resolved:[1,1,1]});
+    const Window=GetProperties({className:'Window',bounds:Node.bounds,appearance:{Profile:'Portable',ColorMode:'Light',RequestedColorMode:'System',Density:'Compact',Properties:[]}},Classes);
+    Assert.equal(Window.find(Property=>Property.name==='Requested color mode').value,'System');
+});
+
 Test('GTK preview resolves Linux hosts and enforces modular launch',()=>{
     const Root=Fs.mkdtempSync(Path.join(Os.tmpdir(),'LuiGtkPreview-'));
     try {

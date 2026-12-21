@@ -30,10 +30,10 @@ def StageOptionalLibraries(Root, Sdk, Version, Providers=None, Target=None, Pins
     Examples = importlib.util.module_from_spec(Spec)
     Spec.loader.exec_module(Examples)
     Names = ['commands', 'workbench', 'json-client', 'numeric-input']
-    if Version == '0.1.0-preview.3': Names.extend(('command-shortcuts', 'selected-files', *Examples.RuntimeExamples, *Examples.HostExamples))
+    if Version == '0.1.0-preview.6': Names.extend(('command-shortcuts', 'selected-files', *Examples.RuntimeExamples, *Examples.HostExamples))
     for Name in Names:
         Examples.Stage(Root, Name, Sdk / 'Examples' / Name)
-    if Version == '0.1.0-preview.3':
+    if Version == '0.1.0-preview.6':
         StageNativeExamples(Root, Sdk)
     for Name in ('LuiWorkbench', 'Json', 'JsonClient', 'LuiUI', 'Binary', 'Config', 'Encoding', 'Path', 'Spec', 'Utc', 'Stdio','Process','Context','Args','Messages','Workers','Language','Random'):
         Source = Root / 'libraries' / Name
@@ -46,7 +46,7 @@ def StageOptionalLibraries(Root, Sdk, Version, Providers=None, Target=None, Pins
         if (Source / 'Host.json').is_file(): Files.append('Host.json')
         for File in Files:
             shutil.copyfile(Source / File, Library / File)
-    if Version == '0.1.0-preview.3' and Providers:
+    if Version == '0.1.0-preview.6' and Providers:
         StageStandardProviders(Root, Sdk, Providers, Target, Examples, Pins)
 
 
@@ -56,7 +56,7 @@ def GetStandardPins(Build):
     Settings = Cache.read_text(encoding='utf-8')
     Options = dict(re.findall(r'^LUI_STANDARD_(\w+):(?:BOOL|UNINITIALIZED)=(.*)$', Settings, re.M))
     Selected = set()
-    for Name in ('Crypto','Compression','SQLite','Regex','Toml'):
+    for Name in ('Crypto','Compression','SQLite','Regex','Toml','Ffi'):
         Value = Options.get(Name.upper(), '').upper()
         if Value not in ('','0','OFF','NO','FALSE','N','IGNORE','NOTFOUND') and not Value.endswith('-NOTFOUND'):
             Selected.add(Name)
@@ -69,7 +69,7 @@ def GetStandardPins(Build):
 
 def StageStandardProviders(Root, Sdk, Directory, Target, Examples, Pins):
     if Target not in ('WindowsX64', 'LinuxX64'): raise ValueError('Unknown standard provider target')
-    for Name in ('Crypto', 'Compression', 'SQLite', 'Regex', 'Toml'):
+    for Name in ('Crypto', 'Compression', 'SQLite', 'Regex', 'Toml', 'Ffi'):
         File = 'Lui' + Name + '.dll' if Target == 'WindowsX64' else 'libLui' + Name + '.so'
         Image = Directory / File
         if Pins is not None:
@@ -90,13 +90,32 @@ def StageStandardProviders(Root, Sdk, Directory, Target, Examples, Pins):
             shutil.copyfile(Source / 'Zstd-LICENSE.txt', Library / 'Zstd-LICENSE.txt')
         if Name in ('Regex','Toml'):
             shutil.copyfile(Source / (Name+'-LICENSE.txt'),Library / (Name+'-LICENSE.txt'))
-        Abi = 1 if Name in ('Crypto','Regex','Toml') else 2
+        if Name == 'Ffi':
+            shutil.copyfile(Root / 'third_party/licenses/Libffi.txt', Library / 'Libffi-LICENSE.txt')
+            shutil.copyfile(Source / 'Service.json', Library / 'Service.json')
+            shutil.copyfile(Root / 'scripts/Generate-FfiBindings.py', Sdk / 'Tools/Generate-FfiBindings.py')
+        Abi = 1 if Name in ('Crypto','Regex','Toml','Ffi') else 2
         Declaration = {'SchemaVersion': Abi + 1, 'AbiVersion': Abi, 'Provider': 'Native',
             'Extension': {'Name': Name, 'Version': 1, 'RequiredCapabilities': ['HostServices', 'NativeExtensions'],
                 'Provenance': {'Kind': 'LocalVendor', 'Id': 'LUI-standard-' + Name + '-1'},
                 'Bindings': [{'Platform': Target, 'Path': Relative, 'Sha256': Digest}]},
             'Services': [json.loads((Source / 'Service.json').read_bytes())]}
         (Library / (Name + '.json')).write_text(json.dumps(Declaration, indent=2) + '\n', encoding='utf-8')
+    if (Sdk / 'Libraries/Ffi/Ffi.json').is_file():
+        Windows = Target == 'WindowsX64'
+        Fixture = Directory.parents[1] / 'tests/ffi' / ('Release/LuiFfiFixture.dll' if Windows else 'libLuiFfiFixture.so')
+        Broker = Directory / ('LuiFfiBroker.exe' if Windows else 'LuiFfiBroker')
+        if Broker.is_file():
+            shutil.copy2(Broker, Sdk / 'Tools' / Broker.name)
+            shutil.copytree(Directory / 'THIRD-PARTY-LICENSES', Sdk / 'Tools/FfiBroker-LICENSES')
+            Support = Sdk / 'Libraries/FfiBroker'
+            Support.mkdir()
+            for Member in ('Library.json','README.md','FfiBroker.luau'):
+                shutil.copyfile(Root / 'libraries/FfiBroker' / Member, Support / Member)
+        for Example in Examples.FfiExamples:
+            if Example == 'ffi-isolated' and not Broker.is_file(): continue
+            if Example in ('ffi-callback','ffi-workbench') and not Fixture.is_file(): continue
+            Examples.Stage(Root, Example, Sdk / 'Examples' / Example, Sdk, Fixture)
     for Example, Names in Examples.ProviderExamples.items():
         if all((Sdk / 'Libraries' / Name / (Name + '.json')).is_file() for Name in Names):
             Examples.Stage(Root, Example, Sdk / 'Examples' / Example, Sdk)
@@ -208,7 +227,7 @@ def CompactComponents(Components, Target):
 def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64'):
     if Target not in ('WindowsX64','LinuxX64'):
         raise ValueError('Unsupported SDK target')
-    if Target=='LinuxX64' and Version!='0.1.0-preview.3':
+    if Target=='LinuxX64' and Version!='0.1.0-preview.6':
         raise ValueError('Linux SDK candidate cannot use a historical version label')
     Metadata=None
     if Target=='WindowsX64':
@@ -218,18 +237,34 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
         Spec.loader.exec_module(Runtime)
         Metadata = Runtime.Stage(Root, CppRuntime, [Sdk / Name for Name in ('Cli', 'Tools', 'Preview', 'Native')])
         (Sdk / 'CppRuntime.json').write_text(json.dumps(Metadata, indent=2) + '\n', encoding='utf-8')
-    if Version=='0.1.0-preview.3':
+    if Version=='0.1.0-preview.6':
         Desktop=DesktopInputs(Sdk)
         CompactHosts(Sdk,Target)
     StageOptionalLibraries(Root, Sdk, Version, NativeBuild / 'StandardProviders/Release', Target, GetStandardPins(NativeBuild))
+    if Version == '0.1.0-preview.6':
+        Spec = importlib.util.spec_from_file_location('LibraryExamples', Root / 'scripts/Stage-LibraryExample.py')
+        Examples = importlib.util.module_from_spec(Spec)
+        Spec.loader.exec_module(Examples)
+        Examples.Stage(Root, 'desktop-dock', Sdk / 'Examples/desktop-dock')
+        for File in sorted((Root / 'libraries/LuiWorkbench').glob('Desktop*.json')):
+            shutil.copyfile(File, Sdk / 'Libraries/LuiWorkbench' / File.name)
+        if Target == 'WindowsX64':
+            for File in ('LuiDirect2D.dll', 'Lui.Direct2D.Native.exe'):
+                shutil.copyfile(NativeBuild / 'Release' / File, Sdk / 'Cli' / File)
+            shutil.copyfile(Root / 'docs/DIRECT2D.md', Sdk / 'Direct2D.md')
     Editor = Sdk / 'Editor'
     Editor.mkdir()
     PackageExtension(Root, Editor / 'LUI.vsix')
     shutil.copyfile(Root / 'LICENSE', Sdk / 'LICENSE.txt')
-    Guide='docs/SDK-LINUX-CANDIDATE-3.md' if Target=='LinuxX64' else 'docs/SDK-CANDIDATE-3.md' if Version=='0.1.0-preview.3' else 'docs/SDK.md'
+    Guide='docs/SDK-PREVIEW-6.md' if Version=='0.1.0-preview.6' else 'docs/SDK.md'
     shutil.copyfile(Root / Guide, Sdk / 'README.md')
-    if Version == '0.1.0-preview.3':
-        (Sdk / 'ReleaseNotes.md').write_text('Unpublished preview.3 qualification candidate. See README.md for scope and remaining gates.\n', encoding='utf-8')
+    if Version == '0.1.0-preview.6':
+        (Sdk / 'ReleaseNotes.md').write_text('Preview.6 release candidate for evaluation. See README.md for scope and remaining gates.\n', encoding='utf-8')
+        PackagingGuide=Root/'docs/APPLICATION-PACKAGING-CONTINUATION.md'
+        if PackagingGuide.is_file():
+            shutil.copyfile(PackagingGuide,Sdk/'ApplicationPackaging.md')
+            with (Sdk/'README.md').open('a',encoding='utf-8') as GuideFile:
+                GuideFile.write('\nCompiled application distribution: see [ApplicationPackaging.md](ApplicationPackaging.md) for the current package contract, trust boundary and source-preserving workflow. Exact qualification receipts accompany the candidate separately.\n')
     if Version == '0.1.0-preview.2':
         Notes = (Root / 'docs/SDK-PREVIEW-2.md').read_text(encoding='utf-8')
         (Sdk / 'ReleaseNotes.md').write_text(Notes.replace('](SDK.md)', '](README.md)'), encoding='utf-8')
@@ -238,9 +273,9 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
     Spec.loader.exec_module(Notices)
     Files, Managed = Notices.Collect(Root, NativeBuild, Sdk)
     if Metadata is not None:Files['VisualCppRuntime.json'] = (json.dumps(Metadata, indent=2) + '\n').encode('utf-8')
-    AppHost = 'Cli' if Version=='0.1.0-preview.3' and Target=='WindowsX64' else 'Native'
+    AppHost = 'Cli' if Version=='0.1.0-preview.6' and Target=='WindowsX64' else 'Native'
     Notices.Stage(Files, [Sdk / 'ThirdPartyNotices', Sdk / AppHost / 'THIRD-PARTY-LICENSES'])
-    if Version=='0.1.0-preview.3': WriteHostFiles(Sdk,Target,Desktop)
+    if Version=='0.1.0-preview.6': WriteHostFiles(Sdk,Target,Desktop)
     shutil.copyfile(Root / 'cmake/Dependencies.json', Sdk / 'Dependencies.json')
     (Sdk / 'ManagedDependencies.json').write_text(json.dumps(sorted(Managed), indent=2) + '\n', encoding='utf-8')
     if Target=='WindowsX64':
@@ -261,13 +296,13 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
     Components = {'Cli': 'Cli/lui.exe', 'Checker': 'Tools/LuiTypeCheck.exe', 'Definitions': 'Tools/LUI.d.luau',
                   'Runtime': 'Native/LuiRuntime.dll', 'PreviewHost': 'Preview/lui-preview-host.exe',
                   'NativeHost': 'Native/Lui.WinUI.exe', 'ProjectTool': 'Tools/LuiProjectTool.exe'}
-    if Version == '0.1.0-preview.3': Components['HeadlessHost'] = 'Native/LuiHeadlessHost.exe'
+    if Version == '0.1.0-preview.6': Components['HeadlessHost'] = 'Native/LuiHeadlessHost.exe'
     if Target=='LinuxX64':
         Components={'Cli':'Cli/lui','Checker':'Tools/LuiTypeCheck','Definitions':'Tools/LUI.d.luau',
                     'Runtime':'Native/lib/libLuiRuntime.so','PreviewHost':'Preview/lui-preview-host',
                     'NativeHost':'Native/bin/lui-gtk','ProjectTool':'Tools/LuiProjectTool'}
-        if Version=='0.1.0-preview.3':Components['HeadlessHost']='Native/bin/LuiHeadlessHost'
-    if Version=='0.1.0-preview.3': Components=CompactComponents(Components,Target)
+        if Version=='0.1.0-preview.6':Components['HeadlessHost']='Native/bin/LuiHeadlessHost'
+    if Version=='0.1.0-preview.6': Components=CompactComponents(Components,Target)
     if not set(Components.values()) <= set(Files):
         raise ValueError('Incomplete SDK component set')
     (Sdk / 'SdkManifest.json').write_text(json.dumps({'SchemaVersion': 1, 'SdkVersion': Version, 'Target': Target,
@@ -278,7 +313,18 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
             for File in sorted(Sdk.rglob('*')):
                 if File.is_file():Output.write(File, Sdk.name + '/' + File.relative_to(Sdk).as_posix())
     else:
-        with tarfile.open(Archive,'x:gz') as Output:Output.add(Sdk,arcname=Sdk.name)
+        # Windows-backed container mounts can report 0777 even for ordinary data.
+        Executables = {'lui', 'Tools/LuiFfiBroker', 'Cli/createdump'}
+        Executables.update(Components[Name] for Name in
+                           ('Cli', 'Checker', 'ProjectTool', 'PreviewHost', 'NativeHost', 'HeadlessHost'))
+        def ArchivePermissions(Entry):
+            Relative = Entry.name.partition('/')[2]
+            Entry.mode = 0o755 if Entry.isdir() or Relative in Executables else 0o644
+            Entry.uid = Entry.gid = 0
+            Entry.uname = Entry.gname = ''
+            return Entry
+        with tarfile.open(Archive, 'x:gz') as Output:
+            Output.add(Sdk, arcname=Sdk.name, filter=ArchivePermissions)
     Path(str(Archive) + '.sha256').write_text(Hash(Archive) + '  ' + Archive.name + '\n', encoding='utf-8')
 
 

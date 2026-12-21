@@ -53,7 +53,7 @@ def Main():
     SdkMetadata=json.loads((Arguments.sdk.resolve()/'SdkManifest.json').read_text(encoding='utf-8'))
     RuntimePath=Arguments.sdk.resolve()/SdkMetadata['Components']['Runtime']
     Native = RuntimePath.parent
-    Candidate=SdkMetadata['SdkVersion']=='0.1.0-preview.3'
+    Candidate=SdkMetadata['SdkVersion']=='0.1.0-preview.6'
     Search = None
     if os.name == "nt":
         C.windll.kernel32.SetErrorMode(0x8003)

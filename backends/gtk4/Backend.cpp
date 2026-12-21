@@ -46,6 +46,7 @@ Backend::Backend(uint32_t Mode):OwnerThread(std::this_thread::get_id()) {
     if(!Runtime) throw std::runtime_error("[LUI:GTK] StartupFailed");
     Lui_SetBackend(Runtime,{this,Create,Property,Parent,Arrange,Destroy}); Lui_SetBackendName(Runtime,"gtk4");
     try {
+    if(!Lui_SetAppearanceSupportV1(Runtime,1)) throw std::runtime_error("[LUI:GTK] AppearanceBridgeFailed");
     LuiFocusCallbacksV1 Focus{sizeof(Focus),1,this,RequestFocus,0};
     if(!Lui_SetFocusCallbacks(Runtime,&Focus)) throw std::runtime_error("[LUI:GTK] FocusBridgeFailed");
     LuiWindowCallbacksV1 Windows{sizeof(Windows),1,this,CloseWindow,0};
@@ -575,6 +576,7 @@ void Backend::ReplaceText(View& Target,bool Multiline,bool Secret,bool Force) {
     gtk_style_context_add_provider(gtk_widget_get_style_context(Target.Native),GTK_STYLE_PROVIDER(Target.Style),GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     if(Multiline) {gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(Target.Native),GTK_WRAP_WORD_CHAR); gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(Target.Native)),Target.Text.c_str(),static_cast<int>(Target.Text.size()));}
     else {gtk_entry_set_visibility(GTK_ENTRY(Target.Native),!Secret); gtk_editable_set_text(GTK_EDITABLE(Target.Native),Target.Text.c_str());}
+    RefreshAppearanceChildren(Target);
     gtk_widget_set_sensitive(Target.Native,Target.Enabled && Target.InputVisible);
     Connect(Target); ApplySelection(Target);
     if(!Target.AccessibilityLabel.empty()) gtk_accessible_update_property(GTK_ACCESSIBLE(Target.Native),GTK_ACCESSIBLE_PROPERTY_LABEL,Target.AccessibilityLabel.c_str(),-1);
@@ -633,6 +635,7 @@ int Backend::Property(void* Context,int Id,const char* Name,const char* Text) {
     struct Guard {View& Target; ~Guard(){Target.Applying=false;}} Applying{Target};
     try {
         const std::string Property=Name, Value=Text;
+        if(Property=="__Appearance") {Self.ApplyAppearance(Target,Value,true); return 1;}
         if(Property=="Name" && Self.MetricsNames && Target.ClassName=="Window") {
             if(Value.empty() || Value.size()>128) Self.MetricsNames->erase(Id);
             else (*Self.MetricsNames)[Id]=Value;
@@ -640,6 +643,8 @@ int Backend::Property(void* Context,int Id,const char* Name,const char* Text) {
         if(Property=="__Style") {
             Target.StyleJson=Value;
             const auto Style=nlohmann::json::parse(Value);
+            if(Style.contains("_Profile") && Style.at("_Profile")!="Legacy") {Self.ApplyAppearance(Target,Value,false); return 1;}
+            Self.ApplyAppearanceMode(Target,Style.value("_LegacyMode",std::string{}),Style.contains("_LegacyMode"));
             const bool Contrast=Style.at("HighContrast").get<bool>();
             std::ostringstream Css; Css.imbue(std::locale::classic()); Css<<"* {";
             auto Color=[&](const char* Name,const char* Rule,double Alpha) {
@@ -653,7 +658,8 @@ int Backend::Property(void* Context,int Id,const char* Name,const char* Text) {
                 std::max(1.0,Style.at("BorderSizePixel").get<double>()):Style.at("BorderSizePixel").get<double>();
             Css<<"border-width:"<<BorderWidth<<"px;border-style:solid;border-radius:"<<Style.at("CornerRadius").get<double>()<<"px;";
             Css<<"font-size:"<<Style.at("TextSize").get<double>()<<"px;font-family:\""<<(Style.at("FontFamily")=="System"?"sans":Style.at("FontFamily").get<std::string>())<<"\";";
-            Css<<"font-weight:"<<(Style.at("FontWeight")=="Bold"?"bold":"normal")<<";}";
+            const auto Weight=Style.at("FontWeight").get<std::string>();
+            Css<<"font-weight:"<<(Weight=="Thin"?100:Weight=="ExtraLight"?200:Weight=="Light"?300:Weight=="Medium"?500:Weight=="Semibold"?600:Weight=="Bold"?700:Weight=="ExtraBold"?800:Weight=="Black"?900:400)<<";}";
             gtk_css_provider_load_from_string(Target.Style,Css.str().c_str());
             if(Target.Container) {
                 auto ColorValue=[&](const char* Name,const char* Theme,GdkRGBA Fallback)->GdkRGBA {
@@ -699,6 +705,7 @@ int Backend::Property(void* Context,int Id,const char* Name,const char* Text) {
                 Self.ApplySelection(Target);
             }
             else if(Target.ClassName=="CheckBox") gtk_check_button_set_label(GTK_CHECK_BUTTON(Target.Native),Text);
+            Self.RefreshAppearanceChildren(Target);
             if(!Target.AccessibilityLabel.empty()) {
                 // GTK's label child relation otherwise wins over an explicit
                 // canonical AccessibilityLabel and may be recreated by Text.
@@ -805,6 +812,8 @@ int Backend::Destroy(void* Context,int Id) {
     for(auto* Source:Target->TextSources) g_signal_handlers_disconnect_by_data(Source,Target.get());
     if(Target->ClassName=="Window") {if(!Target->Closed) gtk_window_destroy(GTK_WINDOW(Target->Native)); g_object_unref(Target->Container);}
     else {LuiGtkPlace(nullptr,Target->Slot); g_object_unref(Target->Slot);}
-    g_object_unref(Target->Native); if(Target->Style) g_object_unref(Target->Style); return 1;
+    g_object_unref(Target->Native); if(Target->Style) g_object_unref(Target->Style);
+    if(Target->AppearanceBase) g_object_unref(Target->AppearanceBase);
+    return 1;
 }
 }

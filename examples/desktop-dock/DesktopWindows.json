@@ -1,0 +1,14 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "DesktopWindows",
+    "Methods": [
+      {"Name": "Read", "Arguments": ["number"], "Returns": "string"},
+      {"Name": "Request", "Arguments": ["string", "string"], "Returns": "string"},
+      {"Name": "Icon", "Arguments": ["string"], "Returns": "string"}
+    ],
+    "Signals": [{"Name": "Changed", "Arguments": ["number"]}]
+  }]
+}

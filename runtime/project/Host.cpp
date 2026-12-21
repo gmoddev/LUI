@@ -2,6 +2,9 @@
 #include "Project.h"
 #include "Host.h"
 #include "Files.h"
+#ifndef LUI_CAPTURED_ONLY
+#include "Application.h"
+#endif
 #include <algorithm>
 #include <atomic>
 #include <cstring>
@@ -43,6 +46,44 @@ LuiProjectSourceV1 View(const LuiProject* Project, const Lui::Project::Source& S
 }
 }
 #ifndef LUI_CAPTURED_ONLY
+extern "C" LUI_API int LUI_CALL Lui_ApplicationPrepareV1(const char* PackagePath, const char* SignaturePath,
+    const char* PublicPem, LuiProject** Output, char* Error, uint64_t Capacity) {
+    if (Output) *Output = nullptr;
+    if (!ErrorBuffer(Error, Capacity)) return 0;
+    WriteError(Error, Capacity, "");
+    try {
+        if (!Output) throw Lui::Project::Internal::Failure("InvalidInput");
+        for (const auto* Path : {PackagePath, SignaturePath, PublicPem}) {
+            if (!Path) throw Lui::Project::Internal::Failure("InvalidInput");
+            const auto Bytes = std::string_view(Path);
+            if (Bytes.empty() || Bytes.size() > 4096 || !Lui::Project::Internal::Utf8(Bytes) ||
+                !std::filesystem::u8path(Bytes).is_absolute()) throw Lui::Project::Internal::Failure("InvalidInput");
+        }
+        const auto Signature = std::filesystem::u8path(SignaturePath);
+        Lui::Project::ApplicationTrust Trust;
+        Trust.PublicKey = Lui::Project::ReadPublisherKey(std::filesystem::u8path(PublicPem));
+        Trust.Signature = Lui::Project::Internal::Anchor(Signature.parent_path()).Read(Signature.filename().u8string(), 64).Bytes;
+        std::string Reason;
+        auto Snapshot = Lui::Project::LoadApplication(std::filesystem::u8path(PackagePath), Trust, Reason);
+        if (!Snapshot) { WriteError(Error, Capacity, Reason.c_str()); return 0; }
+        *Output = WrapProject(std::move(Snapshot)); return 1;
+    } catch (const Lui::Project::Internal::Failure& Reason) {
+        WriteError(Error, Capacity, (std::string("[LUI:Project] ") + Reason.what()).c_str());
+    } catch (...) { WriteError(Error, Capacity, "[LUI:Project] InvalidApplication"); }
+    return 0;
+}
+extern "C" LUI_API int LUI_CALL Lui_ProjectCopyResourceV1(const LuiProject* Project, const char* Name,
+    void* Buffer, uint64_t Capacity, uint64_t* RequiredBytes) {
+    if (RequiredBytes) *RequiredBytes = 0;
+    try {
+        if (!Project || !RequiredBytes || !Name || Capacity > 16 * 1024 * 1024 || (!Buffer && Capacity)) return 0;
+        auto Archive = Project->Snapshot->GetApplication(); if (!Archive) return 0;
+        const auto Bytes = Archive->ReadResource(Name); *RequiredBytes = Bytes.size();
+        if (!Buffer && !Capacity) return 1;
+        if (Capacity < Bytes.size()) return 0;
+        std::memcpy(Buffer, Bytes.data(), Bytes.size()); return 1;
+    } catch (...) { return 0; }
+}
 extern "C" LUI_API int LUI_CALL Lui_ProjectPrepare(const LuiProjectOptionsV1* Input,
     const char* ManifestPath, uint64_t PathBytes, LuiProject** Output, char* Error, uint64_t ErrorCapacity) {
     if (Output) *Output = nullptr;

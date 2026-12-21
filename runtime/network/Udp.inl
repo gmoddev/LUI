@@ -29,6 +29,7 @@ static std::shared_ptr<NetworkDatagramSocket> GetUdpSocket(lua_State* State) {
 static int BindUdp(lua_State* State) {
     CheckModuleEffect(State);
     auto* Runtime = GetRuntime(State);
+    if (Runtime->NetworkDraining) return Raise(State,"[LUI:Network] Draining");
     const auto Grants = LUI_CAPABILITY_NETWORK_SERVER | LUI_CAPABILITY_NETWORK_RAW;
     if ((Runtime->GrantedCapabilities & Grants) != Grants)
         return Raise(State, !(Runtime->GrantedCapabilities & LUI_CAPABILITY_NETWORK_SERVER) ?
@@ -73,6 +74,7 @@ static int BindUdp(lua_State* State) {
     if (Error) return Raise(State, "%s", NetworkError(Error).c_str());
     Socket->LocalAddress = Local.address().to_string();
     Socket->LocalPort = Local.port();
+    if(Network->NextId<=0 || Network->NextId==INT32_MAX) return Raise(State,"[LUI:Network] ResourceExhausted");
     int Id = Network->NextId++;
     *static_cast<int*>(lua_newuserdata(State, sizeof(int))) = Id;
     lua_getfield(State, LUA_REGISTRYINDEX, "LuiUdpSocketMeta");

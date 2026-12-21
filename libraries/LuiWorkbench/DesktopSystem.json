@@ -1,0 +1,66 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopSystem",
+      "Methods": [
+        {
+          "Name": "Text",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "string"
+        },
+        {
+          "Name": "Action",
+          "Arguments": [
+            "string",
+            "boolean"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Modifiers",
+          "Arguments": [],
+          "Returns": "number"
+        },
+        {
+          "Name": "WatchLauncher",
+          "Arguments": [
+            "string",
+            "boolean"
+          ],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "ClockChanged",
+          "Arguments": []
+        },
+        {
+          "Name": "StatusChanged",
+          "Arguments": []
+        },
+        {
+          "Name": "Wheel",
+          "Arguments": [
+            "number",
+            "number",
+            "number",
+            "number"
+          ]
+        },
+        {
+          "Name": "LauncherChanged",
+          "Arguments": [
+            "number",
+            "number"
+          ]
+        }
+      ]
+    }
+  ]
+}

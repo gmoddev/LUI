@@ -11,6 +11,10 @@ class Settings {
 public:
     static std::shared_ptr<Settings> Load(std::string_view Trust, std::string_view Credential,
         const std::string& Password, std::string& Error);
+    static std::shared_ptr<Settings> LoadMutual(std::string_view Trust,std::string_view Credential,
+        const std::string& Password,std::string& Error);
+    static std::shared_ptr<Settings> LoadClient(std::string_view Trust,std::string_view Credential,
+        const std::string& Password,std::string& Error);
     asio::ssl::context Client{asio::ssl::context::tls_client};
     std::unique_ptr<asio::ssl::context> Server;
 };

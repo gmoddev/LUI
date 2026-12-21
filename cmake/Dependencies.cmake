@@ -1,6 +1,6 @@
 include_guard(GLOBAL)
 file(READ "${CMAKE_CURRENT_LIST_DIR}/Dependencies.json" LuiDependencyJson)
-foreach(Name LuauRevision AsioRevision JsonUrl JsonSha256 OpenSslVersion OpenSslSha256)
+foreach(Name LuauRevision AsioRevision JsonUrl JsonSha256 OpenSslVersion OpenSslSha256 MinizUrl MinizSha256)
     string(JSON Lui${Name} GET "${LuiDependencyJson}" "${Name}")
 endforeach()
 include(FetchContent)

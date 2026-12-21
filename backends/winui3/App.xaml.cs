@@ -15,6 +15,7 @@ public partial class App : Application
         if (Exiting) return;
         Exiting = true;
         PumpTimer?.Stop();
+        Backend?.StopPanelTimer();
         try {
             Backend?.Dispose();
             if (Backend is not null) await Backend.WaitForImageRetirementAsync();
@@ -26,7 +27,7 @@ public partial class App : Application
     public App()
     {
         string[] Arguments = Environment.GetCommandLineArgs();
-        bool Modular=Arguments.Contains("--project");
+        bool Modular=Arguments.Contains("--project") || Arguments.Contains("--package");
         LuiDiagnostics.Initialize(Arguments.Skip(1).Any(Argument => Argument == "--diagnostics"),
             Modular?Arguments.Contains("--diagnostics-log"):Arguments.Skip(1).Any(Argument => Argument == "--native-qualification" || Argument == "--manifest"),Modular);
         UnhandledException += async (_, Args) =>
@@ -49,6 +50,7 @@ public partial class App : Application
         bool Qualification = Arguments.Skip(1).Any(Argument => Argument == "--native-qualification");
         bool ConversationQualification = Arguments.Contains("--conversation-qualification");
         bool WorkbenchQualification=Arguments.Contains("--workbench-qualification");
+        bool PackageQualification=Arguments.Contains("--package-qualification");
         bool FrameQualification = Arguments.Contains("--frame-qualification");
         bool OwnerWakeQualification=Arguments.Contains("--owner-wake-qualification");
         bool WindowLifecycleQualification=Arguments.Contains("--window-lifecycle-qualification");
@@ -59,14 +61,26 @@ public partial class App : Application
         bool NativeTextVisualQualification=Arguments.Contains("--native-text-visual-qualification");
         try
         {
+            if(Arguments.Contains("--appearance-qualification") || Arguments.Contains("--appearance-baseline")) {
+                if(Arguments.Length!=5 || (Arguments[1]!="--appearance-qualification"&&Arguments[1]!="--appearance-baseline") || Arguments[3]!="--qualification-report")
+                    throw new ArgumentException("Appearance fixture requires a script and report destination");
+                Backend=new WinUIBackend();Backend.AllWindowsClosed+=ExitCleanly;
+                if(!Backend.RunFile(Path.GetFullPath(Arguments[2]))) throw new InvalidOperationException("Appearance fixture failed");
+                PumpTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(16)};PumpTimer.Tick+=(_,_)=>Backend.Pump();PumpTimer.Start();
+                Environment.ExitCode=await Backend.RunAppearanceQualificationAsync(Arguments[4],Arguments[1]=="--appearance-baseline")?0:1;
+                ExitCleanly();return;
+            }
             string? ManifestArgument = null;
             string? ProjectArgument=null;
+            string? SignatureArgument=null, PublisherKey=null;
+            bool Compiled=false;
             string? QualificationReport=null;
             string? NativeProvider=null;
             string? ScriptArgument = null;
             bool AllowNative = false;
             for (int Index = 1; Index < Arguments.Length; ++Index)
             {
+                if(Arguments[Index]=="--package-qualification") continue;
                 if (Arguments[Index]=="--allow-native") {
                     if (AllowNative) throw new ArgumentException("Duplicate native trust argument");
                     AllowNative=true; continue;
@@ -76,9 +90,18 @@ public partial class App : Application
                     if(NativeProvider is not null||++Index>=Arguments.Length)throw new ArgumentException("Invalid native provider argument");
                     NativeProvider=Arguments[Index];continue;
                 }
-                if(Arguments[Index]=="--project") {
+                if(Arguments[Index]=="--project" || Arguments[Index]=="--package") {
+                    Compiled=Arguments[Index]=="--package";
                     if(ProjectArgument is not null || ++Index>=Arguments.Length) throw new ArgumentException("Invalid project argument");
                     ProjectArgument=Arguments[Index]; continue;
+                }
+                if(Arguments[Index] is "--signature" or "--publisher-key") {
+                    string Key=Arguments[Index];
+                    if(++Index>=Arguments.Length) throw new ArgumentException("Missing publisher trust argument");
+                    if(Key=="--signature" && SignatureArgument is null) SignatureArgument=Arguments[Index];
+                    else if(Key=="--publisher-key" && PublisherKey is null) PublisherKey=Arguments[Index];
+                    else throw new ArgumentException("Duplicate publisher trust argument");
+                    continue;
                 }
                 if(Arguments[Index]=="--qualification-report") {
                     if(QualificationReport is not null || ++Index>=Arguments.Length) throw new ArgumentException("Invalid qualification report");
@@ -149,15 +172,25 @@ public partial class App : Application
                 PumpTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(16)};PumpTimer.Tick+=(_,_)=>{if(!Backend.FrameQualificationTimerPaused)Backend.Pump();};PumpTimer.Start();
                 Environment.ExitCode=await Backend.RunFrameQualificationAsync(QualificationReport,Arguments.Contains("--frame-observation"))?0:1;ExitCleanly();return;
             }
+            if(Compiled != (SignatureArgument is not null && PublisherKey is not null) ||
+                (!Compiled && (SignatureArgument is not null || PublisherKey is not null))) throw new ArgumentException("Invalid publisher trust arguments");
             if(ProjectArgument is not null) {
                 if(ManifestArgument is not null || ScriptArgument is not null || Qualification) throw new ArgumentException("Invalid project launch");
                 long StartupAt=Stopwatch.GetTimestamp();
-                using PreparedProject Project=new(ProjectArgument,Path.Combine(AppContext.BaseDirectory,"LuiRuntime.dll"));
+                using PreparedProject Project=new(ProjectArgument,Path.Combine(AppContext.BaseDirectory,"LuiRuntime.dll"),
+                    Signature:SignatureArgument,PublisherKey:PublisherKey);
                 Backend=new WinUIBackend(Project); Backend.AllWindowsClosed+=ExitCleanly;
                 if(!Backend.RunProject(Project,AllowNative)) throw new InvalidOperationException(Backend.LastError);
                 LuiDiagnostics.ApplicationRunning = true;
-                PumpTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(16)}; PumpTimer.Tick+=(_,_)=>Backend.Pump(); PumpTimer.Start();
-                if(QualificationReport is not null && !ConversationQualification && !WorkbenchQualification) throw new ArgumentException("Report requires workload qualification");
+                if (!Backend.StartPanelTimer()) {
+                    PumpTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(16)};
+                    PumpTimer.Tick+=(_,_)=>Backend.Pump(); PumpTimer.Start();
+                }
+                if(QualificationReport is not null && !ConversationQualification && !WorkbenchQualification && !PackageQualification) throw new ArgumentException("Report requires workload qualification");
+                if(PackageQualification) {
+                    if(QualificationReport is null) throw new ArgumentException("Package qualification requires a report");
+                    Environment.ExitCode=await Backend.RunPackageQualificationAsync(QualificationReport,StartupAt,Compiled)?0:1;ExitCleanly();return;
+                }
                 if(ConversationQualification) {Environment.ExitCode=await Backend.RunConversationQualificationAsync(QualificationReport)?0:1; ExitCleanly();}
                 if(WorkbenchQualification) {Environment.ExitCode=await Backend.RunWorkbenchQualificationAsync(QualificationReport!,StartupAt)?0:1;ExitCleanly();}
                 return;
@@ -196,6 +229,13 @@ public partial class App : Application
         }
         catch (Exception Error)
         {
+            if(PackageQualification) {
+                int ReportIndex=Array.IndexOf(Arguments,"--qualification-report");
+                if(ReportIndex>=0 && ReportIndex+1<Arguments.Length)
+                    File.WriteAllText(Path.GetFullPath(Arguments[ReportIndex+1]),System.Text.Json.JsonSerializer.Serialize(new {
+                        Passed=false,Stage="Startup",Failure=Error.GetType().Name,Detail=Error.Message
+                    }));
+            }
             LuiDiagnostics.Error("App", Error.Message);
             Environment.ExitCode = 1;
             await LuiDiagnostics.FlushAsync();

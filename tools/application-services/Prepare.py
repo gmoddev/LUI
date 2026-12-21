@@ -16,7 +16,7 @@ def Main():
     Options = Arguments.parse_args()
     Sdk = Options.sdk.resolve(strict=True)
     Metadata = json.loads((Sdk / 'SdkManifest.json').read_text(encoding='utf-8'))
-    if Metadata.get('SdkVersion') != '0.1.0-preview.3':
+    if Metadata.get('SdkVersion') != '0.1.0-preview.6':
         raise SystemExit('This app needs the preview.3 candidate SDK. The SDK2 baseline is commit b0eb303.')
     Output = Options.output.resolve()
     if Output.exists():

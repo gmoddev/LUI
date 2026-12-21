@@ -1,0 +1,17 @@
+{
+  "SchemaVersion": 3,
+  "AbiVersion": 2,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "Workstation",
+    "ResourceKindCount": 3,
+    "Methods": [
+      {"Name":"Inspect","Profile":"OwnedAsync","MaxInputBytes":2,"MaxResultBytes":4096,"InputKind":1,"ResultKind":0,"DeadlineMilliseconds":10000},
+      {"Name":"CaptureOutput","Profile":"OwnedAsync","MaxInputBytes":2,"MaxResultBytes":4096,"InputKind":1,"ResultKind":2,"DeadlineMilliseconds":10000},
+      {"Name":"BeginAuthorityChange","Profile":"OwnedAsync","MaxInputBytes":2,"MaxResultBytes":4096,"InputKind":0,"ResultKind":3,"DeadlineMilliseconds":10000},
+      {"Name":"CompleteAuthorityChange","Profile":"OwnedAsync","MaxInputBytes":2,"MaxResultBytes":4096,"InputKind":3,"ResultKind":0,"DeadlineMilliseconds":10000},
+      {"Name":"Stats","Profile":"OwnedAsync","MaxInputBytes":2,"MaxResultBytes":4096,"InputKind":0,"ResultKind":0,"DeadlineMilliseconds":10000},
+      {"Name":"ObserveRelease","Profile":"OwnedAsync","MaxInputBytes":2,"MaxResultBytes":4096,"InputKind":1,"ResultKind":0,"DeadlineMilliseconds":60000}
+    ]
+  }]
+}

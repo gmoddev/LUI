@@ -1,0 +1,16 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [{
+    "Name": "DesktopLaunchers",
+    "Methods": [
+      {"Name":"Match","Arguments":["string"],"Returns":"string"},
+      {"Name":"Name","Arguments":["string"],"Returns":"string"},
+      {"Name":"Icon","Arguments":["string"],"Returns":"string"},
+      {"Name":"Launch","Arguments":["string"],"Returns":"number"},
+      {"Name":"SystemTool","Arguments":["string","boolean"],"Returns":"number"}
+    ],
+    "Signals": [{"Name":"Changed","Arguments":[]}]
+  }]
+}

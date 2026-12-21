@@ -34,6 +34,14 @@ its bytes must match cmake/WindowsCppRuntime.json. The package includes those
 runtime DLLs and their Microsoft notices beside the executable.
 Run `Start-LUI.cmd` in the resulting folder. Select a fresh output path for each staging operation.
 
+WinUI construction commands that override the output directory must retain its
+terminal directory separator (for example `-o ./WinUI/`). The supported publish
+scripts normalize that path and inspect the generated application PRI for
+`App.xbf` and the self-contained WinUI theme resources. This is a source-packaging
+check using the Windows SDK's existing MakePri tool; it adds no SDK execution
+prerequisite. A successful compiler exit alone does not verify that resource
+index. See the retained resource correction.
+
 ## Linux headless
 
 Requirements: CMake 3.24+, a C++17 compiler, Git, OpenSSL 3 development files, .NET 10 and Node.js 24 for managed/editor tests. Python 3.12+ is used by qualification scripts and selected fixtures. Install the exact SDK/Node versions in global.json and .node-version; qualification rejects other versions.
@@ -72,6 +80,28 @@ with locked offline inputs and two Cargo jobs. `LuiNativeRuntimeTests` and
 `LuiOwnedProjectTests` depend on that target. CTest runs interoperability,
 captured-project and isolated quarantine cases. Windows's full script enables
 this with `-NativeServiceProof`. No crate downloads are required.
+
+## Optional service/PostgreSQL host
+
+The ordinary headless target includes the opt-in service lifecycle and has no
+libpq dependency. Enable `LUI_POSTGRESQL=ON` only for its PostgreSQL host flavor;
+CMake uses `find_package(PostgreSQL 17 REQUIRED)`. To reproduce development
+qualification use the exact libpq 18.7 artifacts in
+`native/postgresql/Dependencies.json`, then set PostgreSQL_INCLUDE_DIR and
+PostgreSQL_LIBRARY_RELEASE (or the supported PostgreSQL_ROOT) to that private
+tree. No installer or machine-wide PATH change is required. On Windows,
+`LUI_POSTGRESQL_RUNTIME_DIRECTORY` names the extracted, trusted upstream DLL
+directory copied beside the host. Record and qualify its transitive DLLs.
+
+An existing Windows static OpenSSL install tree can be reused through
+`LUI_OPENSSL_INSTALL_ROOT`. Its header version and both libraries must match
+the repository pin; retain binary hashes and compiler/CRT provenance in the
+qualification record. This is a private dependency cache, not a global install.
+
+`Package-ServiceMilestone.py` stages a new source-pinned native capability
+bundle using existing catalogs/hashing. It is separate from the full desktop
+SDK manifest/CLI entry gate and requires exact-byte clean-recipient evidence.
+See [Service runtime](SERVICE-RUNTIME.md) and implementation/admission state.
 
 ## Experimental browser profile
 

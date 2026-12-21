@@ -2,7 +2,7 @@
 
 LUI is an application framework for Luau. Build interfaces with Instances, properties, signals and services; LUI owns layout, scheduling and lifecycle while WinUI 3, GTK4 and an experimental shared-runtime WASM/DOM host render the interface.
 
-**Experimental, version 0.0.1.** Windows x64, a selected Ubuntu GTK/X11 desktop profile and the selected Chromium/Firefox/Playwright WebKit browser profile have passed their qualification gates. LUI is not a stable SDK or a signed release. See [platform support and limitations](docs/PLATFORMS.md).
+**Experimental SDK 0.1.0-preview.6.** This candidate is unsigned. See the [preview notes](docs/SDK-PREVIEW-6.md) for its scope and the [platform matrix](docs/PLATFORMS.md) for earlier qualification results.
 
 ```lua
 local Window = Instance.new("Window", { Title = "Hello" })
@@ -21,7 +21,12 @@ Window.Visible = true
 Visit the **[LUI documentation website](https://gmoddev.github.io/LUI/)** for your
 first project, a modular project-library tutorial and the searchable API reference.
 
-Try the [Windows preview.2 download](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.2)
+This checkout prepares [Preview.6](docs/SDK-PREVIEW-6.md). See the [Preview.5 contract and migration notes](docs/SDK-PREVIEW-5.md) for the previous SDK.
+Use [reflection/API](docs/API.md) and the [platform matrix](docs/PLATFORMS.md) for
+this checkout's implemented capabilities. The website and download below retain
+their pinned release scope.
+
+For the retained SDK workflow, try the [Windows preview.2 download](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.2)
 and follow the [SDK guide](docs/SDK.md) to create your first app with VS Code.
 Preview.2 includes explicit Restart App, source-file enrollment and optional
 Workbench, JSON and numeric-input libraries. The [preview.1 archive](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.1)
@@ -34,6 +39,7 @@ To build the framework from source:
 1. Follow the [build guide](docs/BUILD.md).
 2. Run [hello.luau](examples/hello.luau) or the [modular application](examples/modular/README.md).
 3. Explore the [launcher dashboard](examples/dashboard/README.md) and the [10,000-item conversation](examples/conversation/README.md).
+4. Compare current control styling in the [Gallery baseline](examples/gallery/README.md).
 
 ## Features
 
@@ -59,6 +65,8 @@ code contributions for now because the project is changing quickly. See the
 - [Owned native services](docs/NATIVE-SERVICES.md) and [native integration example](examples/native-integration/README.md)
 - [Testing](docs/TESTING.md), [performance](docs/PERFORMANCE.md) and [platform support](docs/PLATFORMS.md)
 - [Product roadmap](ROADMAP.md) and [contributing](CONTRIBUTING.md)
+- [Appearance guide](docs/APPEARANCE.md), [Stage 2 evidence](docs/PRESENTATION-STAGE2.md), and [presentation baseline](docs/PRESENTATION-BASELINE.md)
+- Concurrent infrastructure roadmap, PostgreSQL campaign, and [presentation Stage 3](docs/PRESENTATION-STAGE3.md)
 
 ## Repository layout
 

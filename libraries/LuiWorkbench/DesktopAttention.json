@@ -1,0 +1,28 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopAttention",
+      "Methods": [
+        {
+          "Name": "Watch",
+          "Arguments": [
+            "string",
+            "boolean"
+          ],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "Requested",
+          "Arguments": [
+            "string"
+          ]
+        }
+      ]
+    }
+  ]
+}

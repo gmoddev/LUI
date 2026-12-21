@@ -17,6 +17,8 @@ struct ModuleContext {
     std::vector<ModuleRecord*> Stack;
     int CoreReference = 0;
     unsigned MaxDepth = 64;
+    bool Measure = false;
+    LuiProjectModuleMetricsV1 Metrics{sizeof(LuiProjectModuleMetricsV1), 1};
 };
 void RegisterModules(lua_State* State);
 void CheckModuleEffect(lua_State* State);

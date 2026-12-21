@@ -1,0 +1,50 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopDrag",
+      "Methods": [
+        {
+          "Name": "Watch",
+          "Arguments": [
+            "string",
+            "boolean"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Region",
+          "Arguments": [
+            "string",
+            "number",
+            "number",
+            "number",
+            "number",
+            "string"
+          ],
+          "Returns": "number"
+        }
+      ],
+      "Signals": [
+        {
+          "Name": "Motion",
+          "Arguments": [
+            "number",
+            "number",
+            "number",
+            "number"
+          ]
+        },
+        {
+          "Name": "Application",
+          "Arguments": [
+            "number",
+            "string"
+          ]
+        }
+      ]
+    }
+  ]
+}

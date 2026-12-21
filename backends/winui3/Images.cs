@@ -140,6 +140,12 @@ internal sealed partial class WinUIBackend
         if (EncodedImageBytes + Source.Length > 64*1024*1024) throw new InvalidOperationException("AssetLimit");
         byte[] Bytes = new byte[(int)Source.Length]; Source.ReadExactly(Bytes); ImageBytes.Add(Name, Bytes); EncodedImageBytes += Bytes.Length;
     }
+    private void CaptureAsset(string Name, byte[] Bytes) {
+        if(ImageBytes.Count>=1024 || ImageBytes.ContainsKey(Name) || EncodedImageBytes+Bytes.Length>64*1024*1024)
+            throw new InvalidOperationException("AssetLimit");
+        if(Bytes.Length>1024*1024) {ImageBytes.Add(Name,Array.Empty<byte>()); return;}
+        ImageBytes.Add(Name,Bytes); EncodedImageBytes+=Bytes.Length;
+    }
     private static bool ImageDimensions(byte[] Data, out int Width, out int Height) {
         Width = Height = 0;
         if (Data.Length == 0 || Data.Length > 1024*1024) return false;

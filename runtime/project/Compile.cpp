@@ -81,6 +81,7 @@ std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> 
     try {
         const auto& Bounds = Settings.Bounds;
         const Limits Defaults;
+        if (Settings.Optimization > 2 || Settings.Debug > 2) Fail("InvalidOptions");
         if (!Sources || !Sources->GetSource(Sources->GetEntry())) Fail("InvalidInput");
         if (!Bounds.ArtifactBytes || !Bounds.BytecodeBytes || !Bounds.RetainedBytes ||
             Bounds.ArtifactBytes > Defaults.ArtifactBytes || Bounds.BytecodeBytes > Defaults.BytecodeBytes ||
@@ -95,8 +96,8 @@ std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> 
         // C++ consumer does not create that adapter.
         Charge(Retained, 512 + Result->Sources->GetSources().size() * sizeof(void*), Bounds.RetainedBytes);
         Luau::CompileOptions Profile;
-        Profile.optimizationLevel = 1;
-        Profile.debugLevel = 2;
+        Profile.optimizationLevel = Settings.Optimization;
+        Profile.debugLevel = Settings.Debug;
         Profile.typeInfoLevel = 0;
         Profile.coverageLevel = 0;
         // Do not assume globals (including require) are constant. Ordinary lexical
@@ -122,8 +123,8 @@ std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> 
         }
         auto Descriptor = nlohmann::json::parse(Result->Sources->GetDescriptor());
         Descriptor["PreparationVersion"] = 2;
-        Descriptor["CompileProfile"] = {{"Name", "LuauBytecode"}, {"Optimization", 1},
-            {"Debug", 2}, {"TypeInfo", 0}, {"Coverage", 0}, {"Imports", "LiteralBuiltinV1"}};
+        Descriptor["CompileProfile"] = {{"Name", "LuauBytecode"}, {"Optimization", Settings.Optimization},
+            {"Debug", Settings.Debug}, {"TypeInfo", 0}, {"Coverage", 0}, {"Imports", "LiteralBuiltinV1"}};
         Descriptor["ArtifactHashes"] = std::move(ArtifactHashes);
         Result->Descriptor = Descriptor.dump();
         Result->Digest = Hash(Result->Descriptor);

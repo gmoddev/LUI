@@ -5,6 +5,7 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cstring>
+#include <chrono>
 
 namespace {
 LuiRuntime* RuntimeOf(lua_State* State) { return static_cast<LuiRuntime*>(lua_callbacks(State)->userdata); }
@@ -35,7 +36,13 @@ int Evaluate(lua_State* State) {
     lua_setreadonly(State, -1, true); lua_setmetatable(State, Environment);
     // A private chunk may write/shadow globals; never assume its environment is immutable.
     lua_setsafeenv(State, Environment, false);
-    if (luau_load(State, Record->Id.c_str(), Record->Artifact->Bytes.data(), Record->Artifact->Bytes.size(), Environment) != LUA_OK)
+    const auto Started = Context.Measure ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
+    const int Loaded = luau_load(State, Record->Id.c_str(), Record->Artifact->Bytes.data(), Record->Artifact->Bytes.size(), Environment);
+    if (Context.Measure) {
+        Context.Metrics.LoadNanoseconds += std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-Started).count();
+        if(Loaded == LUA_OK) ++Context.Metrics.LoadedModules;
+    }
+    if (Loaded != LUA_OK)
         return Raise(State, "LoadFailed");
     lua_remove(State, Environment);
     lua_call(State, 0, LUA_MULTRET);
@@ -58,10 +65,16 @@ int Require(lua_State* State) {
     auto* Importer = static_cast<ModuleRecord*>(lua_touserdata(State, lua_upvalueindex(1)));
     if (!Importer) return Raise(State, "ProjectNotConfigured");
     std::string Error;
+    const auto Started = Context.Measure ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
     const auto* Source = Context.Snapshot->GetSources().Resolve(Importer->Id, std::string_view(Request, Length), Error);
+    if(Context.Measure) {
+        ++Context.Metrics.ResolveCalls;
+        Context.Metrics.ResolveNanoseconds += std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-Started).count();
+    }
     if (!Source) return Raise(State, ResolveCode(Error));
     auto& Record = Context.Records.at(Source->Id);
     if (Record.Status == ModuleRecord::State::Loaded) {
+        if(Context.Measure) ++Context.Metrics.CacheHits;
         lua_getref(State, Record.ExportReference); return 1;
     }
     if (Record.Status == ModuleRecord::State::Failed) return Raise(State, Record.Failure);
@@ -109,13 +122,19 @@ void RegisterModules(lua_State* State) {
     lua_getglobal(State, "coroutine"); lua_pushcfunction(State, Yield, "coroutine.yield"); lua_setfield(State, -2, "yield");
     lua_pop(State, 1);
 }
+extern "C" LUI_API int LUI_CALL Lui_ProjectGetModuleMetricsV1(LuiRuntime* Runtime, LuiProjectModuleMetricsV1* Output) {
+    if(!Runtime || Runtime->Owner != std::this_thread::get_id() || !Runtime->Modules || !Runtime->Modules->Measure ||
+        !Output || Output->StructSize != sizeof(*Output) || Output->AbiVersion != 1 || Runtime->VmDepth) return 0;
+    *Output=Runtime->Modules->Metrics; return 1;
+}
 bool ConfigureProject(LuiRuntime* Runtime, std::shared_ptr<const Lui::Project::CompiledSnapshot> Snapshot,
     const LuiProjectRunOptionsV1* Options) {
     auto Fail = [Runtime](const char* Code) { Runtime->LastError = std::string("[LUI:Modules] ") + Code; return false; };
     try {
+        const auto Flags = Options ? Options->Flags & ~LUI_PROJECT_RUN_MODULE_METRICS : 0;
         if (!Snapshot || !Options || Options->StructSize != sizeof(*Options) || Options->AbiVersion != LUI_PROJECT_RUN_ABI_VERSION ||
-            (Options->Flags != LUI_PROJECT_RUN_DEVELOPMENT_DIAGNOSTICS && !(Runtime->DiagnosticMode &&
-            (Options->Flags==0 || Options->Flags==LUI_PROJECT_RUN_SANDBOX_NATIVE_SCRIPT))) || Options->Reserved || Options->MaxImportDepth > 64)
+            (Flags != LUI_PROJECT_RUN_DEVELOPMENT_DIAGNOSTICS && !(Runtime->DiagnosticMode &&
+            (Flags==0 || Flags==LUI_PROJECT_RUN_SANDBOX_NATIVE_SCRIPT))) || Options->Reserved || Options->MaxImportDepth > 64)
             return Fail("InvalidOptions");
         const auto Manifest = nlohmann::json::parse(Snapshot->GetDescriptor()).at("Manifest");
         if(Manifest.at("Diagnostics").at("Mode")=="Restricted") {
@@ -132,7 +151,7 @@ bool ConfigureProject(LuiRuntime* Runtime, std::shared_ptr<const Lui::Project::C
         for (const auto& Name : Manifest.at("Capabilities")) Requested |= Capabilities.at(Name.get<std::string>());
         if (Requested & ~Runtime->GrantedCapabilities) return Fail("CapabilityDenied");
         const bool Native=Requested & LUI_CAPABILITY_NATIVE_EXTENSIONS;
-        const bool FreezeNativeScript=Options->Flags==LUI_PROJECT_RUN_SANDBOX_NATIVE_SCRIPT;
+        const bool FreezeNativeScript=Flags==LUI_PROJECT_RUN_SANDBOX_NATIVE_SCRIPT;
         if(FreezeNativeScript && !Native) return Fail("InvalidOptions");
         if((Native || !Runtime->Extensions.empty()) && (!Runtime->DiagnosticMode || !Runtime->ProjectNativeVerified ||
             Runtime->VerifiedProjectDigest!=Snapshot->GetDigest())) return Fail("UnsupportedFeature");
@@ -171,6 +190,7 @@ bool ConfigureProject(LuiRuntime* Runtime, std::shared_ptr<const Lui::Project::C
                 return Fail("PolicyNotConfigured");
         }
         auto Context = std::make_shared<ModuleContext>(); Context->Snapshot = std::move(Snapshot);
+        Context->Measure = (Options->Flags & LUI_PROJECT_RUN_MODULE_METRICS) != 0;
         Context->MaxDepth = Options->MaxImportDepth ? Options->MaxImportDepth : 64;
         Context->Stack.reserve(64);
         for (const auto& Pair : Context->Snapshot->GetArtifacts()) {

@@ -1,0 +1,33 @@
+{
+  "SchemaVersion": 1,
+  "AbiVersion": 1,
+  "Provider": "Host",
+  "Services": [
+    {
+      "Name": "DesktopPreviews",
+      "Methods": [
+        {
+          "Name": "Present",
+          "Arguments": [
+            "string",
+            "number",
+            "string",
+            "number",
+            "number",
+            "number",
+            "number"
+          ],
+          "Returns": "number"
+        },
+        {
+          "Name": "Clear",
+          "Arguments": [
+            "string"
+          ],
+          "Returns": "number"
+        }
+      ],
+      "Signals": []
+    }
+  ]
+}
