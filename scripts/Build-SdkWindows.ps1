@@ -46,7 +46,7 @@ foreach ($Part in @(
 }
 New-Item -ItemType Directory -Path (Join-Path $Output 'Tools') | Out-Null
 Copy-Item -LiteralPath (Join-Path $Native 'LuiTypeCheck.exe'),(Join-Path $Native 'LuiProjectTool.exe') -Destination (Join-Path $Output 'Tools')
-if ($SdkVersion -eq '0.1.0-preview.6') {
+if ($SdkVersion -in @('0.1.0-preview.6', '0.1.0-preview.6c')) {
     Copy-Item -LiteralPath (Join-Path $Native 'LuiHeadlessHost.exe') -Destination (Join-Path $Output 'Native')
 }
 Copy-Item -LiteralPath (Join-Path $Root 'types/LUI.d.luau') -Destination (Join-Path $Output 'Tools/LUI.d.luau')

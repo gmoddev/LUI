@@ -44,14 +44,31 @@ fn installer_release_routes() {
         assert!(
             profile
                 .url()
-                .contains("/sdk-v0.1.0-preview.6b/LUI-0.1.0-preview.6-WindowsX64-")
+                .contains("/sdk-v0.1.0-preview.6c/LUI-0.1.0-preview.6c-WindowsX64-")
         );
     }
     assert!(
         Portable
             .url()
-            .ends_with("/sdk-v0.1.0-preview.6/LUI-0.1.0-preview.6-WindowsX64.zip")
+            .ends_with("/sdk-v0.1.0-preview.6c/LUI-0.1.0-preview.6c-WindowsX64.zip")
     );
+}
+
+#[test]
+fn installs_local_release_archives() {
+    let Some(Release) = env::var_os("LUI_SETUP_OFFLINE_TEST") else {
+        return;
+    };
+    let Release = Path::new(&Release);
+    let Destination = env::temp_dir().join(format!("LUI-SetupOffline-{}", std::process::id()));
+    fs::create_dir(&Destination).unwrap();
+    let (Send, _Receive) = channel();
+    for Profile in [Direct, Shared, Portable] {
+        let Archive = Release.join(Profile.zip());
+        let Sdk = install::install(Profile, &Destination, Some(Archive), &Cancel::default(), &Send).unwrap();
+        assert!(Sdk.join("SdkManifest.json").is_file());
+    }
+    fs::remove_dir_all(Destination).unwrap();
 }
 
 #[test]

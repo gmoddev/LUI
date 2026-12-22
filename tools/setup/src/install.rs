@@ -33,35 +33,30 @@ use Profile::*;
 
 impl Profile {
     pub fn url(self) -> String {
-        // Setup 6b shares the existing portable archive. SDK names and project pins stay at 6.
-        let release = match self {
-            Portable => "sdk-v0.1.0-preview.6",
-            Direct | Shared => "sdk-v0.1.0-preview.6b",
-        };
         format!(
-            "https://github.com/gmoddev/LUI/releases/download/{release}/{}",
+            "https://github.com/gmoddev/LUI/releases/download/sdk-v0.1.0-preview.6c/{}",
             self.zip()
         )
     }
     pub fn name(self) -> &'static str {
         match self {
-            Direct => "LUI-0.1.0-preview.6-WindowsX64-Direct2D",
-            Shared => "LUI-0.1.0-preview.6-WindowsX64-Shared",
-            Portable => "LUI-0.1.0-preview.6-WindowsX64",
+            Direct => "LUI-0.1.0-preview.6c-WindowsX64-Direct2D",
+            Shared => "LUI-0.1.0-preview.6c-WindowsX64-Shared",
+            Portable => "LUI-0.1.0-preview.6c-WindowsX64",
         }
     }
     pub fn size(self) -> u64 {
         match self {
-            Direct => 13478591,
-            Shared => 23550490,
-            Portable => 80065474,
+            Direct => 13466077,
+            Shared => 23549151,
+            Portable => 80054417,
         }
     }
     fn digest(self) -> &'static str {
         match self {
-            Direct => "438c6965efb675ebeb348ed2551b2ba0dc54745f63d6544bc0d4820fb21d109a",
-            Shared => "2f457efbe680440033e302d66bda5f042785dfa9ac3b48b8bf78ef8f878fe8c2",
-            Portable => "ad836a7b9db79c418a6bc3e3d5f5026512642c4950a25c879f2cab3e57f40f4b",
+            Direct => "40721dc9db303762011c8657279076a7718c57355a7aa398c492fc5aa59ce8fd",
+            Shared => "b2e6ac74a6ccf1c0bd67f220c6dcded541ec36a0b6930a2cb8351ddbbae43cd9",
+            Portable => "3782427061cca713d269e7bf00fcc1305f751db00e83f7789beabfdbb76e65b1",
         }
     }
     pub fn zip(self) -> String {

@@ -36,7 +36,7 @@ internal static class LuiDiagnostics
         } catch (OperationCanceledException) { }
     }
 
-    internal static void Report(string Message)
+    internal static void Report(string Message, ApplicationDiagnostic.SourceLocation? Site = null)
     {
         int Observed;
         do {
@@ -45,7 +45,7 @@ internal static class LuiDiagnostics
         } while (Interlocked.CompareExchange(ref TransportRecords, Observed + 1, Observed) != Observed);
         bool Running = ApplicationRunning;
         string Code = ApplicationDiagnostic.GetCode(Message) ?? (Running ? "OperationFailed" : "StartupFailed");
-        Transport.Writer.TryWrite(new("[LUI:Diagnostic] " + ApplicationDiagnostic.Record(Code, Running ? "Runtime" : "Startup")));
+        Transport.Writer.TryWrite(new("[LUI:Diagnostic] " + ApplicationDiagnostic.Record(Code, Running ? "Runtime" : "Startup", Site)));
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

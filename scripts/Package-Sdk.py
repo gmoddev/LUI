@@ -13,6 +13,8 @@ import tarfile
 import xml.etree.ElementTree as Xml
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+Preview6Versions = ("0.1.0-preview.6", "0.1.0-preview.6c")
+
 
 def Hash(File):
     with File.open('rb') as Stream:
@@ -30,10 +32,10 @@ def StageOptionalLibraries(Root, Sdk, Version, Providers=None, Target=None, Pins
     Examples = importlib.util.module_from_spec(Spec)
     Spec.loader.exec_module(Examples)
     Names = ['commands', 'workbench', 'json-client', 'numeric-input']
-    if Version == '0.1.0-preview.6': Names.extend(('command-shortcuts', 'selected-files', *Examples.RuntimeExamples, *Examples.HostExamples))
+    if Version in Preview6Versions: Names.extend(('command-shortcuts', 'selected-files', *Examples.RuntimeExamples, *Examples.HostExamples))
     for Name in Names:
         Examples.Stage(Root, Name, Sdk / 'Examples' / Name)
-    if Version == '0.1.0-preview.6':
+    if Version in Preview6Versions:
         StageNativeExamples(Root, Sdk)
     for Name in ('LuiWorkbench', 'Json', 'JsonClient', 'LuiUI', 'Binary', 'Config', 'Encoding', 'Path', 'Spec', 'Utc', 'Stdio','Process','Context','Args','Messages','Workers','Language','Random'):
         Source = Root / 'libraries' / Name
@@ -46,7 +48,7 @@ def StageOptionalLibraries(Root, Sdk, Version, Providers=None, Target=None, Pins
         if (Source / 'Host.json').is_file(): Files.append('Host.json')
         for File in Files:
             shutil.copyfile(Source / File, Library / File)
-    if Version == '0.1.0-preview.6' and Providers:
+    if Version in Preview6Versions and Providers:
         StageStandardProviders(Root, Sdk, Providers, Target, Examples, Pins)
 
 
@@ -227,7 +229,7 @@ def CompactComponents(Components, Target):
 def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64'):
     if Target not in ('WindowsX64','LinuxX64'):
         raise ValueError('Unsupported SDK target')
-    if Target=='LinuxX64' and Version!='0.1.0-preview.6':
+    if Target=='LinuxX64' and Version not in Preview6Versions:
         raise ValueError('Linux SDK candidate cannot use a historical version label')
     Metadata=None
     if Target=='WindowsX64':
@@ -237,11 +239,11 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
         Spec.loader.exec_module(Runtime)
         Metadata = Runtime.Stage(Root, CppRuntime, [Sdk / Name for Name in ('Cli', 'Tools', 'Preview', 'Native')])
         (Sdk / 'CppRuntime.json').write_text(json.dumps(Metadata, indent=2) + '\n', encoding='utf-8')
-    if Version=='0.1.0-preview.6':
+    if Version in Preview6Versions:
         Desktop=DesktopInputs(Sdk)
         CompactHosts(Sdk,Target)
     StageOptionalLibraries(Root, Sdk, Version, NativeBuild / 'StandardProviders/Release', Target, GetStandardPins(NativeBuild))
-    if Version == '0.1.0-preview.6':
+    if Version in Preview6Versions:
         Spec = importlib.util.spec_from_file_location('LibraryExamples', Root / 'scripts/Stage-LibraryExample.py')
         Examples = importlib.util.module_from_spec(Spec)
         Spec.loader.exec_module(Examples)
@@ -256,10 +258,13 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
     Editor.mkdir()
     PackageExtension(Root, Editor / 'LUI.vsix')
     shutil.copyfile(Root / 'LICENSE', Sdk / 'LICENSE.txt')
-    Guide='docs/SDK-PREVIEW-6.md' if Version=='0.1.0-preview.6' else 'docs/SDK.md'
+    Guide='docs/SDK-PREVIEW-6.md' if Version in Preview6Versions else 'docs/SDK.md'
     shutil.copyfile(Root / Guide, Sdk / 'README.md')
-    if Version == '0.1.0-preview.6':
-        (Sdk / 'ReleaseNotes.md').write_text('Preview.6 release candidate for evaluation. See README.md for scope and remaining gates.\n', encoding='utf-8')
+    if Version in Preview6Versions:
+        if Version == "0.1.0-preview.6c":
+            shutil.copyfile(Root / 'docs/SDK-PREVIEW-6C.md', Sdk / 'ReleaseNotes.md')
+        else:
+            (Sdk / 'ReleaseNotes.md').write_text('Preview.6 release candidate for evaluation. See README.md for scope and remaining gates.\n', encoding='utf-8')
         PackagingGuide=Root/'docs/APPLICATION-PACKAGING-CONTINUATION.md'
         if PackagingGuide.is_file():
             shutil.copyfile(PackagingGuide,Sdk/'ApplicationPackaging.md')
@@ -273,9 +278,9 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
     Spec.loader.exec_module(Notices)
     Files, Managed = Notices.Collect(Root, NativeBuild, Sdk)
     if Metadata is not None:Files['VisualCppRuntime.json'] = (json.dumps(Metadata, indent=2) + '\n').encode('utf-8')
-    AppHost = 'Cli' if Version=='0.1.0-preview.6' and Target=='WindowsX64' else 'Native'
+    AppHost = 'Cli' if Version in Preview6Versions and Target=='WindowsX64' else 'Native'
     Notices.Stage(Files, [Sdk / 'ThirdPartyNotices', Sdk / AppHost / 'THIRD-PARTY-LICENSES'])
-    if Version=='0.1.0-preview.6': WriteHostFiles(Sdk,Target,Desktop)
+    if Version in Preview6Versions: WriteHostFiles(Sdk,Target,Desktop)
     shutil.copyfile(Root / 'cmake/Dependencies.json', Sdk / 'Dependencies.json')
     (Sdk / 'ManagedDependencies.json').write_text(json.dumps(sorted(Managed), indent=2) + '\n', encoding='utf-8')
     if Target=='WindowsX64':
@@ -296,13 +301,13 @@ def Package(Root, Sdk, Version, NativeBuild, CppRuntime=None, Target='WindowsX64
     Components = {'Cli': 'Cli/lui.exe', 'Checker': 'Tools/LuiTypeCheck.exe', 'Definitions': 'Tools/LUI.d.luau',
                   'Runtime': 'Native/LuiRuntime.dll', 'PreviewHost': 'Preview/lui-preview-host.exe',
                   'NativeHost': 'Native/Lui.WinUI.exe', 'ProjectTool': 'Tools/LuiProjectTool.exe'}
-    if Version == '0.1.0-preview.6': Components['HeadlessHost'] = 'Native/LuiHeadlessHost.exe'
+    if Version in Preview6Versions: Components['HeadlessHost'] = 'Native/LuiHeadlessHost.exe'
     if Target=='LinuxX64':
         Components={'Cli':'Cli/lui','Checker':'Tools/LuiTypeCheck','Definitions':'Tools/LUI.d.luau',
                     'Runtime':'Native/lib/libLuiRuntime.so','PreviewHost':'Preview/lui-preview-host',
                     'NativeHost':'Native/bin/lui-gtk','ProjectTool':'Tools/LuiProjectTool'}
-        if Version=='0.1.0-preview.6':Components['HeadlessHost']='Native/bin/LuiHeadlessHost'
-    if Version=='0.1.0-preview.6': Components=CompactComponents(Components,Target)
+        if Version in Preview6Versions:Components['HeadlessHost']='Native/bin/LuiHeadlessHost'
+    if Version in Preview6Versions: Components=CompactComponents(Components,Target)
     if not set(Components.values()) <= set(Files):
         raise ValueError('Incomplete SDK component set')
     (Sdk / 'SdkManifest.json').write_text(json.dumps({'SchemaVersion': 1, 'SdkVersion': Version, 'Target': Target,

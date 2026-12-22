@@ -4,6 +4,7 @@
 #include "Direct2D.h"
 #include "LuiApplicationServices.h"
 #include "LuiProject.h"
+#include "../../runtime/diagnostics/NativeHost.h"
 #include <windows.h>
 #include <shlobj.h>
 #include <shellapi.h>
@@ -50,8 +51,12 @@ struct ProjectHost {
     int Run(const Fs::path& Path, bool Trusted) {
         auto Utf8=Path.u8string();
         LuiProjectOptionsV1 Prepare{sizeof(Prepare),1};
-        char Error[256]{};
-        if (!Lui_ProjectPrepare(&Prepare,Utf8.c_str(),Utf8.size(),&Project,Error,sizeof(Error))) return 3;
+        Lui::Diagnostics::NativeHost Diagnostics;
+        char Error[256]{}, Site[768]{};
+        if (!Lui_ProjectPrepareDiagnosticV1(&Prepare, Utf8.c_str(), Utf8.size(), &Project, Error, sizeof(Error), Site, sizeof(Site))) {
+            Diagnostics.Report(Error, Site);
+            return 3;
+        }
         LuiProjectSummaryV1 Summary{sizeof(Summary),1};
         if (!Lui_ProjectGetSummary(Project,&Summary) || Summary.DescriptorBytes>2097152) return 3;
         auto Manifest=Json::parse(Summary.Descriptor,Summary.Descriptor+Summary.DescriptorBytes).at("Manifest");
@@ -114,7 +119,11 @@ struct ProjectHost {
             if (!File.seekg(0).read(Bytes.data(),Length) || !Lui_Direct2DCapture(Renderer,Name.c_str(),Bytes.data(),uint32_t(Bytes.size()))) return 6;
         }
         LuiProjectRunOptionsV1 Options{sizeof(Options),1};
-        if (!Lui_RunProject(Runtime,Project,&Options)) return 7;
+        if (!Lui_RunProject(Runtime, Project, &Options)) {
+            const char* Reason = Lui_GetLastError(Runtime);
+            Diagnostics.Report(Reason ? Reason : "");
+            return 7;
+        }
         return Lui_Direct2DRun(Renderer) ? 0 : 8;
     }
 };

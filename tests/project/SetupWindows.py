@@ -101,6 +101,7 @@ def Main():
     Parser = argparse.ArgumentParser()
     Parser.add_argument('Installer', type=Path)
     Parser.add_argument('Output', type=Path)
+    Parser.add_argument('--version', choices=('0.1.0-preview.6', '0.1.0-preview.6c'), default='0.1.0-preview.6c')
     Options = Parser.parse_args()
     Base = Options.Output.resolve()
     Base.mkdir(exist_ok=False, parents=True)
@@ -110,7 +111,7 @@ def Main():
         raise C.WinError(C.get_last_error())
     try:
         for Profile, Button in [('Direct2D', 110), ('Shared', 111), ('Portable', 112)]:
-            Sdk = Base / ('LUI-0.1.0-preview.6-WindowsX64' + ('' if Button == 112 else '-' + Profile))
+            Sdk = Base / (f'LUI-{Options.version}-WindowsX64' + ('' if Button == 112 else '-' + Profile))
             Run(Desktop, Name, [Options.Installer.resolve(), '--directory', Base], Wizard(Button, Base, Sdk))
             Cli = Sdk / 'Cli/lui.exe'
             App = Base / ('Hello' + Profile)

@@ -191,6 +191,21 @@ static void Cases(const Fs::path& Suite) {
     Write(Root/"Src/Unused.luau","PRIVATE_COMPILER_CANARY !!!");
     Require(!Lui_ProjectPrepare(&Options,Path.data(),Path.size(),&Handle,Message,sizeof(Message)) && !Handle &&
         std::strcmp(Message,"[LUI:Project] CompileFailed")==0,"ABI leaked compiler text");
+    Write(Root/"Src/Unused.luau", "-- module\nlocal = PRIVATE_COMPILER_CANARY");
+    char Site[768]{};
+    Require(!Lui_ProjectPrepareDiagnosticV1(&Options, Path.data(), Path.size(), &Handle, Message, sizeof(Message), Site, sizeof(Site)) &&
+        !Handle && std::strcmp(Message, "[LUI:Project] CompileFailed") == 0, "development prepare accepted invalid source");
+    auto Location = Json::parse(Site);
+    Require(Location["Path"] == "Src/Unused.luau" && Location["Line"] == 2 && Location["Column"] > 1 &&
+        std::string(Site).find("PRIVATE_COMPILER_CANARY") == std::string::npos, "development source location missing or leaked text");
+    char SmallSite[2] = {'A', 'B'};
+    Require(!Lui_ProjectPrepareDiagnosticV1(&Options, Path.data(), Path.size(), &Handle, Message, sizeof(Message), SmallSite, 1) &&
+        SmallSite[0] == '\0' && SmallSite[1] == 'B', "short site output was partially written");
+    auto Restricted = Manifest();
+    Restricted["Diagnostics"]["Mode"] = "Restricted";
+    Write(Root/"lui.json", Restricted.dump());
+    Require(!Lui_ProjectPrepareDiagnosticV1(&Options, Path.data(), Path.size(), &Handle, Message, sizeof(Message), Site, sizeof(Site)) &&
+        !*Site && std::strcmp(Message, "[LUI:Project] CompileFailed") == 0, "restricted preparation exposed a source location");
     Require(LuiProjectCHeaderCheck(),"C host ABI check failed");
     std::printf("[LUI:ProjectTest] Compiled fixture digest %s\n",Compiled->GetDigest().c_str());
 }

@@ -1,7 +1,7 @@
 {
   "SchemaVersion": 1,
   "Name": "LuiWorkbench",
-  "TargetSdk": "0.1.0-preview.6",
+  "TargetSdk": "0.1.0-preview.6c",
   "Status": "Development",
   "Modules": [
     {"Name":"Presentation","Summary":"Fence frame submissions across changes of producer, native surface and pixel extent.","Types":["Ticket","Attachment"]},

@@ -189,6 +189,12 @@ try
     File.WriteAllText(ModuleData, "return {Count=4}"); File.WriteAllText(ModuleUnused, "error('CHECK_MUST_NOT_EXECUTE'); return false");
     File.WriteAllText(ModuleEntry, "return true");
     string ValidModularManifest = File.ReadAllText(ModularManifest);
+    File.WriteAllText(ModuleData, "-- vendored Luau\nexport type function Properties() return types.number end\nreturn {}");
+    var Unsupported = Invoke("check", ModularManifest, "--mode", "project", "--diagnostics", "development", "--checker", Checker);
+    Require(Unsupported.Status == 1 && Unsupported.Error.Contains("Src/Data.luau:2:", StringComparison.Ordinal) &&
+        Unsupported.Error.Contains("user-defined type functions", StringComparison.Ordinal),
+        "unsupported type function lost its real file path or reason");
+    File.WriteAllText(ModuleData, "return {Count=4}");
     foreach (string Tokens in new[] { "\"PRIVATE_CAPABILITY_CANARY\"", "\"network.server\",\"network.server\"" }) {
         File.WriteAllText(ModularManifest, ValidModularManifest.Replace("\"Capabilities\":[]", "\"Capabilities\":[" + Tokens + "]"));
         var InvalidProject = Invoke("check", ModularManifest, "--mode", "project", "--diagnostics", "development", "--checker", Checker);

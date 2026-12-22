@@ -26,7 +26,8 @@ internal static class Program
         {
             string Code = ApplicationDiagnostic.GetCode(Error.Message) ?? "StartupFailed";
             Console.Error.WriteLine(Arguments.FirstOrDefault()=="--project" ?
-                "[LUI:Preview] " + ApplicationDiagnostic.Describe("[LUI:Preview] " + Code) :
+                "[LUI:Preview] " + ApplicationDiagnostic.Describe("[LUI:Preview] " + Code,
+                    (Error as ApplicationDiagnostic.PreparationFailure)?.Site) :
                 "[LUI:Preview] " + ApplicationDiagnostic.Describe(Error.Message));
             return 1;
         }
@@ -180,8 +181,13 @@ internal sealed class PreviewSession : IDisposable
         catch (Exception Error) when (Error is IOException or InvalidDataException or UnauthorizedAccessException or DecoderFallbackException)
         {
             if (Runtime != IntPtr.Zero) { Native.Destroy(Runtime); Runtime = IntPtr.Zero; }
+            string Code = ApplicationDiagnostic.GetCode(Error.Message) ?? "StartupFailed";
+            string Message = ProtocolVersion == 2
+                ? "[LUI:Preview] " + ApplicationDiagnostic.Describe("[LUI:Preview] " + Code,
+                    (Error as ApplicationDiagnostic.PreparationFailure)?.Site)
+                : Error.Message;
             Write(new { version = ProtocolVersion, type = "runtimeError", generation = Generation,
-                message = ProtocolVersion==2?"[LUI:Preview] StartupFailed":Error.Message, location = ProtocolVersion==2?null:GetLocation(Error.Message) });
+                message = Message, location = ProtocolVersion == 2 ? null : GetLocation(Error.Message) });
             Write(new { version = ProtocolVersion, type = "fullTree", generation = Generation, redacted=ProtocolVersion==2, nodes = Array.Empty<object>() });
         }
     }

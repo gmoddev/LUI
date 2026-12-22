@@ -1,4 +1,4 @@
-"""Build the two shared-runtime Windows x64 profiles from the published Preview.6 native inputs."""
+"""Build the shared-runtime Windows profiles from a verified portable SDK archive."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,6 @@ import subprocess
 import zipfile
 
 Root = Path(__file__).resolve().parents[1]
-Name = 'LUI-0.1.0-preview.6-WindowsX64'
 PortableHash = 'ad836a7b9db79c418a6bc3e3d5f5026512642c4950a25c879f2cab3e57f40f4b'
 
 
@@ -32,8 +31,9 @@ def Publish(Work, Full, Part, Project):
 
 def Package(Work, Full, Output, Profile):
     Shared = Profile == 'Shared'
-    Product = Name + '-' + Profile
+    Product = Full.name + '-' + Profile
     Manifest = json.loads((Full / 'SdkManifest.json').read_bytes())
+    Preview = Manifest['SdkVersion'].removeprefix('0.1.0-preview.')
     Hosts = json.loads((Full / 'Cli/HostFiles.json').read_bytes())
     Crt = json.loads((Full / 'CppRuntime.json').read_bytes())['Files']
     Files = {}
@@ -80,7 +80,7 @@ def Package(Work, Full, Output, Profile):
     Files['ManagedDependencies.json'] = Encode(sorted({K for Part in ('Cli', 'Preview', 'WinUI') if Shared or Part != 'WinUI'
         for Deps in (Work / Part).glob('*.deps.json') for K in
         [V['path'] for V in json.loads(Deps.read_bytes())['libraries'].values() if 'path' in V]}))
-    Notes = f"""# LUI Preview.6 for Windows x64 / {Profile}
+    Notes = f"""# LUI Preview.{Preview} for Windows x64 / {Profile}
 
 This unsigned SDK requires {Requirement}.
 
@@ -110,15 +110,22 @@ def Main():
     Parser = argparse.ArgumentParser()
     for Key in ['archive', 'work', 'output']:
         Parser.add_argument('--' + Key, type=Path, required=True)
+    Parser.add_argument('--sdk-version', default='0.1.0-preview.6', choices=('0.1.0-preview.6', '0.1.0-preview.6c'))
+    Parser.add_argument('--sha256', help='Expected SHA-256 for a newly built Preview.6c portable archive')
     Args = Parser.parse_args()
     Work = Args.work.resolve()
-    if Digest(Args.archive) != PortableHash:
-        raise ValueError('Expected the unmodified Preview.6 Windows SDK archive')
+    Expected = PortableHash if Args.sdk_version == '0.1.0-preview.6' else Args.sha256
+    if not Expected or Digest(Args.archive) != Expected.lower():
+        raise ValueError('Portable SDK archive does not match the expected SHA-256')
+    Name = 'LUI-' + Args.sdk_version + '-WindowsX64'
     Work.mkdir(parents=True, exist_ok=False)
     Args.output.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(Args.archive) as Zip:
         Zip.extractall(Work)
     Full = Work / Name
+    Manifest = json.loads((Full / 'SdkManifest.json').read_bytes())
+    if Manifest['SdkVersion'] != Args.sdk_version or Manifest['Target'] != 'WindowsX64':
+        raise ValueError('Portable SDK version or platform differs from the requested profiles')
     for Part, Project in [('Cli', 'tools/cli/Lui.Cli.csproj'), ('Preview', 'tools/preview-host/Lui.PreviewHost.csproj'),
                           ('WinUI', 'backends/winui3/Lui.WinUI.csproj')]:
         Publish(Work, Full, Part, Project)

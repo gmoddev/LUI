@@ -32,6 +32,7 @@ struct Owner {
 };
 struct NativeBinary { std::string Provider, Platform, Path, Hash, Bytes; };
 class Snapshot;
+struct SourceIssue;
 namespace Internal {
 inline constexpr std::string_view GeneratedModuleLockPrefix = ".lui/Packages/ModuleLock-";
 inline constexpr std::string_view GeneratedDeclarationPrefix = ".lui/Packages/NativeDeclaration-";
@@ -67,7 +68,7 @@ std::shared_ptr<const Snapshot> Prepare(const std::filesystem::path& Manifest, c
 std::shared_ptr<const Snapshot> PrepareCaptured(const std::map<std::string, std::string>& Files,
     const std::string& Manifest, const Options& Settings, std::string& Error);
 // Data-only literal builtin import validation, shared with future analyzer adapters.
-bool ValidateImports(const Snapshot& Sources, const Options& Settings, std::string& Error);
+bool ValidateImports(const Snapshot& Sources, const Options& Settings, std::string& Error, SourceIssue* Issue = nullptr);
 struct Artifact {
     std::string Bytes, Hash;
 };
@@ -88,10 +89,10 @@ private:
     size_t BytecodeBytes = 0, RetainedBytes = 0;
     std::shared_ptr<const ApplicationArchive> Application;
     friend struct ApplicationCapture;
-    friend std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot>, const Options&, std::string&);
+    friend std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot>, const Options&, std::string&, SourceIssue*);
 };
 // Compiles ALL captured sources, even unused ones. Cancellation is observed between
 // compiler calls; compiler/parser temporary allocations are not preempted or capped.
-std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> Sources, const Options& Settings, std::string& Error);
+std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> Sources, const Options& Settings, std::string& Error, SourceIssue* Issue = nullptr);
 std::string Hash(std::string_view Bytes);
 }

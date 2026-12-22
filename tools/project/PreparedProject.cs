@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using Lui.WinUI;
 
 namespace Lui.Project;
 
@@ -32,6 +33,8 @@ internal sealed class PreparedProject : IDisposable
     [StructLayout(LayoutKind.Sequential)] private struct Capabilities {public uint StructSize, AbiVersion; public ulong Granted;}
     [StructLayout(LayoutKind.Sequential)] private struct NetworkPolicy {public uint StructSize, AbiVersion, Flags, ClientMin, ClientMax, ServerMin, ServerMax;}
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PrepareCall(ref PrepareOptions Options, byte[] Path, ulong Bytes, out IntPtr Project, byte[] Error, ulong Capacity);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int PrepareDiagnosticCall(ref PrepareOptions Options,
+        byte[] Path, ulong Bytes, out IntPtr Project, byte[] Error, ulong Capacity, byte[] Site, ulong SiteCapacity);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ApplicationCall(
         [MarshalAs(UnmanagedType.LPUTF8Str)] string Path, [MarshalAs(UnmanagedType.LPUTF8Str)] string Signature,
         [MarshalAs(UnmanagedType.LPUTF8Str)] string Publisher, out IntPtr Project, byte[] Error, ulong Capacity);
@@ -71,11 +74,28 @@ internal sealed class PreparedProject : IDisposable
             byte[] Bytes=Encoding.UTF8.GetBytes(ManifestPath), Error=new byte[256];
             IsCompiled=Signature is not null || PublisherKey is not null;
             if (IsCompiled && (Signature is null || PublisherKey is null)) throw new InvalidDataException("[LUI:Project] PublisherTrustRequired");
-            int Prepared=IsCompiled
-                ? Export<ApplicationCall>("Lui_ApplicationPrepareV1")(ManifestPath,System.IO.Path.GetFullPath(Signature!),System.IO.Path.GetFullPath(PublisherKey!),out Handle,Error,(ulong)Error.Length)
-                : Export<PrepareCall>("Lui_ProjectPrepare")(ref Options,Bytes,(ulong)Bytes.Length,out Handle,Error,(ulong)Error.Length);
-            if(Prepared==0)
-                throw new InvalidDataException(Encoding.UTF8.GetString(Error).TrimEnd('\0'));
+            byte[] Site = new byte[768];
+            int Prepared;
+            if (IsCompiled)
+                Prepared = Export<ApplicationCall>("Lui_ApplicationPrepareV1")(ManifestPath, System.IO.Path.GetFullPath(Signature!),
+                    System.IO.Path.GetFullPath(PublisherKey!), out Handle, Error, (ulong)Error.Length);
+            else if (OwnerMode != 2 && NativeLibrary.TryGetExport(Library, "Lui_ProjectPrepareDiagnosticV1", out IntPtr Address))
+                Prepared = Marshal.GetDelegateForFunctionPointer<PrepareDiagnosticCall>(Address)(ref Options, Bytes, (ulong)Bytes.Length,
+                    out Handle, Error, (ulong)Error.Length, Site, (ulong)Site.Length);
+            else
+                Prepared = Export<PrepareCall>("Lui_ProjectPrepare")(ref Options, Bytes, (ulong)Bytes.Length, out Handle, Error, (ulong)Error.Length);
+            if (Prepared == 0) {
+                string Message = Encoding.UTF8.GetString(Error).TrimEnd('\0');
+                if (Site[0] != 0) {
+                    int End = Array.IndexOf(Site, (byte)0);
+                    if (End > 0) {
+                        using var SiteDocument = JsonDocument.Parse(Site.AsMemory(0, End));
+                        if (ApplicationDiagnostic.SourceLocation.Read(SiteDocument.RootElement) is { } Location)
+                            throw new ApplicationDiagnostic.PreparationFailure(Message, Location);
+                    }
+                }
+                throw new InvalidDataException(Message);
+            }
             Summary Value=new(){StructSize=(uint)Marshal.SizeOf<Summary>(),AbiVersion=1};
             if(Export<SummaryCall>("Lui_ProjectGetSummary")(Handle,ref Value)==0 || Value.DescriptorBytes>2*1024*1024 || Value.SourceCount is 0 or >256)
                 throw new InvalidDataException("[LUI:Project] InvalidInput");

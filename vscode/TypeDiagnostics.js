@@ -72,6 +72,7 @@ class TypeDiagnostics {
                     if(!Groups.has(File)) Groups.set(File,[]); Groups.get(File).push(Issue);
                 }
                 for(const [File,Items] of Groups) this.Diagnostics.set(Vscode.Uri.file(File),Items);
+                if (Result.truncated) this.Log('Some type diagnostics were truncated. Fix the first errors and check again.');
                 return;
             }
             const Items = Result.diagnostics.map(Item => {

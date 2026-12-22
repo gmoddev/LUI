@@ -165,18 +165,21 @@ internal static class CliProgram
                         if (Format == "json") Output.WriteLine(ProjectResult.GetRawText());
                         else
                         {
+                            var SourcePaths = ProjectResult.GetProperty("sources").EnumerateArray().ToDictionary(
+                                Source => Source.GetProperty("id").GetString()!, Source => Source.GetProperty("path").GetString()!);
                             foreach (JsonElement Issue in ProjectDiagnostics.EnumerateArray())
                             {
                                 string Location = "project";
                                 if (Issue.GetProperty("source").ValueKind == JsonValueKind.String)
                                 {
                                     JsonElement Start = Issue.GetProperty("range").GetProperty("start");
-                                    Location = $"{Issue.GetProperty("source").GetString()}:{Start.GetProperty("line").GetInt32() + 1}:{Start.GetProperty("column").GetInt32() + 1}";
+                                    string SourcePath = SourcePaths[Issue.GetProperty("source").GetString()!];
+                                    Location = $"{SourcePath}:{Start.GetProperty("line").GetInt32() + 1}:{Start.GetProperty("column").GetInt32() + 1}";
                                 }
                                 Errors.WriteLine($"[LUI:CLI] {Location}: {Issue.GetProperty("message").GetString()}");
                             }
                             if (ProjectResult.GetProperty("truncated").GetBoolean()) Errors.WriteLine("[LUI:CLI] Diagnostics were truncated");
-                            if (ProjectDiagnostics.GetArrayLength() == 0) Output.WriteLine("[LUI:CLI] Declared project sources typecheck");
+                            else if (ProjectDiagnostics.GetArrayLength() == 0) Output.WriteLine("[LUI:CLI] Declared project sources typecheck");
                         }
                         return ProjectDiagnostics.GetArrayLength() == 0 && !ProjectResult.GetProperty("truncated").GetBoolean() ? 0 : 1;
                     }

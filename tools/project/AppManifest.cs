@@ -2,8 +2,8 @@ using System.Text.Json;
 
 namespace Lui.WinUI;
 
-// The native diagnostic transport carries fixed codes only. Application text,
-// paths and exception details must never become transport fields.
+// Native diagnostics carry fixed reason codes and, for Development preparation
+// failures, validated project-relative source locations.
 internal static class ApplicationDiagnostic
 {
     private static readonly Dictionary<string, string> Messages = new(StringComparer.Ordinal)
@@ -22,7 +22,16 @@ internal static class ApplicationDiagnostic
         ["StorageUnavailable"] = "Application storage is unavailable. Check application-data permissions or close another running copy. No temporary storage fallback was granted.",
         ["InvalidManifest"] = "lui.json is invalid or incomplete. Check its schema, required fields and exact-case declared files, then run Check Types.",
         ["MissingFile"] = "A declared project file is missing. Check lui.json and the file's exact-case relative name.",
-        ["CompileFailed"] = "A declared source could not be compiled. Run Check Types to locate source errors.",
+        ["CompileFailed"] = "A declared Luau source could not be compiled.",
+        ["InvalidPath"] = "An import uses an invalid project-relative path.",
+        ["MissingModule"] = "A required module was not found in the declared project sources.",
+        ["ForbiddenImport"] = "An import points to an undeclared dependency.",
+        ["EntryImportDenied"] = "A module cannot require the project entry point.",
+        ["Cycle"] = "A circular require prevents the project from loading.",
+        ["InvalidResult"] = "A module must return exactly one non-nil value.",
+        ["LoadFailed"] = "A required module failed during initialization.",
+        ["InitializationEffect"] = "A module performed an operation that is unavailable during initialization.",
+        ["YieldNotAllowed"] = "A module attempted to yield during initialization.",
         ["OperationFailed"] = "An application operation failed. Run Check Types and reproduce the last action. Private source and exception text are omitted from this diagnostic.",
         ["StartupFailed"] = "The app could not start. Run Check Types, confirm the selected SDK with lui doctor, and check the project's declared files and host requirements. No detailed startup reason was available."
     };
@@ -31,7 +40,7 @@ internal static class ApplicationDiagnostic
     {
         if (Message is null) return null;
         foreach (string Code in Messages.Keys)
-            foreach (string System in new[] { "Project", "Capabilities", "Preview", "Diagnostics" })
+            foreach (string System in new[] { "Project", "Modules", "Capabilities", "Preview", "Diagnostics" })
             {
                 string Fixed = "[LUI:" + System + "] " + Code;
                 if (Message == Fixed || (System == "Capabilities" && Message.EndsWith(Fixed, StringComparison.Ordinal))) return Code;
@@ -39,7 +48,34 @@ internal static class ApplicationDiagnostic
         return null;
     }
 
+    internal sealed record SourceLocation(string Path, int Line, int Column)
+    {
+        public override string ToString() => $"{Path}:{Line}:{Column}";
+
+        public static SourceLocation? Read(JsonElement Value)
+        {
+            if (Value.ValueKind != JsonValueKind.Object || Value.EnumerateObject().Count() != 3 ||
+                !Value.TryGetProperty("Path", out var PathValue) || PathValue.ValueKind != JsonValueKind.String ||
+                !Value.TryGetProperty("Line", out var LineValue) || LineValue.ValueKind != JsonValueKind.Number ||
+                !Value.TryGetProperty("Column", out var ColumnValue) || ColumnValue.ValueKind != JsonValueKind.Number ||
+                !LineValue.TryGetInt32(out int Line) || Line is <= 0 or > 8388609 ||
+                !ColumnValue.TryGetInt32(out int Column) || Column is <= 0 or > 8388609) return null;
+            string Path = PathValue.GetString()!;
+            if (Path.Length > 512 || !Path.EndsWith(".luau", StringComparison.Ordinal) ||
+                !Path.Split('/').All(Part => Part.Length > 0 && !Part.EndsWith('.') &&
+                    Part.All(Character => char.IsAsciiLetterOrDigit(Character) || Character is '_' or '-' or '.'))) return null;
+            return new(Path, Line, Column);
+        }
+    }
+
+    internal sealed class PreparationFailure(string Message, SourceLocation? Location) : IOException(Message)
+    {
+        public SourceLocation? Site { get; } = Location;
+    }
+
     public static string Describe(string Message) => GetCode(Message) is { } Code ? Messages[Code] : Message;
+    public static string Describe(string Message, SourceLocation? Site) =>
+        Site is null ? Describe(Message) : $"{Site}: {Describe(Message)}";
     public static bool TryReadRecord(string Line, out string Message, out bool Startup)
     {
         Message = string.Empty; Startup = false;
@@ -48,19 +84,32 @@ internal static class ApplicationDiagnostic
         try {
             using JsonDocument Document = JsonDocument.Parse(Line[Prefix.Length..], new JsonDocumentOptions { MaxDepth = 4 });
             JsonElement Value = Document.RootElement;
-            if (Value.ValueKind != JsonValueKind.Object || Value.EnumerateObject().Count() != 3 ||
-                !Value.TryGetProperty("Version", out var Version) || Version.ValueKind != JsonValueKind.Number || !Version.TryGetInt32(out int Number) || Number != 1 ||
-                !Value.TryGetProperty("Code", out var Code) || Code.ValueKind != JsonValueKind.String || !Messages.TryGetValue(Code.GetString()!, out string? Advice) ||
-                !Value.TryGetProperty("Phase", out var Phase) || Phase.ValueKind != JsonValueKind.String || Phase.GetString() is not ("Startup" or "Runtime")) return false;
-            Startup = Phase.GetString() == "Startup";
+            if (Value.ValueKind != JsonValueKind.Object ||
+                !Value.TryGetProperty("Version", out var Version) || Version.ValueKind != JsonValueKind.Number ||
+                !Version.TryGetInt32(out int Number) || Number is not (1 or 2) ||
+                Value.EnumerateObject().Count() != (Number == 1 ? 3 : 4) ||
+                !Value.TryGetProperty("Code", out var Code) || Code.ValueKind != JsonValueKind.String ||
+                !Messages.TryGetValue(Code.GetString()!, out string? Advice) ||
+                !Value.TryGetProperty("Phase", out var Phase) || Phase.ValueKind != JsonValueKind.String ||
+                Phase.GetString() is not ("Startup" or "Runtime")) return false;
+            bool IsStartup = Phase.GetString() == "Startup";
+            if (Number == 2) {
+                if (!IsStartup || !Value.TryGetProperty("Location", out var Location) || SourceLocation.Read(Location) is not { } Site)
+                    return false;
+                Advice = $"{Site}: {Advice}";
+            }
+            Startup = IsStartup;
             Message = "[LUI:App] " + (Startup ? "Startup failed. " : "An app callback or operation failed; the window may still be open. ") + Advice;
             return true;
         } catch (JsonException) { return false; }
     }
-    public static string Record(string Code, string Phase) => JsonSerializer.Serialize(new {
-        Version = 1, Code = Messages.ContainsKey(Code) ? Code : "OperationFailed",
-        Phase = Phase == "Runtime" ? "Runtime" : "Startup"
-    });
+    public static string Record(string Code, string Phase, SourceLocation? Location = null)
+    {
+        string Known = Messages.ContainsKey(Code) ? Code : "OperationFailed";
+        if (Phase == "Startup" && Location is not null)
+            return JsonSerializer.Serialize(new { Version = 2, Code = Known, Phase, Location });
+        return JsonSerializer.Serialize(new { Version = 1, Code = Known, Phase = Phase == "Runtime" ? "Runtime" : "Startup" });
+    }
 }
 
 internal sealed class AppManifest

@@ -15,6 +15,7 @@
   <ItemGroup>
     <Compile Include="Desktop.cs;FileDrop.cs" />
     <Compile Include="../../tools/project/PreparedProject.cs" Link="PreparedProject.cs" />
+    <Compile Include="../../tools/project/AppManifest.cs" Link="AppManifest.cs" />
     <Compile Include="../windows/WindowsDesktopHost.cs" Link="Desktop/WindowsDesktopHost.cs" />
     <Compile Include="../winui3/WinUIBackend.Desktop*.cs"
              Exclude="../winui3/WinUIBackend.DesktopDrag.cs;../winui3/WinUIBackend.DesktopWindows.cs"

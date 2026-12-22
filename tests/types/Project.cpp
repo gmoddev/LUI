@@ -103,14 +103,21 @@ static void Cases(const Fs::path& Root,const std::string& Definitions) {
     Require(Found,"missing import lost source identity/code");
     auto Cycle=Check(*Capture(Root/"Cycle",{{"Main.luau","return"},{"A.luau","return function() return require('./B') end"},
         {"B.luau","return function() return require('./A') end"}}),Definitions);
-    Require(Cycle->Diagnostics.size()==1 && Cycle->Diagnostics[0].Code=="Cycle","deferred literal cycle was not rejected");
+    Require(Cycle->Diagnostics.size() == 1 && Cycle->Diagnostics[0].Code == "Cycle" &&
+        Cycle->Diagnostics[0].Source == "app:B.luau" && Cycle->Diagnostics[0].Start.Column > 0 &&
+        Cycle->Diagnostics[0].Message.find("app:A.luau -> app:B.luau -> app:A.luau") != std::string::npos,
+        "deferred literal cycle lost its path or closing require");
     auto Masked=Check(*Capture(Root/"MaskedCycle",{{"Main.luau","local Missing=require('./Missing')"},
         {"A.luau","local Missing=require('./Missing'); return function() return require('./B') end"},
         {"B.luau","return function() return require('./A') end"}}),Definitions);
-    Require(Masked->Diagnostics.size()==1 && Masked->Diagnostics[0].Code=="Cycle","missing import masked a known cycle");
+    Require(Masked->Diagnostics.size() == 3 && Masked->Diagnostics[0].Code == "Cycle" &&
+        Masked->Diagnostics[1].Code == "MissingModule" && Masked->Diagnostics[2].Code == "MissingModule",
+        "cycle or unresolved imports were hidden");
     auto BrokenCycle=Check(*Capture(Root/"BrokenCycle",{{"Main.luau","return"},{"0Broken.luau","local = broken"},
         {"A.luau","return function() return require('./B') end"},{"B.luau","return function() return require('./A') end"}}),Definitions);
-    Require(BrokenCycle->Diagnostics.size()==1 && BrokenCycle->Diagnostics[0].Code=="Cycle","syntax error masked a known cycle");
+    Require(BrokenCycle->Diagnostics.size() > 1 && BrokenCycle->Diagnostics[0].Code == "Cycle" &&
+        BrokenCycle->Diagnostics[1].Kind == "syntax" && BrokenCycle->Diagnostics[1].Source == "app:0Broken.luau",
+        "cycle or unrelated syntax error was hidden");
     auto Syntax=Check(*Capture(Root/"Syntax",{{"Main.luau","return"},{"Broken.luau","local = invalid"}}),Definitions);
     Found=false; for(const auto& Issue:Syntax->Diagnostics) Found|=Issue.Kind=="syntax" && Issue.Source=="app:Broken.luau";
     Require(Found,"unused syntax failure lost identity");
@@ -121,7 +128,10 @@ static void Cases(const Fs::path& Root,const std::string& Definitions) {
     }
     const std::string Unicode="local Emoji='\xf0\x9f\x98\x80'; local N:number='wrong'";
     auto Utf8=Check(*Capture(Root/"Unicode",{{"Main.luau",Unicode}}),Definitions);
-    Require(Utf8->Diagnostics.size()==1 && Utf8->Diagnostics[0].Start.Column==Unicode.find("'wrong'")-2,"UTF-16 project range incorrect");
+    Require(Utf8->Diagnostics.size() == 1 && Utf8->Diagnostics[0].Start.Column == Unicode.find("'wrong'") - 2 &&
+        Utf8->Diagnostics[0].Message.find("number") != std::string::npos &&
+        Utf8->Diagnostics[0].Message.find("string") != std::string::npos,
+        "UTF-16 project range or type mismatch details lost");
     auto Restricted=Capture(Root/"Restricted",{{"Main.luau","local PRIVATE_NAME:number='SECRET_PAYLOAD'"}},"Restricted");
     Lui::TypeCheck::Options Options; Options.DevelopmentDiagnostics=true; std::string Error;
     Require(!Lui::TypeCheck::Check(*Restricted,Definitions,Options,Error) && Error=="[LUI:TypeCheck] PolicyNotSupported","restricted source diagnostics emitted");
@@ -130,16 +140,25 @@ static void Cases(const Fs::path& Root,const std::string& Definitions) {
     Require(!Lui::TypeCheck::Check(*Snapshot,Definitions,Options,Error) && Error=="[LUI:TypeCheck] Canceled","cancellation ignored");
     Options.Canceled={}; Require(!Lui::TypeCheck::Check(*Snapshot,"declare Broken:",Options,Error),"invalid definitions accepted");
     Options.ModuleSeconds=0.000001;
-    Require(!Lui::TypeCheck::Check(*Snapshot,Definitions,Options,Error) && Error=="[LUI:TypeCheck] LimitExceeded","module analysis budget ignored");
+    const auto TimedOut = Lui::TypeCheck::Check(*Snapshot, Definitions, Options, Error);
+    Require(TimedOut && TimedOut->Diagnostics.size() >= 1 && TimedOut->Diagnostics[0].Code == "ModuleTimeLimit" &&
+        !TimedOut->Diagnostics[0].Source.empty(), "module time limit lost its source");
     Options.ModuleSeconds=10;
-    auto TypeFunction=Capture(Root/"TypeFunction",{{"Main.luau","type function Private() error('TYPE_FUNCTION_MUST_NOT_EXECUTE') end; type X=Private<>"}});
-    Require(!Lui::TypeCheck::Check(*TypeFunction,Definitions,Options,Error) && Error=="[LUI:TypeCheck] UnsupportedFeature",
-        "checker admitted user type-function execution");
-    auto NoCheck=Capture(Root/"NoCheck",{{"Main.luau","--!nocheck\nlocal N:number='ignored'"}});
-    Require(!Lui::TypeCheck::Check(*NoCheck,Definitions,Options,Error) && Error=="[LUI:TypeCheck] UnsupportedFeature",
-        "nocheck skipped declared source analysis");
-    Require(!Lui::TypeCheck::Check(*Snapshot,"export type function Unsafe() error('PRIVATE_DEFINITION') end",Options,Error) &&
-        Error=="[LUI:TypeCheck] UnsupportedFeature","definition type-function execution accepted");
+    auto Unsupported = Capture(Root/"Unsupported", {
+        {"Main.luau", "--!strict\nlocal Data = require('./Data')"},
+        {"Data.luau", "-- vendored module\nexport type function Properties() error('TYPE_FUNCTION_MUST_NOT_EXECUTE') end\n"
+                     "local Value: Properties<> = nil\nreturn {}"},
+        {"Unchecked.luau", "-- owner comment\n--!nocheck\nreturn 1"}
+    });
+    const auto Refused = Check(*Unsupported, Definitions);
+    const auto& Issues = Refused->Diagnostics;
+    Require(Issues.size() == 2 && Issues[0].Code == "UnsupportedTypeFunction" && Issues[0].Source == "app:Data.luau" &&
+        Issues[0].Start.Line == 1 && Issues[0].Message.find("TYPE_FUNCTION_MUST_NOT_EXECUTE") == std::string::npos &&
+        Issues[1].Code == "UnsupportedNoCheck" && Issues[1].Source == "app:Unchecked.luau" && Issues[1].Start.Line == 1,
+        "unsupported project features lost their distinct source diagnostics");
+    const auto Definition = Check(*Snapshot, "export type function Unsafe() error('PRIVATE_DEFINITION') end");
+    Require(Definition->Diagnostics.size() == 1 && Definition->Diagnostics[0].Code == "UnsupportedDefinitionTypeFunction" &&
+        Definition->Diagnostics[0].Source.empty(), "definition type-function refusal lost its reason");
     auto Many=Files; Many["Unused.luau"]="";
     for(int Index=0;Index<300;++Index) Many["Unused.luau"]+="local N"+std::to_string(Index)+":number='bad'\n";
     Many["Unused.luau"]+="return false";

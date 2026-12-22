@@ -1,7 +1,7 @@
 {
   "SchemaVersion": 1,
   "Name": "Binary",
-  "TargetSdk": "0.1.0-preview.6",
+  "TargetSdk": "0.1.0-preview.6c",
   "Status": "Development",
   "Requires": [],
   "Modules": [

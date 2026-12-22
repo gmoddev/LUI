@@ -83,6 +83,13 @@ typedef struct LuiProjectSourceV1 {
 LUI_API int LUI_CALL Lui_ProjectPrepare(const LuiProjectOptionsV1* Options,
     const char* ManifestPath, uint64_t ManifestPathBytes, LuiProject** Output,
     char* Error, uint64_t ErrorCapacity);
+/* Same preparation contract. A Development source failure can additionally return
+   a JSON {Path,Line,Column} for the captured project-relative source. Locations are
+   one-based; columns count UTF-8 bytes. Restricted projects and short buffers
+   return an empty Site. Site and Error must not overlap. */
+LUI_API int LUI_CALL Lui_ProjectPrepareDiagnosticV1(const LuiProjectOptionsV1* Options,
+    const char* ManifestPath, uint64_t ManifestPathBytes, LuiProject** Output,
+    char* Error, uint64_t ErrorCapacity, char* Site, uint64_t SiteCapacity);
 /* One reference on success. Retain an OWNED LIVE reference before transferring
    to another thread. Release each reference once. No release/query race against
    the final reference; no calls on stale/foreign handles. */

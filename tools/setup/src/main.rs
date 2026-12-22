@@ -26,7 +26,7 @@ use windows_sys::Win32::{
     UI::{Controls::*, Shell::*, WindowsAndMessaging::*},
 };
 
-const TITLE: &str = "LUI Setup  ·  Preview.6b";
+const TITLE: &str = "LUI Setup  ·  Preview.6c";
 const ENGINE: &str = "https://github.com/gmoddev/gargantuan";
 const NET: &str = "https://dotnet.microsoft.com/en-us/download/dotnet/10.0";
 const WINDOWS: &str = "https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads";
@@ -264,24 +264,14 @@ fn Wizard() {
             return;
         }
     };
+    let DirectLabel = format!("Direct2D   ·   {:.1} MiB\nSmall native apps and headless tools. Requires .NET 10 for the CLI. Limited desktop controls.", Direct.size() as f64 / 1048576.0);
+    let SharedLabel = format!("Shared WinUI   ·   {:.1} MiB\nFull desktop controls. Uses .NET 10 and Windows App Runtime 1.8 already installed on this PC.", Shared.size() as f64 / 1048576.0);
+    let PortableLabel = format!("Portable   ·   {:.1} MiB\nWinUI with both runtimes included. No separate runtime install.", Portable.size() as f64 / 1048576.0);
     'choose: loop {
         let profile = match Page(
             "Choose your Windows SDK",
-            "Preview.6b setup  ·  Windows x64\nEach edition includes the Preview.6 SDK, CLI, examples and VS Code extension.",
-            &[
-                (
-                    110,
-                    "Direct2D   ·   12.9 MiB\nSmall native apps and headless tools. Requires .NET 10 for the CLI. Limited desktop controls.",
-                ),
-                (
-                    111,
-                    "Shared WinUI   ·   22.5 MiB\nFull desktop controls. Uses .NET 10 and Windows App Runtime 1.8 already installed on this PC.",
-                ),
-                (
-                    112,
-                    "Portable   ·   76.4 MiB\nWinUI with both runtimes included. No separate runtime install.",
-                ),
-            ],
+            "Preview.6c setup  ·  Windows x64\nEach edition includes the SDK, CLI, examples and VS Code extension.",
+            &[(110, &DirectLabel), (111, &SharedLabel), (112, &PortableLabel)],
             true,
             "Unsigned preview. Setup checks the SHA-256 before extracting.",
             None,
@@ -342,7 +332,7 @@ fn Wizard() {
                 result: None,
             };
             Page(
-                "Installing LUI Preview.6",
+                "Installing LUI Preview.6c",
                 "Preparing the installation…",
                 &[],
                 false,

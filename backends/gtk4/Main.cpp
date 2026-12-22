@@ -43,13 +43,13 @@ int main(int Count,char** Arguments) {
         if(Mode=="--project" || Compiled) {
             Phase="Preparation";
             const auto Utf8=Path.u8string(); LuiProjectOptionsV1 Options{}; Options.StructSize=sizeof(Options); Options.AbiVersion=1;
-            char Error[256]{};
+            char Error[256]{}, Site[768]{};
             const auto Signature=Compiled?std::filesystem::absolute(std::filesystem::u8path(Arguments[4])).u8string():std::string();
             const auto Publisher=Compiled?std::filesystem::absolute(std::filesystem::u8path(Arguments[6])).u8string():std::string();
             const bool Prepared=Compiled?Lui_ApplicationPrepareV1(Utf8.c_str(),Signature.c_str(),Publisher.c_str(),&Project,Error,sizeof(Error)):
-                Lui_ProjectPrepare(&Options,Utf8.data(),Utf8.size(),&Project,Error,sizeof(Error));
+                Lui_ProjectPrepareDiagnosticV1(&Options,Utf8.data(),Utf8.size(),&Project,Error,sizeof(Error),Site,sizeof(Site));
             if(!Prepared) {
-                Diagnostics.Report(Error); throw std::runtime_error("preparation");
+                Diagnostics.Report(Error, Site); throw std::runtime_error("preparation");
             }
             LuiProjectSummaryV1 Summary{}; Summary.StructSize=sizeof(Summary); Summary.AbiVersion=1;
             Phase="Summary";

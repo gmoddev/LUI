@@ -44,8 +44,16 @@ Test('real modular editor transactions retain identities, project Problems, reda
         const Failed=WaitFor(Client,'runtimeError'), Empty=WaitFor(Client,'tree',(_,Generation)=>Generation===3);
         Client.RequestReload(); Assert.equal((await Failed)[0].includes('PRIVATE_CANARY'),false);
         Assert.equal((await Empty)[0].Nodes.length,0); Assert.equal(Client.Sources.size,0);
+        Fs.writeFileSync(Source, '-- invalid module\nlocal = BROKEN_SOURCE_CANARY');
+        const Syntax = WaitFor(Client, 'runtimeError');
+        const EmptySyntax = WaitFor(Client, 'tree', (_, Generation) => Generation === 4);
+        Client.RequestReload();
+        const [SyntaxMessage] = await Syntax;
+        Assert.match(SyntaxMessage, /Src\/State\.luau:2:[0-9]+/);
+        Assert.doesNotMatch(SyntaxMessage, /BROKEN_SOURCE_CANARY/);
+        Assert.equal((await EmptySyntax)[0].Nodes.length, 0);
         Fs.writeFileSync(Source,Original);
-        const Recovered=WaitFor(Client,'tree',(_,Generation)=>Generation===4); Client.RequestReload();
+        const Recovered=WaitFor(Client,'tree',(_,Generation)=>Generation===5); Client.RequestReload();
         Assert.ok((await Recovered)[0].Nodes.length>0); Assert.equal(Client.Sources.size,5);
         const Exit=WaitFor(Client,'exit'); Client.Stop(); await Exit;
     } finally {Types.Stop(); Client.Stop(); Fs.rmSync(Root,{recursive:true,force:true});}

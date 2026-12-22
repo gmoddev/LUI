@@ -1,4 +1,6 @@
 #include "Project.h"
+#include "Imports.h"
+#include "Luau/BytecodeBuilder.h"
 #include "Files.h"
 #include "Luau/Compiler.h"
 #include <nlohmann/json.hpp>
@@ -76,7 +78,7 @@ size_t SourceStorage(const Snapshot& Sources, size_t Limit) {
 }
 }
 std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> Sources,
-    const Options& Settings, std::string& Error) {
+    const Options& Settings, std::string& Error, SourceIssue* Issue) {
     Error.clear();
     try {
         const auto& Bounds = Settings.Bounds;
@@ -87,7 +89,7 @@ std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> 
             Bounds.ArtifactBytes > Defaults.ArtifactBytes || Bounds.BytecodeBytes > Defaults.BytecodeBytes ||
             Bounds.RetainedBytes > Defaults.RetainedBytes) Fail("InvalidOptions");
         CheckCancellation(Settings);
-        if (!ValidateImports(*Sources, Settings, Error)) return {};
+        if (!ValidateImports(*Sources, Settings, Error, Issue)) return {};
         auto Result = std::make_shared<CompiledSnapshot>();
         Result->Sources = std::move(Sources);
         size_t Retained = SourceStorage(*Result->Sources, Bounds.RetainedBytes);
@@ -106,7 +108,14 @@ std::shared_ptr<const CompiledSnapshot> Compile(std::shared_ptr<const Snapshot> 
         for (const auto& Pair : Result->Sources->GetSources()) {
             CheckCancellation(Settings);
             Artifact Value;
-            Value.Bytes = Luau::compile(Pair.second.Bytes, Profile);
+            try {
+                Luau::BytecodeBuilder Builder;
+                Luau::compileOrThrow(Builder, Pair.second.Bytes, Profile);
+                Value.Bytes = Builder.getBytecode();
+            } catch (const Luau::CompileError& Failure) {
+                if (Issue) *Issue = {Pair.first, Failure.getLocation(), {}};
+                Fail("CompileFailed");
+            }
             CheckCancellation(Settings);
             // Luau encodes compiler diagnostics as a version-zero artifact. Never
             // retain or forward its payload (it can contain source text).

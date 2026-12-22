@@ -236,7 +236,10 @@ public partial class App : Application
                         Passed=false,Stage="Startup",Failure=Error.GetType().Name,Detail=Error.Message
                     }));
             }
-            LuiDiagnostics.Error("App", Error.Message);
+            if (Error is ApplicationDiagnostic.PreparationFailure Preparation)
+                LuiDiagnostics.Report(Preparation.Message, Preparation.Site);
+            else
+                LuiDiagnostics.Error("App", Error.Message);
             Environment.ExitCode = 1;
             await LuiDiagnostics.FlushAsync();
             ExitCleanly();

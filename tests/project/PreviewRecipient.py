@@ -20,12 +20,13 @@ def Main():
     Parser = argparse.ArgumentParser()
     Parser.add_argument("Archive", type=Path)
     Parser.add_argument("Report", type=Path)
+    Parser.add_argument("--version", choices=("0.1.0-preview.6", "0.1.0-preview.6c"), default="0.1.0-preview.6")
     Parser.add_argument("--fixture", type=Path, help="Native package test executable for disposable test keys")
     Parser.add_argument("--desktop", action="store_true", help="Open a short-lived starter on an isolated test desktop")
     Args = Parser.parse_args()
     Windows = os.name == "nt"
     Target = "WindowsX64" if Windows else "LinuxX64"
-    Version = "0.1.0-preview.6"
+    Version = Args.version
     Archive = Args.Archive.resolve(strict=True)
     Digest = Hash(Archive)
     if Path(str(Archive) + ".sha256").read_text().split() != [Digest, Archive.name]:

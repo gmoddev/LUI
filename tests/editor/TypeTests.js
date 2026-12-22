@@ -75,6 +75,30 @@ Test('type sessions hide processes, suppress stale saves and reject invalid/exce
     Session.Stop();
 });
 
+Test('project type sessions keep known failure reasons without forwarding arbitrary stderr', () => {
+    let Child;
+    const Session = new TypeCheckSession(() => { Child = FakeChild(); return Child; });
+    const Paths = { Manifest: Path.resolve('lui.json'), Cli: 'lui.exe', Checker: 'checker', Definitions: 'defs', Modular: true };
+    let Failure;
+    Session.on('failure', Message => { Failure = Message; });
+    Session.Start(Paths);
+    Child.stderr.emit('data', Buffer.from('[LUI:CLI] [LUI:TypeCheck] PolicyNotSupported'));
+    Child.emit('close', 1);
+    Assert.match(Failure, /PolicyNotSupported.*Development/);
+    Session.Start(Paths);
+    Child.stderr.emit('data', Buffer.from('[LUI:CLI] Project checker exceeded the 60 second process limit'));
+    Child.emit('close', 1);
+    Assert.match(Failure, /60 second analyzer limit/);
+    Session.Start(Paths);
+    Child.stderr.emit('data', Buffer.from('PRIVATE_CANARY'));
+    Child.emit('close', 1);
+    Assert.equal(Failure, 'Project checker did not return valid diagnostics.');
+    Session.Start(Paths);
+    Child.emit('error', new Error('PRIVATE_CANARY'));
+    Assert.match(Failure, /Could not start the project checker/);
+    Assert.doesNotMatch(Failure, /PRIVATE_CANARY/);
+});
+
 Test('editor publishes Problems independently of preview, clears errors on edit and respects trust', () => {
     const Directory = Fs.mkdtempSync(Path.join(Os.tmpdir(), 'LuiTypeEditor-'));
     try {
@@ -112,6 +136,8 @@ Test('editor publishes Problems independently of preview, clears errors on edit 
         Assert.equal(Collection.Uri, Script);
         Assert.deepEqual(Collection.Items[0].range.Arguments, [0, 1, 0, 2]);
         Assert.equal(Collection.Items[0].source, 'LUI type');
+        Session.emit('result', { version: 2, diagnostics: [], truncated: true });
+        Assert.match(Messages.at(-1), /truncated/);
         Controller.OnChange({ uri: { fsPath: Script } });
         Assert.equal(Collection.Items.length, 0);
         Assert.ok(Stopped >= 3);

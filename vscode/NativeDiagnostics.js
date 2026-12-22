@@ -15,7 +15,16 @@ const Messages = Object.freeze({
     StorageUnavailable: 'Check application-data permissions or close another running copy. Application storage is unavailable; no temporary fallback was granted.',
     InvalidManifest: 'Check lui.json schema, required fields and exact-case declared files, then run Check Types.',
     MissingFile: 'A declared project file is missing. Check lui.json and the exact-case relative filename.',
-    CompileFailed: 'A declared source could not be compiled. Run Check Types to locate source errors.',
+    CompileFailed: 'A declared Luau source could not be compiled.',
+    InvalidPath: 'An import uses an invalid project-relative path.',
+    MissingModule: 'A required module was not found in the declared project sources.',
+    ForbiddenImport: 'An import points to an undeclared dependency.',
+    EntryImportDenied: 'A module cannot require the project entry point.',
+    Cycle: 'A circular require prevents the project from loading.',
+    InvalidResult: 'A module must return exactly one non-nil value.',
+    LoadFailed: 'A required module failed during initialization.',
+    InitializationEffect: 'A module performed an operation that is unavailable during initialization.',
+    YieldNotAllowed: 'A module attempted to yield during initialization.',
     OperationFailed: 'Run Check Types and reproduce the last action. Private source and exception text are omitted from this diagnostic.',
     StartupFailed: 'Run Check Types, confirm the selected SDK with lui doctor, and check declared files and host requirements. No detailed startup reason was available.',
 });
@@ -25,11 +34,21 @@ function ReadDiagnostic(Line) {
     if (Line.length > 1024 || !Line.startsWith(Prefix)) return null;
     let Value;
     try { Value = JSON.parse(Line.slice(Prefix.length)); } catch { return null; }
-    if (!Value || Array.isArray(Value) || Object.keys(Value).sort().join(',') !== 'Code,Phase,Version' ||
-        Value.Version !== 1 || typeof Value.Code !== 'string' || !Object.hasOwn(Messages, Value.Code) ||
+    if (!Value || Array.isArray(Value) || typeof Value.Code !== 'string' || !Object.hasOwn(Messages, Value.Code) ||
         (Value.Phase !== 'Startup' && Value.Phase !== 'Runtime')) return null;
+    const Shape = Object.keys(Value).sort().join(',');
+    let Reason = Messages[Value.Code];
+    if (Value.Version === 2 && Shape === 'Code,Location,Phase,Version' && Value.Phase === 'Startup') {
+        const Site = Value.Location;
+        if (!Site || Object.keys(Site).sort().join(',') !== 'Column,Line,Path' ||
+            typeof Site.Path !== 'string' || Site.Path.length > 512 || !Site.Path.endsWith('.luau') ||
+            Site.Path.split('/').some(Part => !/^[A-Za-z0-9_.-]+$/.test(Part) || Part.endsWith('.')) ||
+            ![Site.Line, Site.Column].every(NumberValue => Number.isSafeInteger(NumberValue) && NumberValue > 0 && NumberValue <= 8388609))
+            return null;
+        Reason = [Site.Path, Site.Line, Site.Column].join(':') + ': ' + Reason;
+    } else if (Value.Version !== 1 || Shape !== 'Code,Phase,Version') return null;
     return { Code: Value.Code, Phase: Value.Phase,
-        Message: '[LUI:App] ' + (Value.Phase === 'Startup' ? 'Startup failed. ' : 'An app callback or operation failed; the window may still be open. ') + Messages[Value.Code] };
+        Message: '[LUI:App] ' + (Value.Phase === 'Startup' ? 'Startup failed. ' : 'An app callback or operation failed; the window may still be open. ') + Reason };
 }
 
 module.exports = { ReadDiagnostic };

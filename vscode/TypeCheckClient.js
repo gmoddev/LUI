@@ -23,6 +23,29 @@ function ValidateDiagnostics(Result, SourceName, Source) {
     return Result;
 }
 
+const ProjectFailures = new Map([
+    ['PolicyNotSupported', 'Set Diagnostics.Mode to Development in lui.json to check project sources.'],
+    ['InvalidManifest', 'Check the project manifest against the LUI schema.'],
+    ['UnsupportedFeature', 'The checker rejected a project feature. Check the selected SDK version.'],
+    ['DefinitionsInvalid', 'The checker could not load its type definitions. Check the selected SDK and definitions.'],
+    ['LimitExceeded', 'Project checking reached a resource limit.'],
+    ['MissingFile', 'A declared project file is missing. Check lui.json and the exact filename.'],
+    ['MissingModule', 'A required module is missing. Check the project imports and module declarations.'],
+    ['InvalidLock', 'The project module lock is invalid.'],
+    ['DependencyMismatch', 'A dependency differs from its module lock entry.'],
+    ['Canceled', 'Project checking was canceled.'],
+    ['AnalysisFailed', 'The project analyzer failed before returning diagnostics.'],
+]);
+
+function ProjectFailure(Errors) {
+    const Match = /^\[LUI:CLI\] \[LUI:(?:Project|TypeCheck)\] ([A-Za-z]+)$/.exec(Errors.trim());
+    if (Errors === '[LUI:CLI] Project checker exceeded the 60 second process limit')
+        return 'Project type checking exceeded the 60 second analyzer limit.';
+    if (!Match) return 'Project checker did not return valid diagnostics.';
+    const Advice = ProjectFailures.get(Match[1]);
+    return Advice ? '[LUI:TypeCheck] ' + Match[1] + ' — ' + Advice : 'Project checker rejected the project. Run lui check for details.';
+}
+
 // A session owns one process. Invalidation suppresses replies from earlier saves/edits.
 class TypeCheckSession extends EventEmitter {
     constructor(SpawnProcess = Spawn) {
@@ -46,9 +69,12 @@ class TypeCheckSession extends EventEmitter {
         const Fail = Message => {
             if (this.Job !== Job) return;
             this.Stop();
-            this.emit('failure', Modular?'[LUI:TypeCheck] CheckFailed':Message);
+            this.emit('failure', Message);
         };
-        Job.Timer = setTimeout(() => Fail('Type checking exceeded the 35 second process limit'), 35000);
+        // The CLI gives the native project analyzer 60 seconds. Leave time for CLI
+        // validation and JSON output before killing the full process tree.
+        const Timeout = Modular ? 65000 : 35000;
+        Job.Timer = setTimeout(() => Fail('Type checking exceeded the ' + (Timeout / 1000) + ' second process limit'), Timeout);
         for (const [Stream, Parts, Counter, Limit] of [[Child.stdout, Job.Output, 'OutputBytes', 4 * 1024 * 1024],
             [Child.stderr, Job.Errors, 'ErrorBytes', 64 * 1024]]) {
             Stream.on('data', Chunk => {
@@ -59,7 +85,7 @@ class TypeCheckSession extends EventEmitter {
                 Parts.push(Bytes);
             });
         }
-        Child.on('error', Error => Fail('Could not start type checker: ' + Error.message));
+        Child.on('error', Error => Fail(Modular ? 'Could not start the project checker. Check the selected LUI SDK.' : 'Could not start type checker: ' + Error.message));
         Child.on('close', Code => {
             if (this.Job !== Job) return;
             clearTimeout(Job.Timer);
@@ -68,11 +94,13 @@ class TypeCheckSession extends EventEmitter {
                 if (Code !== 0 && Code !== 1) throw new Error('Type checker exited: ' + Code);
                 const Json = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(Job.Output));
                 const Result = Modular?ProjectDiagnostics(JSON.parse(Json),Path.dirname(Manifest)):ValidateDiagnostics(JSON.parse(Json), SourceName, Source);
-                if ((Code === 0) !== (Result.diagnostics.length === 0) || (Code === 0 && Result.truncated))
+                const Success = Result.diagnostics.length === 0 && (!Modular || !Result.truncated);
+                if ((Code === 0) !== Success || (Code === 0 && Result.truncated))
                     throw new Error('Type checker status disagrees with diagnostics');
                 this.emit('result', Result);
             } catch (Error) {
-                this.emit('failure', Modular?'[LUI:TypeCheck] CheckFailed':Buffer.concat(Job.Errors).toString('utf8').trim() || Error.message);
+                const Errors = Buffer.concat(Job.Errors).toString('utf8').trim();
+                this.emit('failure', Modular ? ProjectFailure(Errors) : Errors || Error.message);
             }
         });
     }

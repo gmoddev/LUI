@@ -53,9 +53,12 @@ def Collect(Root, NativeBuild, ManagedRoot, Nuget=None):
             if File.is_file() and File.name.lower().startswith(('license', 'notice', 'third-party', 'thirdparty', 'copyright')):
                 Files['Managed/' + Name + '/' + File.relative_to(Source).as_posix()] = File.read_bytes()
                 Count += 1
-        Nuspec = Source / (Name.split('/')[0] + '.nuspec')
-        if not Nuspec.is_file():
-            raise ValueError('Missing managed license metadata: ' + Name)
+        # NuGet may preserve the archive's case for the manifest on Linux.
+        NuspecName = Name.split('/')[0] + '.nuspec'
+        Manifests = [File for File in Source.iterdir() if File.is_file() and File.name.lower() == NuspecName]
+        if len(Manifests) != 1:
+            raise ValueError('Expected one managed license manifest: ' + Name)
+        Nuspec = Manifests[0]
         Metadata = {}
         for Element in Xml.parse(Nuspec).getroot().iter():
             Tag = Element.tag.rsplit('}', 1)[-1]

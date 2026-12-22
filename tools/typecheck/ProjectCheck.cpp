@@ -5,6 +5,7 @@
 #include "Luau/BuiltinDefinitions.h"
 #include "Luau/ConfigResolver.h"
 #include "Luau/Frontend.h"
+#include "Luau/Error.h"
 #include "Luau/Constraint.h"
 #include "Luau/ConstraintSolver.h"
 #include "Luau/Parser.h"
@@ -25,15 +26,22 @@ using Json = nlohmann::json;
 constexpr size_t MaxDiagnostics = 256, MaxMessage = 2048, MaxOutput = 1024 * 1024;
 uint64_t Key(Luau::Position Value) { return (uint64_t(Value.line) << 32) | Value.column; }
 struct Sites : Luau::AstVisitor {
-    std::set<uint64_t> Positions;
-    bool TypeFunction = false;
-    bool visit(Luau::AstStatTypeFunction*) override { TypeFunction = true; return false; }
+    std::vector<const Luau::AstExprConstantString*> Imports;
+    std::optional<Luau::Location> TypeFunction;
+    bool visit(Luau::AstStatTypeFunction* Node) override {
+        if (!TypeFunction) TypeFunction = Node->location;
+        return false;
+    }
     bool visit(Luau::AstExprCall* Call) override {
-        if (const auto* Literal = Lui::Project::GetLiteralImport(Call)) Positions.insert(Key(Literal->location.begin));
+        if (const auto* Literal = Lui::Project::GetLiteralImport(Call)) Imports.push_back(Literal);
         return true;
     }
 };
-struct SourceImports { bool Rebound = false, TypeFunction = false, NoCheck = false; std::set<uint64_t> Sites; };
+struct SourceImports {
+    bool Rebound = false;
+    std::optional<Luau::Location> TypeFunction, NoCheck;
+    std::set<uint64_t> Sites;
+};
 Position Convert(const std::string& Text, Luau::Position Value) {
     size_t Offset = 0; uint32_t Line = 0;
     while (Line < Value.line && Offset < Text.size()) if (Text[Offset++] == '\n') ++Line;
@@ -67,6 +75,70 @@ void Add(Result& Output, const Lui::Project::Snapshot& Sources, const std::strin
     }
     Output.Diagnostics.push_back(std::move(Value));
 }
+const char* TypeLabel(Luau::TypeId Value) {
+    if (!Value) return "unknown type";
+    Value = Luau::follow(Value);
+    if (const auto* Type = Luau::get<Luau::PrimitiveType>(Value)) {
+        switch (Type->type) {
+        case Luau::PrimitiveType::NilType: return "nil";
+        case Luau::PrimitiveType::Boolean: return "boolean";
+        case Luau::PrimitiveType::Number: return "number";
+        case Luau::PrimitiveType::Integer: return "integer";
+        case Luau::PrimitiveType::String: return "string";
+        case Luau::PrimitiveType::Thread: return "thread";
+        case Luau::PrimitiveType::Function: return "function";
+        case Luau::PrimitiveType::Table: return "table";
+        case Luau::PrimitiveType::Buffer: return "buffer";
+        }
+    }
+    if (Luau::get<Luau::FunctionType>(Value)) return "function";
+    if (Luau::get<Luau::TableType>(Value)) return "table";
+    if (Luau::get<Luau::ExternType>(Value)) return "host type";
+    if (Luau::get<Luau::UnionType>(Value)) return "union type";
+    if (Luau::get<Luau::IntersectionType>(Value)) return "intersection type";
+    if (const auto* Literal = Luau::get<Luau::SingletonType>(Value))
+        return Luau::get<Luau::StringSingleton>(Literal) ? "string literal" : "boolean literal";
+    if (Luau::get<Luau::UnknownType>(Value)) return "unknown";
+    if (Luau::get<Luau::NeverType>(Value)) return "never";
+    return "incompatible type";
+}
+
+std::string SyntaxMessage(std::string_view Message) {
+    // Parser messages can contain user text. Preserve the expected grammar
+    // element and never echo the token the user supplied.
+    for (const auto* Prefix : {"Expected identifier", "Expected expression", "Expected type",
+            "Expected statement", "Incomplete statement", "Malformed string", "Malformed number"}) {
+        if (Message.compare(0, std::strlen(Prefix), Prefix) == 0) return std::string(Prefix) + ".";
+    }
+    for (const auto* Token : {"end", "then", "do", "until", ")", "]", "}", "(", "[", "=", ">"}) {
+        const std::string Expected = std::string("Expected '") + Token + "'";
+        if (Message.compare(0, Expected.size(), Expected) == 0) return Expected + ".";
+    }
+    return "Invalid Luau syntax.";
+}
+
+std::string TypeMessage(const Luau::TypeError& Issue) {
+    if (const auto* Mismatch = Luau::get<Luau::TypeMismatch>(Issue)) {
+        const std::string_view Expected = TypeLabel(Mismatch->wantedType);
+        const std::string_view Actual = TypeLabel(Mismatch->givenType);
+        if (Expected == Actual) return "The value does not satisfy the expected " + std::string(Expected) + ".";
+        return "Expected " + std::string(Expected) + ", got " + std::string(Actual) + ".";
+    }
+    if (const auto* Symbol = Luau::get<Luau::UnknownSymbol>(Issue))
+        return Symbol->context == Luau::UnknownSymbol::Type ? "Unknown type name." : "Unknown variable.";
+    if (Luau::get<Luau::UnknownProperty>(Issue) || Luau::get<Luau::UnknownPropButFoundLikeProp>(Issue))
+        return "The value's type does not define this property.";
+    if (const auto* Access = Luau::get<Luau::PropertyAccessViolation>(Issue))
+        return Access->context == Luau::PropertyAccessViolation::CannotWrite ? "This property is read-only." : "This property is write-only.";
+    if (const auto* Call = Luau::get<Luau::CannotCallNonFunction>(Issue))
+        return std::string("Cannot call a value of type ") + TypeLabel(Call->ty) + ".";
+    if (Luau::get<Luau::CountMismatch>(Issue))
+        return "The number of arguments or results differs from the function signature.";
+    if (Luau::get<Luau::MissingProperties>(Issue)) return "The table has a different set of properties than its expected type.";
+    if (Luau::get<Luau::UnknownRequire>(Issue)) return "The checker could not resolve this module.";
+    return "Incompatible types. Luau diagnostic " + std::to_string(Issue.code()) + ".";
+}
+
 bool InstanceGlobal(Luau::AstExpr* Expression) {
     auto* Global = Expression->as<Luau::AstExprGlobal>();
     return Global && !std::strcmp(Global->name.value,"Instance");
@@ -124,21 +196,48 @@ struct Initializers : Luau::AstVisitor {
     }
 };
 struct Resolver : Luau::FileResolver {
-    Resolver(const Lui::Project::Snapshot& Sources, Result& Output) : Sources(Sources), Output(Output) {}
+    Resolver(const Lui::Project::Snapshot& Sources, Result& Output, bool PreflightOnly = false)
+        : Sources(Sources), Output(Output), PreflightOnly(PreflightOnly) {}
     const Lui::Project::Snapshot& Sources;
     Result& Output;
+    const bool PreflightOnly;
     std::map<std::string,SourceImports> Imports;
+    const char* ReportImport(const std::string& Name, const Luau::AstExprConstantString* Literal) {
+        std::string Error;
+        const auto* Source = Sources.Resolve(Name, std::string_view(Literal->value.data, Literal->value.size), Error);
+        if (Source) return Source->Id.c_str();
+        const auto* Code = ProjectCode(Error);
+        Add(Output, Sources, Name, "import", Code, std::string("[LUI:Project] ") + Code, Literal->location);
+        return nullptr;
+    }
     std::optional<Luau::SourceCode> readSource(const Luau::ModuleName& Name) override {
         const auto* Source = Sources.GetSource(Name); if (!Source) return std::nullopt;
         if (!Imports.count(Name)) {
             Luau::Allocator Allocator; Luau::AstNameTable Names(Allocator);
             const auto Parsed = Luau::Parser::parse(Source->Bytes.data(),Source->Bytes.size(),Names,Allocator);
             SourceImports Info;
-            Info.NoCheck=Luau::parseMode(Parsed.hotcomments)==Luau::Mode::NoCheck;
+            if (PreflightOnly) {
+                for (const auto& Error : Parsed.errors) {
+                    Add(Output, Sources, Name, "syntax", "SyntaxError", SyntaxMessage(Error.getMessage()), Error.getLocation());
+                }
+            }
+            if (Luau::parseMode(Parsed.hotcomments) == Luau::Mode::NoCheck) {
+                for (const auto& Comment : Parsed.hotcomments) {
+                    if (Luau::parseMode({Comment}) != Luau::Mode::NoCheck) continue;
+                    Info.NoCheck = Comment.location;
+                    break;
+                }
+                if (!Info.NoCheck) Info.NoCheck = Luau::Location{};
+            }
             if (Parsed.root) {
                 Info.Rebound = Lui::Project::RequireRebound(Parsed.root);
                 Sites Visitor; Parsed.root->visit(&Visitor); Info.TypeFunction=Visitor.TypeFunction;
-                if (!Info.Rebound) Info.Sites=std::move(Visitor.Positions);
+                if (!Info.Rebound) {
+                    for (const auto* Literal : Visitor.Imports) {
+                        Info.Sites.insert(Key(Literal->location.begin));
+                        if (PreflightOnly && Parsed.errors.empty()) ReportImport(Name, Literal);
+                    }
+                }
                 if (Parsed.errors.empty()) {
                     InstanceWrites Writes; Parsed.root->visit(&Writes);
                     if (!Writes.Rebound) { Initializers Constructors(Output,Sources,Name); Parsed.root->visit(&Constructors); }
@@ -153,14 +252,8 @@ struct Resolver : Luau::FileResolver {
         auto* Literal = Expression->as<Luau::AstExprConstantString>();
         if (!Context || !Literal || !Imports.count(Context->name) ||
             !Imports.at(Context->name).Sites.count(Key(Literal->location.begin))) return std::nullopt;
-        std::string Error;
-        const auto* Source = Sources.Resolve(Context->name,std::string_view(Literal->value.data,Literal->value.size),Error);
-        if (!Source) {
-            const auto* Code=ProjectCode(Error);
-            Add(Output,Sources,Context->name,"import",Code,std::string("[LUI:Project] ")+Code,Literal->location);
-            return std::nullopt;
-        }
-        return Luau::ModuleInfo{Source->Id};
+        if (const char* Id = ReportImport(Context->name, Literal)) return Luau::ModuleInfo{Id};
+        return std::nullopt;
     }
 };
 struct RequireMagic : Luau::MagicFunction {
@@ -216,23 +309,57 @@ std::shared_ptr<const Result> Check(const Lui::Project::Snapshot& Sources, const
             {"LuauRevision",Json::parse(Sources.GetDescriptor()).at("LuauRevision")}}.dump());
         // Refuse known cycles before asking the analyzer to infer cyclic exports.
         std::string Validation; Lui::Project::Options Bounds; Bounds.Canceled=Canceled;
-        if (!Lui::Project::ValidateImports(Sources,Bounds,Validation) && ProjectCode(Validation)==std::string("Cycle")) {
-            Add(*Output,Sources,"","project","Cycle","[LUI:Project] Cycle"); return Output;
+        Lui::Project::SourceIssue ImportIssue;
+        if (!Lui::Project::ValidateImports(Sources, Bounds, Validation, &ImportIssue) &&
+            ProjectCode(Validation) == std::string("Cycle")) {
+            std::string Message = "Circular require";
+            const char* Separator = ": ";
+            for (const auto& Source : ImportIssue.Cycle) {
+                Message += Separator + Source;
+                Separator = " -> ";
+            }
+            Add(*Output, Sources, ImportIssue.Source, "import", "Cycle", std::move(Message), ImportIssue.Location);
+            Resolver Preflight(Sources, *Output, true);
+            for (const auto& Pair : Sources.GetSources()) {
+                if (Canceled()) return Fail("Canceled");
+                Preflight.readSource(Pair.first);
+            }
+            return Output;
         }
         if (Canceled()) return Fail("Canceled");
         Resolver Files(Sources,*Output);
         // User type-function bodies would execute during analysis. This initial
         // profile rejects them before the frontend is allowed to evaluate any.
-        for (const auto& Pair:Sources.GetSources()) {
+        bool Unsupported = false;
+        for (const auto& Pair : Sources.GetSources()) {
             if (Canceled()) return Fail("Canceled");
             Files.readSource(Pair.first);
-            if (Files.Imports.at(Pair.first).TypeFunction || Files.Imports.at(Pair.first).NoCheck) return Fail("UnsupportedFeature");
+            const auto& Info = Files.Imports.at(Pair.first);
+            if (Info.TypeFunction) {
+                Unsupported = true;
+                Add(*Output, Sources, Pair.first, "type", "UnsupportedTypeFunction",
+                    "Project type checking does not support user-defined type functions.", *Info.TypeFunction);
+            }
+            if (Info.NoCheck) {
+                Unsupported = true;
+                Add(*Output, Sources, Pair.first, "type", "UnsupportedNoCheck",
+                    "Project type checking does not support --!nocheck in declared sources.", *Info.NoCheck);
+            }
         }
+        if (Unsupported) return Output;
         {
             Luau::Allocator Allocator; Luau::AstNameTable Names(Allocator); Luau::ParseOptions Parse;
             Parse.allowDeclarationSyntax=true;
             const auto Parsed=Luau::Parser::parse(EffectiveDefinitions.data(),EffectiveDefinitions.size(),Names,Allocator,Parse);
-            if (Parsed.root) { Sites Visitor; Parsed.root->visit(&Visitor); if (Visitor.TypeFunction) return Fail("UnsupportedFeature"); }
+            if (Parsed.root) {
+                Sites Visitor;
+                Parsed.root->visit(&Visitor);
+                if (Visitor.TypeFunction) {
+                    Add(*Output, Sources, "", "project", "UnsupportedDefinitionTypeFunction",
+                        "Project type checking does not support user-defined type functions in its definitions.");
+                    return Output;
+                }
+            }
         }
         Luau::NullConfigResolver Config; Config.defaultConfig.mode=Luau::Mode::Strict;
         Luau::Frontend Frontend(Luau::SolverMode::New,&Files,&Config);
@@ -250,14 +377,22 @@ std::shared_ptr<const Result> Check(const Lui::Project::Snapshot& Sources, const
             if (Canceled()) return Fail("Canceled");
             const auto Checked=Frontend.check(Pair.first,Limits);
             if (Guard.Token->requested()) return Fail("LimitExceeded");
-            if (!Checked.timeoutHits.empty()) return Fail("LimitExceeded");
+            if (!Checked.timeoutHits.empty()) {
+                for (const auto& Source : Checked.timeoutHits) {
+                    Add(*Output, Sources, Source, "type", "ModuleTimeLimit",
+                        "Type checking this module exceeded its time limit.");
+                }
+                return Output;
+            }
         }
         for (const auto& Pair:Sources.GetSources()) {
             auto Module=Frontend.moduleResolver.getModule(Pair.first);
             if (!Module) return Fail("AnalysisFailed");
-            for (const auto& Issue:Module->errors) Add(*Output,Sources,Pair.first,Luau::get<Luau::SyntaxError>(Issue)?"syntax":"type",
-                Luau::get<Luau::SyntaxError>(Issue)?"SyntaxError":"TypeError",
-                Luau::get<Luau::SyntaxError>(Issue)?"[LUI:TypeCheck] Invalid syntax":"[LUI:TypeCheck] Type mismatch",Issue.location);
+            for (const auto& Issue : Module->errors) {
+                const auto* Syntax = Luau::get<Luau::SyntaxError>(Issue);
+                Add(*Output, Sources, Pair.first, Syntax ? "syntax" : "type", Syntax ? "SyntaxError" : "TypeError",
+                    Syntax ? SyntaxMessage(Syntax->message) : TypeMessage(Issue), Issue.location);
+            }
             if (Pair.first!=Sources.GetEntry() && Module->errors.empty() && Module->returnType) {
                 const auto Pack=Luau::flatten(Module->returnType);
                 std::set<Luau::TypeId> Seen;

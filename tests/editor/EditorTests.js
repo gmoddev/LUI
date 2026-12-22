@@ -139,6 +139,13 @@ Test('native diagnostics reject free text and deliver fixed reasons from a real 
             '[LUI:Diagnostic] ' + JSON.stringify({ ...Frame, Message: 'PRIVATE_CANARY' }),
             '[LUI:Diagnostic] ' + JSON.stringify({ ...Frame, Code: ['NetworkServerRequired'] }),
             '[LUI:Diagnostic] ' + JSON.stringify({ ...Frame, Code: 'PRIVATE_CANARY' })]) Assert.equal(ReadDiagnostic(Bad), null);
+        const Located = { Version: 2, Phase: 'Startup', Code: 'CompileFailed',
+            Location: { Path: 'Src/Module.luau', Line: 9, Column: 4 } };
+        const LocatedLine = Value => '[LUI:Diagnostic] ' + JSON.stringify(Value);
+        Assert.match(ReadDiagnostic(LocatedLine(Located)).Message, /Src\/Module\.luau:9:4/);
+        Assert.equal(ReadDiagnostic(LocatedLine({ ...Located, Phase: 'Runtime' })), null);
+        for (const Path of ['../secret.luau', '/secret.luau', 'Src/../secret.luau'])
+            Assert.equal(ReadDiagnostic(LocatedLine({ ...Located, Location: { ...Located.Location, Path } })), null);
         const Program = `process.stderr.write('PRIVATE_STDERR_CANARY\\n'+'x'.repeat(4096)+'\\n');
             process.stderr.write(${JSON.stringify(Line.slice(0, 18))});
             setImmediate(()=>{process.stderr.write(${JSON.stringify(Line.slice(18) + '\n')} +

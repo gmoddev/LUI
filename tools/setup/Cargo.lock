@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "lui-setup"
-version = "0.1.0-preview.6b"
+version = "0.1.0-preview.6c"
 dependencies = [
  "windows-sys",
 ]

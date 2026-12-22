@@ -15,7 +15,7 @@ def Main():
     Parser=argparse.ArgumentParser(description=__doc__)
     Parser.add_argument('--native-build',type=Path,required=True)
     Parser.add_argument('--output',type=Path,required=True)
-    Parser.add_argument('--version',choices=('0.1.0-preview.6',),required=True)
+    Parser.add_argument('--version',choices=('0.1.0-preview.6', '0.1.0-preview.6c'),required=True)
     Parser.add_argument('--runtime-framework-version',default='')
     Args=Parser.parse_args()
     if platform.system()!='Linux' or platform.machine() not in ('x86_64','amd64'):raise ValueError('Linux x64 build required')

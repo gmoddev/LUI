@@ -4,6 +4,8 @@
 #include "Files.h"
 #ifndef LUI_CAPTURED_ONLY
 #include "Application.h"
+#include "Imports.h"
+#include <nlohmann/json.hpp>
 #endif
 #include <algorithm>
 #include <atomic>
@@ -84,11 +86,13 @@ extern "C" LUI_API int LUI_CALL Lui_ProjectCopyResourceV1(const LuiProject* Proj
         std::memcpy(Buffer, Bytes.data(), Bytes.size()); return 1;
     } catch (...) { return 0; }
 }
-extern "C" LUI_API int LUI_CALL Lui_ProjectPrepare(const LuiProjectOptionsV1* Input,
-    const char* ManifestPath, uint64_t PathBytes, LuiProject** Output, char* Error, uint64_t ErrorCapacity) {
+extern "C" LUI_API int LUI_CALL Lui_ProjectPrepareDiagnosticV1(const LuiProjectOptionsV1* Input,
+    const char* ManifestPath, uint64_t PathBytes, LuiProject** Output, char* Error, uint64_t ErrorCapacity,
+    char* Site, uint64_t SiteCapacity) {
     if (Output) *Output = nullptr;
-    if (!ErrorBuffer(Error, ErrorCapacity)) return 0;
+    if (!ErrorBuffer(Error, ErrorCapacity) || !ErrorBuffer(Site, SiteCapacity)) return 0;
     WriteError(Error, ErrorCapacity, "");
+    WriteError(Site, SiteCapacity, "");
     try {
         if (!Output || !Compatible(Input) || Input->Reserved || !ManifestPath || !PathBytes || PathBytes > 4096 ||
             !Lui::Project::Internal::Utf8(std::string_view(ManifestPath, static_cast<size_t>(PathBytes)))) {
@@ -114,8 +118,21 @@ extern "C" LUI_API int LUI_CALL Lui_ProjectPrepare(const LuiProjectOptionsV1* In
         std::string Reason;
         auto Sources = Lui::Project::Prepare(std::filesystem::u8path(ManifestPath, ManifestPath + PathBytes), Settings, Reason);
         if (!Sources) { WriteError(Error, ErrorCapacity, Reason.c_str()); return 0; }
-        auto Compiled = Lui::Project::Compile(std::move(Sources), Settings, Reason);
-        if (!Compiled) { WriteError(Error, ErrorCapacity, Reason.c_str()); return 0; }
+        const bool Locate = SiteCapacity && nlohmann::json::parse(Sources->GetDescriptor())
+            .at("Manifest").at("Diagnostics").at("Mode") == "Development";
+        Lui::Project::SourceIssue Issue;
+        auto Compiled = Lui::Project::Compile(Sources, Settings, Reason, Locate ? &Issue : nullptr);
+        if (!Compiled) {
+            if (Locate) {
+                if (const auto* Source = Sources->GetSource(Issue.Source)) {
+                    const auto Text = nlohmann::json{{"Path", Source->StagedPath},
+                        {"Line", Issue.Location.begin.line + 1}, {"Column", Issue.Location.begin.column + 1}}.dump();
+                    if (Text.size() < SiteCapacity) WriteError(Site, SiteCapacity, Text.c_str());
+                }
+            }
+            WriteError(Error, ErrorCapacity, Reason.c_str());
+            return 0;
+        }
         auto Result = std::make_unique<LuiProject>();
         Result->Snapshot = std::move(Compiled);
         for (const auto& Pair : Result->Snapshot->GetSources().GetSources()) Result->Sources.push_back(&Pair.second);
@@ -125,6 +142,10 @@ extern "C" LUI_API int LUI_CALL Lui_ProjectPrepare(const LuiProjectOptionsV1* In
     } catch (const std::bad_alloc&) { WriteError(Error, ErrorCapacity, "[LUI:Project] LimitExceeded"); }
     catch (...) { WriteError(Error, ErrorCapacity, "[LUI:Project] InvalidInput"); }
     return 0;
+}
+extern "C" LUI_API int LUI_CALL Lui_ProjectPrepare(const LuiProjectOptionsV1* Input,
+    const char* ManifestPath, uint64_t PathBytes, LuiProject** Output, char* Error, uint64_t ErrorCapacity) {
+    return Lui_ProjectPrepareDiagnosticV1(Input, ManifestPath, PathBytes, Output, Error, ErrorCapacity, nullptr, 0);
 }
 #endif
 extern "C" LUI_API void LUI_CALL Lui_ProjectRetain(LuiProject* Project) {
