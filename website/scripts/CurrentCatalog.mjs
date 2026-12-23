@@ -1,6 +1,7 @@
 import { strict as Assert } from 'node:assert';
 import { Page, SourceLink, Inline, Fence, Link, LibraryLink, List, Inventory } from './Current.mjs';
 import { Tasks, LibraryNotes, DesktopNotes, Usage, Parameters, Details } from './CatalogNotes.mjs';
+import { RunExample, Runs } from './ExampleRuns.mjs';
 
 const { Libraries, Examples, Desktop } = Inventory;
 const ExampleLink = Name => Link(Inline(Name), 'examples/#' + Name);
@@ -9,6 +10,7 @@ const ModulePath = (Name, Module) => 'libraries/' + Name.toLowerCase() + '/' + M
 const Import = (Name, Module) => Fence('local ' + Module + ' = require("@' + Name + '/' + Module + '")');
 
 export function CheckCatalog() {
+  Assert.deepEqual(Object.keys(Runs).sort(), Object.keys(Examples).sort());
   Assert.deepEqual(Object.keys(LibraryNotes).sort(), Object.keys(Libraries).sort());
   Assert.deepEqual(Object.keys(Usage).sort(), Object.keys(Libraries).sort());
   Assert.deepEqual(Object.keys(DesktopNotes).sort(), Object.keys(Desktop).sort());
@@ -75,7 +77,11 @@ async function LibraryPages() {
 
 async function ExamplePages() {
   let Body = 'Copy an entire `Examples/<name>` directory outside the SDK. Keep `Src`, `lui.json`, any vendor folders, locks and declarations together. ' +
-    'Some older sample READMEs mention a candidate release. This list comes from the Preview 6c archive. Use the files from your target platform for native providers and FFI assets.\n\n' +
+    'These are the prepared Preview 6c projects. Skip older staging steps in the example READMEs. Use the files from your target platform for native providers and FFI assets.\n\n' +
+    '## Run an example\n\n' +
+    'From the SDK folder set `$Lui = (Resolve-Path .\\lui.cmd).Path` in PowerShell or `Lui="$PWD/lui"` on Linux. Change to your **copied project folder**. ' +
+    'Run `& $Lui check ./lui.json` or `"$Lui" check ./lui.json`. Open **Run** under an example for the launch command. ' +
+    'Set any additional path variables before running. Use test files, inspect native projects before granting access and close standard input when a stream is complete.\n\n' +
     Link('Set up the CLI', 'guides/install/') + ' · ' + Link('Understand grants', 'guides/capabilities/') +
     ' · ' + Link('Run a headless tool', 'guides/headless/') + '\n\n';
   for (const [Title, Entries] of Object.entries(Tasks)) {
@@ -93,6 +99,7 @@ async function ExamplePages() {
       if (Example.ExtensionDeclarations.length) Body += '- Declarations — ' + List(Example.ExtensionDeclarations) + '\n';
       if (Example.Extensions.length) Body += '- Native providers — ' + List(Example.Extensions) + '\n';
       if (Example.Storage) Body += '- Storage scope — ' + Inline(Example.Storage.ApplicationId) + '\n';
+      Body += RunExample(Name);
       if (Example.NetworkPolicy) Body += '\n<details>\n<summary>Network policy</summary>\n' + Fence(JSON.stringify(Example.NetworkPolicy, null, 2), 'json') + '\n</details>\n';
     }
   }

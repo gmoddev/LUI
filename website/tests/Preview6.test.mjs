@@ -4,6 +4,7 @@ import { readFile as ReadFile } from 'node:fs/promises';
 import Path from 'node:path';
 import { Catalog, CheckCoverage, Editions, FilesFor, Inventory, Parsed, Paths, Release,
   SampleProject, Site, Tutorials, Version } from '../scripts/Current.mjs';
+import { Runs, RunExample } from '../scripts/ExampleRuns.mjs';
 import { CheckCatalog, DesktopReference } from '../scripts/CurrentCatalog.mjs';
 import { GlobalSample, SampleFor } from '../scripts/Preview6Content.mjs';
 import { Expand, GuideData, Guides } from '../scripts/CurrentGuides.mjs';
@@ -55,6 +56,25 @@ Test('every project has one entry file, declared sources, reproducible ZIPs and 
     Assert.deepEqual([...Manifest.Modules.Files].sort(), Object.keys(Project.Files).sort());
     for (const Asset of Manifest.Assets) Assert.ok(Files.has(Asset));
     Assert.equal(Hash(MakeZip(Files)), Hash(MakeZip(FilesFor(Project, Edition))));
+  }
+});
+Test('every launch command matches the host and declared services of the packaged example', () => {
+  for (const [Name, Example] of Object.entries(Inventory.Examples)) {
+    const [Mode] = Runs[Name];
+    const Text = RunExample(Name);
+    Assert.match(Mode, /^(?:project|headless)\b/, Name);
+    Assert.ok(Text.includes('& $Lui run ./lui.json --mode ' + Mode), Name);
+    Assert.ok(Text.includes('"$Lui" run ./lui.json --mode ' + Mode), Name);
+    Assert.equal(Mode.includes('--stdio true'), Example.Requires.includes('Stdio'), Name);
+    Assert.equal(Mode.includes('--tool '), Example.Requires.includes('Process'), Name);
+    Assert.equal(Mode.includes('--trusted-ffi true'), Example.Extensions.includes('Ffi') && Mode.startsWith('headless'), Name);
+    Assert.equal(Mode.includes('--allow-native true'), Mode.startsWith('project') &&
+      (Example.Extensions.length > 0 || Example.Capabilities.includes('HostServices')), Name);
+    const Providers = Example.Extensions.filter(Extension => Extension !== 'Ffi');
+    Assert.deepEqual(Mode.match(/--providers (\w+)/)?.[1].split(',') ?? [], Providers, Name);
+    if (Example.NetworkPolicy) {
+      Assert.ok(Mode.includes('http://127.0.0.1:' + Example.NetworkPolicy.ClientPortMin), Name);
+    }
   }
 });
 Test('the worker download has a locked provider graph and the network demo uses only loopback', () => {
