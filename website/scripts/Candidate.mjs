@@ -2,7 +2,7 @@ import { readFile as ReadFile, writeFile as WriteFile, mkdir as MakeDirectory } 
 import Path from 'node:path';
 import { ModuleDeclarations } from './LibraryReference.mjs';
 import { ReadText } from './Releases.mjs';
-import { Declarations } from './Reference.mjs';
+import { Declarations, Hash } from './Reference.mjs';
 
 async function WriteRuntimeLibraries(Repository, Output, Experimental = false) {
   const Version = Experimental ? '0.1.0-preview.4-ffi.1' : '0.1.0-preview.3';
@@ -36,7 +36,18 @@ async function WriteRuntimeLibraries(Repository, Output, Experimental = false) {
   }
 }
 
-export async function GenerateCandidate(Repository, Site) {
+// These historical URLs predate the SDK releases. Validate the actual inputs
+// used for them, even when the development checkout has moved on.
+export async function GenerateCandidate(Root, Site) {
+  const Repository = Path.join(Root, 'website/Released/Candidate');
+  const Sources = JSON.parse(await ReadText(Path.join(Repository, 'Sources.json')));
+  if (Sources.Commit !== '9a6cabde501eb3c221f6cb97e2c6e0dcd583fb90' || Object.keys(Sources.Files).length !== 71)
+    throw new Error('[LUI:Docs] Unexpected candidate snapshot');
+  for (const [File, Expected] of Object.entries(Sources.Files)) {
+    if (!/^(?:libraries|types|examples)\/[\w./-]+$/.test(File) || File.includes('..') ||
+        Hash(await ReadText(Path.join(Repository, File))) !== Expected)
+      throw new Error('[LUI:Docs] Candidate snapshot differs ' + File);
+  }
   const Catalog = JSON.parse(await ReadFile(Path.join(Repository,'libraries/LuiWorkbench/Library.json'),'utf8'));
   if (Catalog.TargetSdk !== '0.1.0-preview.3') throw new Error('[LUI:Docs] Unknown candidate library version');
   const Source = await ReadFile(Path.join(Repository,'libraries/LuiWorkbench/Commands.luau'),'utf8');

@@ -1,0 +1,31 @@
+# Capabilities and host access
+
+Treat a permission error as three questions. Does the project declare this access? Does the selected host implement it? Did the operator allow this operation?
+
+| Task | Project request | Example and limits |
+| --- | --- | --- |
+| Read or write the clipboard | `Clipboard` | [ClipboardService]({{Base}}/api/services/clipboardservice/) needs a desktop clipboard. |
+| Ask for a document | `Dialogs` | [FileService]({{Base}}/api/services/fileservice/) uses a handle granted for the selected document. |
+| Save settings | `Storage` and `Storage.ApplicationId` | [Preferences]({{Base}}/libraries/luiworkbench/preferences/) keeps keys inside an app scope. |
+| Send HTTP or open a WebSocket | `network.client` | Restrict the destination in [network policy]({{Base}}/guides/networking/). |
+| Listen on a port | `network.server` | Choose a loopback binding for a local server. Raw sockets also need `network.raw`. |
+| List external windows | `HostServices` and a host declaration | [Desktop dock]({{Base}}/desktop/) needs the native grant and a compatible session. |
+| Use a bundled native extension | `NativeExtensions` and the matching extension declaration | [SQLite example]({{Base}}/examples/#records) also needs storage and a provider installed by the operator. |
+| Show a tray icon or notification | `Tray` or `Notifications` | Check the Windows adapter. The shell may suppress notifications. |
+
+## Read a manifest
+
+In `lui.json`, `Capabilities` requests permissions, `Extensions` names native providers and `ExtensionDeclarations` lists files that describe host or extension interfaces. `Modules.Requires` identifies source library aliases. Importing a Luau library does not grant access to a native provider.
+
+The [HTTP recipe]({{Base}}/guides/recipes/#a-local-http-client-and-server) is a bounded example of a project with two network grants.
+
+{{Manifest:Recipe-Http}}
+
+## Diagnose a denied feature
+
+1. Compare your manifest with the [bundled example]({{Base}}/examples/) for that feature. Check its storage ID, declarations, dependencies and any network policy.
+2. Check the [host matrix]({{Base}}/guides/platforms/). Use `PlatformService:Supports` where the host advertises a feature and handle unavailable results.
+3. Review operator flags. In headless mode `--providers Crypto` selects an installed provider. For a trusted desktop project `--allow-native true` explicitly opts into declared native access. Review the project before granting it.
+4. Handle user cancellation or operating system refusal in the UI. A denied operation can be a normal outcome. Avoid retrying it continuously.
+
+To see each callback's result and lifetime rules, start with [NativeRequest]({{Base}}/api/types/nativerequest/) and [NativeHandle]({{Base}}/api/types/nativehandle/).

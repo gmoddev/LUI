@@ -1,0 +1,41 @@
+---
+title: LUI documentation
+description: Build native desktop apps and headless tools in Luau with the LUI SDK for Windows and Linux.
+template: splash
+hero:
+  title: Build desktop apps in Luau
+---
+
+<span hidden data-pagefind-filter="SDK:{{Version}}"></span>
+
+<div class="LuiPathways">
+  <section>
+    <h2>Build an interface</h2>
+    <p>Arrange controls, share state across screens and follow the system theme.</p>
+    <a href="{{Base}}/learn/advanced-project/">Create a modular app</a>
+    <a href="{{Base}}/guides/layout/">Layout and input</a>
+    <a href="{{Base}}/guides/appearance/">Light and dark themes</a>
+  </section>
+  <section>
+    <h2>Connect to the desktop</h2>
+    <p>Open a document, display an image or track other applications’ windows.</p>
+    <a href="{{Base}}/guides/files/">Files, settings and images</a>
+    <a href="{{Base}}/desktop/">Build a desktop dock</a>
+    <a href="{{Base}}/desktop/services/">Desktop service reference</a>
+  </section>
+  <section>
+    <h2>Run and distribute</h2>
+    <p>Choose a host, move work off the UI thread and ship a compiled app.</p>
+    <a href="{{Base}}/guides/headless/">Headless tools and workers</a>
+    <a href="{{Base}}/guides/direct2d/">Direct2D on Windows</a>
+    <a href="{{Base}}/guides/packaging/">Build and sign an app</a>
+  </section>
+</div>
+
+<div class="LuiResources">
+  <a href="{{Base}}/api/"><strong>API reference</strong>Classes, services and Luau types</a>
+  <a href="{{Base}}/libraries/"><strong>25 libraries</strong>Imports and dependencies</a>
+  <a href="{{Base}}/examples/"><strong>40 examples</strong>Browse projects by task</a>
+</div>
+
+Already using LUI? [Upgrade your project]({{Base}}/guides/workflow/) or [troubleshoot a diagnostic]({{Base}}/guides/diagnostics/). Preview downloads are unsigned. [Verify the checksums]({{Base}}/guides/install/#verify-the-download) before installing.

@@ -1,0 +1,57 @@
+# Build a modular application
+
+Take the one-file project from [Your first window]({{Base}}/learn/first-project/) and turn it into a project browser. The finished app has **Home** and **Library** screens, a shared button component and state that survives switching screens.
+
+{{Download:Advanced-06-Package}}
+
+## Keep the window alive
+
+Create the top-level window once in `Src/Main.luau`. Navigation belongs to the window, so it remains visible when you replace the content frame. At each step below, download the checkpoint for your SDK edition to see the complete project.
+
+{{Download:Advanced-01-Workspace}}
+
+## Give a screen its own module
+
+A screen receives a parent and returns the frame it owns. Save this as `Src/Screens/Home.luau`.
+
+{{Code:Advanced-02-Modules:Screens/Home.luau}}
+
+Import it in `Src/Main.luau` with `require("./Screens/Home")`. Add `Screens/Home.luau` under `Modules.Files` in `lui.json` or use **LUI: Add File to Project**. The manifest uses paths relative to `Modules.Root` and includes the extension. A relative require starts beside the importing file and omits the extension.
+
+{{Download:Advanced-02-Modules}}
+
+## Reuse a button
+
+Put the shared constructor in `Src/Components/Button.luau`. Each caller supplies the label and callback. The constructor returns the button so a caller can later change it.
+
+{{Code:Advanced-03-Component:Components/Button.luau}}
+
+From a screen, use `require("../Components/Button")`. The two dots move from `Screens` to `Src`. In this checkpoint **Add action** updates the status on Home.
+
+{{Download:Advanced-03-Component}}
+
+## Switch screens
+
+Add a Library screen and put the Home and Library buttons in a separate navigation frame. The `Show` function below destroys the previous screen before creating the next. Repeated navigation should leave one content frame visible.
+
+{{Code:Advanced-04-Screens}}
+
+{{Download:Advanced-04-Screens}}
+
+## Keep state across a screen change
+
+If the current selection lives only on a label, destroying the frame loses it. Move the values to `Src/State.luau` and have both screen modules import that table. Construct the view from the stored values on each visit.
+
+{{Code:Advanced-05-State:State.luau}}
+
+{{Download:Advanced-05-State}}
+
+Click **Add action** twice. Open Library, select **Map viewer**, then revisit both screens. Home should show two actions and Library should retain your selection. Restarting the process resets both values. Use [app-private storage]({{Base}}/guides/files/) to keep them across launches.
+
+## Check the whole project
+
+The finished project declares the following files. A file on disk that is missing from this list cannot be imported.
+
+{{Manifest:Advanced-06-Package}}
+
+Run **LUI: Check Types** and **LUI: Run App**. Once navigation works, [build a distribution]({{Base}}/guides/packaging/).

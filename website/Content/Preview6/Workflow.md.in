@@ -1,0 +1,37 @@
+# Upgrade a project
+
+LUI pins a project to one SDK installation's **version and manifest hash**. Two editions of Preview 6c have the same version but different files. Switching from Portable to Direct2D also requires a pin change.
+
+## Start with a copy
+
+Keep the prior SDK. Check for an existing `LUI_SDK` environment variable, then commit or copy your project before migration. [Install 6c]({{Base}}/guides/install/) into a new folder. Make the changes below only in the project copy.
+
+From the new Windows SDK directory, set the CLI path, then change to the copy. Substitute its actual directory.
+
+```powershell
+$Lui = (Resolve-Path .\lui.cmd).Path
+& $Lui doctor
+Set-Location C:\Projects\MyApp-6c
+& $Lui new ..\PinExample
+Get-Content ..\PinExample\LuiToolchain.json
+```
+
+On Linux, run `Lui="$PWD/lui"` from the extracted SDK, then use `"$Lui" new ../PinExample` from the project copy.
+
+## Review the new pin
+
+Compare `PinExample/LuiToolchain.json` with the project's file. Here are the exact values generated for the released editions. The manifest digest covers `SdkManifest.json`. The larger download has its [own archive digest]({{Base}}/guides/install/#verify-the-download).
+
+{{Pins}}
+
+If the new pin matches the intended SDK, copy the generated `LuiToolchain.json` to the root of the project copy. Preserve `lui.json`, your code, assets, application ID and package locks. Choosing a different SDK in VS Code leaves the pin unchanged.
+
+## Check the change
+
+1. Run `& $Lui doctor .\lui.json`. Resolve a mismatch before checking code.
+2. If your project uses `LuiDependencies.json`, [restore locked packages]({{Base}}/guides/modules/#restore-a-package) first. Use the resolved manifest for the following commands.
+3. Run `& $Lui check .\lui.json`. Fix [diagnostics]({{Base}}/guides/diagnostics/) in the named source files.
+4. Test the app with `& $Lui run .\lui.json --mode project`. Use `--mode headless` and the appropriate grants for a command-line tool.
+5. Build into a **new** output directory and run the result away from your SDK. Check settings, imports, native providers and any host-specific features your users rely on.
+
+If you changed the SDK edition to reduce the app size, check its runtime prerequisites on a recipient system. To roll back, reopen the original copy with its matching SDK.

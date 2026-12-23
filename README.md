@@ -1,8 +1,8 @@
 # LUI
 
-LUI is an application framework for Luau. Build interfaces with Instances, properties, signals and services; LUI owns layout, scheduling and lifecycle while WinUI 3, GTK4 and an experimental shared-runtime WASM/DOM host render the interface.
+LUI is an application framework for Luau. Build desktop apps with Instances, properties, signals and services, or use the headless host for tools and network programs. LUI handles layout, scheduling and object lifetimes.
 
-**Experimental SDK 0.1.0-preview.6.** This candidate is unsigned. See the [preview notes](docs/SDK-PREVIEW-6.md) for its scope and the [platform matrix](docs/PLATFORMS.md) for earlier qualification results.
+**[SDK Preview 6c](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.6c)** is available for Windows x64 and Linux x64. The installer and SDK archives are unsigned. [Choose an edition and check the download](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/install/) before installing.
 
 ```lua
 local Window = Instance.new("Window", { Title = "Hello" })
@@ -18,23 +18,15 @@ Window.Visible = true
 
 ## Get started
 
-Visit the **[LUI documentation website](https://gmoddev.github.io/LUI/)** for your
-first project, a modular project-library tutorial and the searchable API reference.
+Start with [your first window](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/learn/first-project/) or [upgrade an existing project](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/workflow/). The [documentation site](https://gmoddev.github.io/LUI/) includes the [API reference](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/api/), [25 libraries](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/libraries/) and [40 bundled examples](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/examples/).
 
-This checkout prepares [Preview.6](docs/SDK-PREVIEW-6.md). See the [Preview.5 contract and migration notes](docs/SDK-PREVIEW-5.md) for the previous SDK.
-Use [reflection/API](docs/API.md) and the [platform matrix](docs/PLATFORMS.md) for
-this checkout's implemented capabilities. The website and download below retain
-their pinned release scope.
+[Preview 6](docs/SDK-PREVIEW-6.md) introduced compiled applications, external window controls, appearance profiles and an experimental Direct2D renderer. [Setup](tools/setup/README.md) offers three Windows editions. [Preview 6c](docs/SDK-PREVIEW-6C.md) improves project diagnostics and the bundled VS Code extension.
 
-For the retained SDK workflow, try the [Windows preview.2 download](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.2)
-and follow the [SDK guide](docs/SDK.md) to create your first app with VS Code.
-Preview.2 includes explicit Restart App, source-file enrollment and optional
-Workbench, JSON and numeric-input libraries. The [preview.1 archive](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.1)
-remains available for pinned projects. The preview is unsigned and experimental.
-This is an early, unsigned preview; first-time setup on a fresh Windows PC is
-still being tested.
+- [Try the desktop dock](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/desktop/) alongside the existing shell.
+- [Choose a host](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/platforms/) and check which features it implements.
+- [Build, sign and verify an app](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/packaging/) and keep the optional debug sidecar private.
 
-To build the framework from source:
+To build the framework from source, follow these steps.
 
 1. Follow the [build guide](docs/BUILD.md).
 2. Run [hello.luau](examples/hello.luau) or the [modular application](examples/modular/README.md).
@@ -44,11 +36,11 @@ To build the framework from source:
 ## Features
 
 - Roblox-like Luau Instances, signals, services and generated types.
-- Logical layout, clipping, scrolling, stacking, styles and system themes.
+- Logical layout, clipping and scrolling with per-window appearance profiles and semantic colors.
 - Native text editing, bounded Unicode selection/composition and password controls.
 - Owned reusable state, scopes and virtual collections; asynchronous declared images.
-- Declared modules, project-wide checking, native preview, VS Code tooling and application folders.
-- Capability-gated native integration, clipboard/dialogs and bounded TCP/UDP/HTTP/TLS services.
+- Declared modules, locked dependencies, project-wide checking, native preview, VS Code tooling and compiled distributions.
+- Capability-gated native integration, clipboard and file dialogs, bounded HTTP, WebSocket, TCP and UDP services.
 - Experimental owned native buffers/handles/async services, scoped storage and Windows notifications/tray.
 
 Capability availability depends on host grants and platform support. Tests and examples use synthetic data. Application execution never downloads undeclared modules or image assets.

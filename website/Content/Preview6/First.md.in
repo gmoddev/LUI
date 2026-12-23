@@ -1,0 +1,68 @@
+# Your first window
+
+Build a small desktop application with one button. Clicking **Say hello** changes its label. You can inspect the result without a server, extra libraries or special permissions.
+
+[Install the SDK]({{Base}}/guides/install/) first. If you already have it, either create the project below or extract a completed project for your SDK edition.
+
+{{Download:First-03-Event}}
+
+## Create a project
+
+Start in the SDK folder. The commands save the full CLI path, move to your home folder and create a new `Hello` project. Choose another new directory if `Hello` already exists.
+
+**PowerShell**
+
+```powershell
+$Lui = (Resolve-Path .\lui.cmd).Path
+Set-Location $HOME
+& $Lui new Hello
+Set-Location Hello
+```
+
+**Linux**
+
+```bash
+Lui="$PWD/lui"
+cd "$HOME"
+"$Lui" new Hello
+cd Hello
+```
+
+If you previously set the `LUI_SDK` environment variable, make sure it points to the intended SDK or specify `--sdk` explicitly. In VS Code you can use **LUI: Create Project** instead. Open the folder containing `lui.json`.
+
+## Write the interface
+
+Replace `Src/Main.luau` with the following code.
+
+{{Code:First-03-Event}}
+
+1. `Instance.new("Window", …)` creates a top-level window. Its logical size is independent of the monitor's physical pixel count.
+2. `Parent = Window` makes the button a child of that window. Its position places it 24 logical units from the left and top.
+3. `Activated:Connect` installs the handler once. It runs when the button is activated, including keyboard activation on a supported host.
+4. `Window.Visible = true` presents the finished tree. Set it after building the controls.
+
+## Check and run
+
+Use **LUI: Check Types**, then **LUI: Run App**. From the same terminal session you can also run
+
+```powershell
+& $Lui check .\lui.json
+& $Lui run .\lui.json --mode project
+```
+
+On Linux use
+
+```bash
+"$Lui" check ./lui.json
+"$Lui" run ./lui.json --mode project
+```
+
+The checker should report that the declared sources typecheck. A window titled **Hello, LUI** opens. Click the button to see **Hello, world!** Close the window to return to the terminal.
+
+## Try a change
+
+Change `Button.Text = "Hello, world!"` to `Button.Text = "Saved"` inside the handler. Save the file and use **LUI: Restart App** or rerun the command. The initial label stays the same until you click.
+
+If nothing opens, check that you saved the right entry file and made the window visible. For a pin mismatch or a rejected project, see [diagnostics]({{Base}}/guides/diagnostics/).
+
+Continue with [a modular application]({{Base}}/learn/advanced-project/) or look up [TextButton]({{Base}}/api/classes/textbutton/).

@@ -1,21 +1,16 @@
 ---
-import Catalog from '../../Releases.json';
-const Experimental = Astro.url.pathname.includes('/candidate/ffi/');
-const Candidate=Astro.url.pathname.includes('/candidate/preview.3/');
-const Version=Experimental?'experimental FFI':Candidate?'preview.3 candidate':Astro.url.pathname.match(/\/docs\/sdk-([^/]+)\//)?.[1] || Catalog.Current;
+import { ActiveVersion, Versions } from '../Versions';
+const Version = ActiveVersion(Astro.url.pathname);
 ---
 <lui-doc-search data-version={Version}>
   <button type="button" data-open aria-label="Search documentation" aria-keyshortcuts="Control+K Meta+K">Search <kbd>Ctrl / ⌘ K</kbd></button>
   <dialog aria-labelledby="LuiSearchTitle">
     <div class="LuiSearchHeading"><h2 id="LuiSearchTitle">Search documentation</h2><button type="button" data-close>Close</button></div>
     <label for="LuiSearchQuery">Find a control, member or task</label>
-    <input id="LuiSearchQuery" type="search" placeholder="e.g. save preferences, TextBox, right-click" autocomplete="off" />
+    <input id="LuiSearchQuery" type="search" placeholder="e.g. Direct2D, ImageLabel, WebSockets" autocomplete="off" />
     <label for="LuiSearchVersion">SDK version</label>
     <select id="LuiSearchVersion">
-      <option value="0.1.0-preview.2" selected={Version==='0.1.0-preview.2'}>Preview.2</option>
-      <option value="0.1.0-preview.1" selected={Version==='0.1.0-preview.1'}>Preview.1 (archive)</option>
-      <option value="experimental FFI" selected={Experimental}>Experimental FFI</option>
-        <option value="preview.3 candidate" selected={Candidate}>Preview.3 (unreleased candidate)</option>
+      {Versions.map(Entry => <option value={Entry.Version} selected={Version === Entry.Version}>{Entry.Label}</option>)}
       <option value="all">All SDK versions</option>
     </select>
     <p role="status" aria-live="polite" data-status>Enter at least two characters.</p>
@@ -23,6 +18,7 @@ const Version=Experimental?'experimental FFI':Candidate?'preview.3 candidate':As
   </dialog>
 </lui-doc-search>
 <script>
+  import { ActiveVersion } from '../Versions';
   class LuiDocSearch extends HTMLElement {
     connectedCallback() {
       const Dialog=this.querySelector('dialog')!;
@@ -62,13 +58,13 @@ const Version=Experimental?'experimental FFI':Candidate?'preview.3 candidate':As
           for(const Row of Rows){
             const Url=new URL(Row.url,location.origin);if(Url.origin!==location.origin||!Url.pathname.startsWith('/LUI/'))continue;
             const Item=document.createElement('li');const Link=document.createElement('a');Link.href=Url.href;
-            const Sdk=Url.pathname.includes('/candidate/ffi/')?'experimental FFI':Url.pathname.includes('/candidate/preview.3/')?'preview.3 candidate':Url.pathname.match(/\/docs\/sdk-([^/]+)\//)?.[1]||this.dataset.version;
+            const Sdk = ActiveVersion(Url.pathname);
             Link.textContent=(Row.meta.title||'Documentation')+' · '+Sdk;
             const Excerpt=document.createElement('p');Excerpt.textContent=new DOMParser().parseFromString(Row.excerpt||'','text/html').body.textContent;
             Item.append(Link,Excerpt);Fragment.append(Item);
           }
           Results.replaceChildren(Fragment);
-          Status.textContent=Found.results.length?Found.results.length+' matching page(s)'+(Found.results.length>12?'; showing the first 12.':'.'):'No results in this SDK. Try another term or choose All SDK versions.';
+          Status.textContent=Found.results.length?Found.results.length+' matching '+(Found.results.length===1?'page':'pages')+(Found.results.length>12?' (first 12 shown).':'.'):'No results in this SDK. Try another term or choose All SDK versions.';
         }catch{if(Current===Revision&&Dialog.open)Status.textContent='Search could not load. Try again, or use the API overview and guides.';}
       };
       Query.addEventListener('input',()=>{Revision++;clearTimeout(Timer);Timer=setTimeout(Search,160);});

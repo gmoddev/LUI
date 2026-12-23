@@ -1,0 +1,23 @@
+# Layout and input
+
+Start with the parent. A child uses the available area in its parent, and a layout helper can place several children for you.
+
+## Mix fixed and proportional sizes
+
+`UDim2.new(1, -32, 0, 44)` means the parent's width minus 32 logical units and a fixed height of 44. At a parent width of 400, the child is 368 units wide. Put its left edge at 16 for equal margins. Use `UDim2.fromOffset` for a fixed size or `fromScale` for an entirely proportional one.
+
+When a view must stay within a range, attach [UISizeConstraint]({{Base}}/api/classes/uisizeconstraint/) to the visual it limits. Test both small and large window sizes.
+
+## Lay out a list
+
+{{Sample:UIListLayout}}
+
+The parent owns the [UIListLayout]({{Base}}/api/classes/uilistlayout/) and the buttons. The layout determines each row's placement. Keep outer margins in [UIPadding]({{Base}}/api/classes/uipadding/) and use the list's `Padding` for the space between rows. For equal-sized cells, use [UIGridLayout]({{Base}}/api/classes/uigridlayout/).
+
+If more rows exist than can fit, use a [ScrollingFrame]({{Base}}/api/classes/scrollingframe/) and maintain a canvas large enough for the content. Check keyboard access to rows below the initial viewport.
+
+## Choose an input event
+
+Use `Activated` for the normal action on a button. Use pointer events for gestures that need a position, button or pointer identity. For keyboard shortcuts, see [command-shortcuts]({{Base}}/examples/#command-shortcuts) and consider whether the action should run while the user is editing text.
+
+The [context menu recipe]({{Base}}/guides/recipes/#a-custom-right-click-menu) offers a keyboard-accessible button as well as a right-click target. Check that Escape closes the menu and focus returns to a useful control.

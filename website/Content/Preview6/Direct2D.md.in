@@ -1,0 +1,43 @@
+# Direct2D on Windows
+
+Use the native Direct2D host for a compact Windows utility built from a Luau source project. Start with WinUI when you need compiled desktop packages, a full editor, the broader set of desktop adapters or native dialogs.
+
+## Try the same project on two hosts
+
+Open the [first application]({{Base}}/learn/first-project/) in a terminal with `$Lui` pointing to its matching CLI. In **Shared WinUI** or **Portable**, close the first window before launching the second command.
+
+```powershell
+& $Lui run .\lui.json --mode project --backend winui
+& $Lui run .\lui.json --mode project --backend direct2d
+```
+
+In the **Direct2D** edition use only the second command. You should see the same label change when you activate the button. Compare keyboard focus and text sizing as well as the initial appearance.
+
+## Check your controls
+
+| Supported in the native host | Use another host for |
+| --- | --- |
+| Window, Frame, ScrollingFrame, layout helpers | CodeEditor and FrameSurface |
+| TextLabel, TextButton, ImageLabel, TextBox | Full XAML templates and full platform dialogs |
+| CheckBox, Slider, ProgressBar | A general touch or pen implementation |
+| DesktopWindows, DesktopWindowIcons and DesktopWindowLayout with permission | Catalog, pins, panel registration, shell handoff and the rest of the managed desktop adapters |
+
+The host uses DirectWrite for text and WIC for encoded images. A focused text field uses a native edit control. Test keyboard focus, selection, scaling and accessibility with your actual content. See the [renderer contract]({{Source}}docs/DIRECT2D.md) for the resource limits and current test coverage.
+
+## Build a source distribution
+
+Use the **Direct2D** or **Shared WinUI** SDK for this step. Create a fresh output path outside the source folder.
+
+```powershell
+& $Lui check .\lui.json
+& $Lui build .\lui.json --mode project --backend direct2d --output ..\Hello-D2D
+& ..\Hello-D2D\Start-LUI.cmd
+```
+
+Distribute the whole output folder. It includes Luau source. The native desktop executable runs without .NET. The CLI and preview in a compact SDK still need .NET 10 x64.
+
+**Preview 6c Portable limitation.** Portable includes `Lui.Direct2D.Native.exe` and can select that host. Its `Cli/HostFiles.json` lacks the Direct2D distribution list. A Direct2D build returns `MissingHostInventory`. Both compact editions produced this distribution in testing. [Migrate the pin in a project copy]({{Base}}/guides/workflow/) when switching editions. Leave the SDK inventory intact.
+
+## Interpreting the memory result
+
+The [Preview 6 release test]({{Source}}docs/SDK-PREVIEW-6.md) measured about 113 MiB of private memory with WinUI and 31 MiB with Direct2D for a three-monitor taskbar. That application used a separate Windows adapter. Those numbers describe one workload. For your own app, compare identical content and window counts after startup, interaction and an idle period.

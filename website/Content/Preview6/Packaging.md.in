@@ -1,0 +1,47 @@
+# Build and sign a compiled app
+
+A `.lpac` is a compiled LUI application archive. A recipient also needs a compatible host. A distribution folder combines the app with that host and its launcher. Use this path when you want to omit Luau source from a release.
+
+For a first test use a **Windows Portable** SDK with the [Hello project]({{Base}}/learn/first-project/). Keep the CLI, tools and SDK pin together. For a Direct2D source distribution use [these commands]({{Base}}/guides/direct2d/#build-a-source-distribution).
+
+## 1. Compile in a clean output directory
+
+Open PowerShell in the project folder. Set `$Lui` to the absolute path of the matching `lui.cmd`. If your app uses restored packages, substitute `lui.resolved.json` below. Output paths must be new.
+
+```powershell
+& $Lui doctor .\lui.json
+& $Lui check .\lui.json
+& $Lui build .\lui.json --format lpac --identity Example.App --version 1.0.0 --output ..\App.lpac --debug-output ..\App.ldbg
+```
+
+Choose your own stable identity and a three-part version for a real project. If your app declares native providers, resolve the platform first and supply `--target WindowsX64` or `--target LinuxX64` when building the archive.
+
+**Keep the optional `.ldbg` private.** It contains source and identifies the exact archive. Omit `--debug-output` if you don't need it. Inspect the assets too. An asset you explicitly included can still expose information, and compiled bytecode provides no secrecy for credentials.
+
+## 2. Sign and verify
+
+These commands assume you already have an Ed25519 private PEM in a protected signing location and a trusted public PEM in a separate policy directory. The preview tool accepts an unencrypted private PEM. Keep it outside the project, SDK, logs and distribution. Never give recipients that key. The public key must come from a channel the recipient trusts.
+
+```powershell
+& $Lui sign ..\App.lpac --key C:\PublisherKeys\Private.pem --output ..\App.lpac.sig
+& $Lui verify ..\App.lpac --signature ..\App.lpac.sig --publisher-key C:\PublisherPolicy\Publisher.pem --debug ..\App.ldbg
+```
+
+Omit `--debug` when you did not produce a debug file. Look for `Verified` before proceeding. If verification fails, check that the package, signature, public key and optional debug file belong together. Generating a new signature to silence an unexpected failure would defeat this check.
+
+The detached signature authenticates the application against the key you supplied. Windows publisher signing, SDK download checks and runtime permissions are separate decisions.
+
+## 3. Build a distribution
+
+```powershell
+& $Lui build ..\App.lpac --mode project --signature ..\App.lpac.sig --publisher-key C:\PublisherPolicy\Publisher.pem --output ..\Distribution
+& ..\Distribution\Start-LUI.cmd
+```
+
+The example should open and respond to a click. Copy the **entire** distribution to another location and launch it without relying on the SDK. Leave debug sidecars, private keys and build logs out of the release.
+
+- Windows desktop uses WinUI for this workflow. Shared WinUI still requires its [shared runtimes]({{Base}}/guides/install/).
+- On Linux, use the matched Linux SDK and launch `./Start-LUI.sh` from the output. Desktop recipients need GTK.
+- For a headless distribution use `--mode headless` and select the required providers. Its Windows launcher is `Start-LUI.exe`. Desktop projects with reviewed native declarations require a separate `--allow-native true` grant.
+
+A `.luipkg` is a reusable source dependency. Restore those [packages]({{Base}}/guides/modules/) **before** producing the final `.lpac`. See the [packaging specification]({{Source}}docs/APPLICATION-PACKAGING.md) for archive format, trust rules and limits.

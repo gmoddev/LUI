@@ -26,8 +26,8 @@ Test('two release inputs retain independent SDK pins and refuse historical input
   Assert.notEqual(Catalog.Releases[1].Metadata.SdkManifestSha256, Release.SdkManifestSha256);
   const Temporary = await MakeTemporary(Path.join(TemporaryDirectory(), 'lui-release-inputs-'));
   try {
-    const Data = JSON.parse(ReadFile(Path.join(Repository, 'website/Releases.json'), 'utf8'));
-    const Files = new Set(['website/Releases.json', ...Catalog.Releases.flatMap(Entry => Object.keys(Entry.Inputs).map(Name=>Path.relative(Repository,ReleaseInput(Repository,Entry,Name))))]);
+    const Data = JSON.parse(ReadFile(Path.join(Repository, 'website/ArchivedReleases.json'), 'utf8'));
+    const Files = new Set(['website/ArchivedReleases.json', ...Catalog.Releases.flatMap(Entry => Object.keys(Entry.Inputs).map(Name=>Path.relative(Repository,ReleaseInput(Repository,Entry,Name))))]);
     for (const Name of Files) { await MakeDirectory(Path.dirname(Path.join(Temporary, Name)), {recursive:true}); await CopyFile(Path.join(Repository, Name), Path.join(Temporary, Name)); }
     await WriteFile(Path.join(Temporary,'website/Content/Setup.md.in'), 'changed historical guide');
     await Assert.rejects(LoadReleases(Temporary), /Frozen release input differs/);
@@ -64,7 +64,7 @@ Test('development generation removes retired pages only inside its generated lib
     Assert.equal(Exists(Path.join(Site, 'keep.txt')), true);
   } finally { await Remove(Site, { recursive: true, force: true }); }
 });
-Test('candidate command docs use current declarations without adding them to released pages', async()=>{
+Test('candidate command docs use pinned candidate declarations without adding them to released pages', async()=>{
   const Site=await MakeTemporary(Path.join(TemporaryDirectory(),'lui-candidate-docs-'));
   const Repository=FilePath(new URL('../../',import.meta.url));
   try {

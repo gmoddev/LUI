@@ -1,14 +1,8 @@
-# LUI preview SDK
+# LUI Preview 2 SDK archive
 
-This page retains the Preview.2 download and tooling workflow. For the current
-source checkout see [Preview.5](SDK-PREVIEW-5.md), [current APIs](API.md) and the
-[platform matrix](PLATFORMS.md). Keep downloaded SDK documentation and project pins
-together; the source checkout's newer capabilities do not upgrade an older SDK.
+For the current Windows and Linux SDK, see [Install Preview 6c](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/install/), [upgrade a project](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/workflow/) and the [Preview 6 changes](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/release/).
 
-The isolated application-packaging candidate adds [signed compiled `.lpac`
-applications](APPLICATION-PACKAGING.md). It does not upgrade or requalify frozen
-V7 SDKs. Use its newly built tools/runtime together; platform and release gates
-are listed separately from the initial controlled Windows recipient evidence.
+This archived page retains the Preview 2 download and tooling workflow. Keep its SDK and project pins together. For a versioned API reference, use the [Preview 2 documentation](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/api/).
 
 The Windows x64 preview SDK is a portable developer bundle. Its build pipeline is experimental; a publicly signed download and general clean-machine support are not yet qualified. Use only an artifact whose publisher and release identity you trust. The adjacent checksum and `lui doctor` verify consistency, not publisher authenticity.
 

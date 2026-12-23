@@ -1,0 +1,46 @@
+# Files, settings and images
+
+A file chosen by the user, an app-private setting and an image shipped with your program have different lifetimes. Start with the smallest kind of access that fits.
+
+| Need | Use | Working project |
+| --- | --- | --- |
+| Edit a user document | The Files picker in LuiWorkbench with `Dialogs` | [selected-files]({{Base}}/examples/#selected-files) |
+| Inspect a large input | A length query and bounded range reads | [file-inspector]({{Base}}/examples/#file-inspector) |
+| Remember a preference | Preferences backed by `StorageService` | [workbench]({{Base}}/examples/#workbench) |
+| Store queryable records | SQLite and a storage grant | [records]({{Base}}/examples/#records) or [live-records]({{Base}}/examples/#live-records) |
+| Display a shipped icon | An asset name in `ImageLabel.Source` | [Bundled image]({{Base}}/guides/recipes/#a-bundled-image-or-icon) |
+
+## Work with a selected file
+
+Open the complete `selected-files` example to try [LuiWorkbench.Files]({{Base}}/libraries/luiworkbench/files/). The picker returns a document with a grant. If the user cancels the picker, the wrapper can return neither a document nor an error. Keep the previous content in that case.
+
+1. Keep the document open while reads or writes are pending. For a large file, read its length first and request just the bytes you need. The inspector example reads a 32-byte prefix.
+2. Use a staged writer for multiple blocks. Mark the document saved only after commit succeeds.
+3. Close the document and dispose of the picker when finished. A path saved from a dialog cannot substitute for a live grant.
+
+For the underlying buffer and handle interface see [FileService]({{Base}}/api/services/fileservice/).
+
+## Persist settings
+
+Add `"Storage"` to the project's `Capabilities` array and give the project a stable application ID. Merge these fields into your existing `lui.json`.
+
+```json
+{
+  "Capabilities": ["Storage"],
+  "Storage": { "ApplicationId": "com.example.notes" }
+}
+```
+
+Use [Preferences]({{Base}}/libraries/luiworkbench/preferences/) to read and write a key such as `view_settings`. Handle the first launch separately from a failed read. App-private storage is unencrypted. Keep secrets outside this scope. See [StorageService]({{Base}}/api/services/storageservice/) for the lower-level callback example.
+
+## Create a runtime image
+
+A picker grant belongs to FileService. After reading a PNG or JPEG, give its **bytes** to `AssetService:FromEncoded`. For an in-memory icon, supply premultiplied BGRA pixels with a four-byte aligned stride.
+
+{{Sample:ImageResource}}
+
+[Download the pixel example]({{Base}}/api/types/imageresource/#example). Each dimension is limited to 4,096 pixels and the complete image to 1,048,576 pixels. Encoded input is limited to 1 MiB. Check the returned error and then `ImageLabel.LoadState` because the final decode happens later.
+
+Set one source when constructing the label. To display part of an atlas, check `PlatformService:Supports("ImageRegion")` and set `SourceRectOffset` and `SourceRectSize` in **source pixels**. The label's `Size` still uses logical units. A 24-unit icon at 150% scale needs 36 source pixels for a one-to-one render. If only a 16-pixel source exists, making the label larger cannot recover the missing detail.
+
+Bind all labels before calling `ImageResource:Close()`. Already-bound labels retain their pixels until detached. See [ImageLabel]({{Base}}/api/classes/imagelabel/) for load events and [runtime image limits]({{Source}}docs/decisions/0088-runtime-image-sources.md).

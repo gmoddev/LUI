@@ -1,0 +1,84 @@
+# Build a desktop dock
+
+The bundled `desktop-dock` project groups the editor, terminal and browser windows you already have open. It runs as an ordinary companion window. Your current taskbar stays visible, and the example makes no shell changes.
+
+## Run the example
+
+Use an interactive Windows session with WinUI, or GTK on an X11 desktop with XCB and an EWMH window manager. A native Wayland session reports external window management as unsupported.
+
+From the **SDK folder**, make a project copy before editing. Review `DesktopWindows.json` and `Src/Main.luau` in the copy. These calls can read information about other windows and submit actions to the desktop.
+
+```powershell
+$Lui = (Resolve-Path .\lui.cmd).Path
+Copy-Item -LiteralPath .\Examples\desktop-dock -Destination "$HOME\LuiDock" -Recurse
+Set-Location "$HOME\LuiDock"
+& $Lui check .\lui.json
+& $Lui run .\lui.json --mode project --allow-native true
+```
+
+On Linux, from the SDK folder, use
+
+```bash
+Lui="$PWD/lui"
+cp -R Examples/desktop-dock "$HOME/LuiDock"
+cd "$HOME/LuiDock"
+"$Lui" check ./lui.json
+"$Lui" run ./lui.json --mode project --allow-native true
+```
+
+Use a new destination folder for each copy. Omit `--allow-native true` to exercise the denied state. The project requests `HostServices`, includes the host declaration and uses `Storage` for saved group preferences. The operator decides whether to grant desktop access.
+
+## Try grouping
+
+1. Open two unrelated applications. In the dock, select **Inbox** and create a top-level group.
+2. Drag a window row onto the group heading. You can also select a window, select a group and choose **Assign to group**.
+3. Add a subgroup or temporary group. Collapse the parent, expand it and try selecting a window to activate it.
+4. Choose **Clear assignment** to resume automatic classification. Close and reopen the dock.
+
+Named groups, collapse state and the automatic grouping preference persist. Temporary groups and manual window assignments end with the session. Avoid persisting window titles or session IDs.
+
+## Follow the event stream
+
+Use [WindowService]({{Base}}/api/services/windowservice/) for your own windows. For other processes, the optional `DesktopWindows` service returns an inventory of records. Each record has an opaque, session-scoped identifier. A record may lack an application name or title.
+
+In a copy of the dock, follow this logic in [the entry module]({{Source}}examples/desktop-dock/Src/Main.luau). This excerpt shows the inventory update, leaving out rendering and group cleanup.
+
+```luau
+local Json = require("@Json/Json")
+local Desktop = app:GetService("DesktopWindows")
+local Windows = {}
+local Revision = 0
+
+local function Sync()
+    local Data = Json.Decode(Desktop:Read(Revision))
+    if Data.Reset then table.clear(Windows) end
+    for _, Id in Data.Removed do Windows[Id] = nil end
+    for _, Record in Data.Upsert do Windows[Record.Id] = Record end
+    Revision = Data.Revision
+end
+
+local Connection = Desktop.Changed:Connect(Sync)
+Sync()
+```
+
+Subscribe before the initial read. The host retains one delta. A reader that misses a revision gets a reset snapshot. On failure, keep the old cursor and expose a retry. Remove assignments for retired IDs and disconnect the listener when the view closes. The example wraps the read in `pcall`.
+
+| What you see | What to do |
+| --- | --- |
+| `Denied` | Review the declaration, capabilities and explicit native grant. |
+| `Unsupported` | Leave the controls disabled and offer ordinary in-app navigation. |
+| `Partial` | Show that the inventory is incomplete. The provider bounds its scan or result to 256 candidates or rows. |
+| `Requested` after an action | Wait for a later inventory update before marking the window active or minimized. |
+| `RestoreFirst` or `Closed` | Offer restore for a minimized target or remove a retired entry. |
+
+## Request an action
+
+`Desktop:Request(Id, "Activate")`, `"Minimize"` and `"Restore"` operate on one live target. Check each result separately. For a group restore, remember which windows your action minimized so a previously minimized window stays minimized.
+
+## Move from a window to a panel
+
+A floating surface can follow a monitor's work area. To reserve space on WinUI, use `DesktopPanel:Reserve(Name, Monitor, "Bottom", Thickness, AvoidAutoHide)` after native creation. A result of `1` means space was reserved. On `0` keep a floating fallback. Read the negotiated rectangle from `DesktopWindowMetrics`, react to work-area changes and call `Release(Name)` when the panel goes away.
+
+Keep layout, group policy and display selection in the Luau app. The SDK's signed or unsigned package format does not grant desktop control. The separate taskbar application's guarded handoff needs an independent recovery executable that the Windows SDK archives do not ship.
+
+[Explore the 17 desktop services]({{Base}}/desktop/services/) · [Read the example contract]({{Source}}examples/desktop-dock/README.md)

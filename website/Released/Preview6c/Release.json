@@ -1,0 +1,48 @@
+{
+  "SdkVersion": "0.1.0-preview.6c",
+  "Tag": "sdk-v0.1.0-preview.6c",
+  "PublicCommit": "387b2ff357fd1ae55d02e33e9c7e76ce02045100",
+  "DefinitionsSha256": "965675f6fb0b65e1893034614c11deca8b992324ee01acf0f477d2b888be1939",
+  "SchemaSha256": "539e9458b5c2cc56090e2d59a6731b1e27d93f37e98571082174caa99531bb9f",
+  "InventorySha256": "9a7135206bada217dc984a6cc64e1c62c418002f74bf87791e1687bc675d3790",
+  "Assets": {
+    "Setup": {
+      "File": "LUI-Setup-Preview.6c-x64.exe",
+      "Bytes": 385536,
+      "Sha256": "24ee78b08d461a1805ebcba6427d88047e86a77fc17205c01a72c1b56bbbcd50"
+    },
+    "Direct2D": {
+      "File": "LUI-0.1.0-preview.6c-WindowsX64-Direct2D.zip",
+      "Bytes": 13466077,
+      "Sha256": "40721dc9db303762011c8657279076a7718c57355a7aa398c492fc5aa59ce8fd",
+      "ManifestSha256": "930b89095ba5d148a15276b6b3dd638753cc17086349b8e4d7b6c91bcebbb401",
+      "NativeHost": "Cli/Lui.Direct2D.Native.exe"
+    },
+    "Shared": {
+      "File": "LUI-0.1.0-preview.6c-WindowsX64-Shared.zip",
+      "Bytes": 23549151,
+      "Sha256": "b2e6ac74a6ccf1c0bd67f220c6dcded541ec36a0b6930a2cb8351ddbbae43cd9",
+      "ManifestSha256": "0bec1f7b988b36a583468b19ab248f27c4faf28280878be6bdf85ccdc35efc9a",
+      "NativeHost": "Cli/Lui.WinUI.exe"
+    },
+    "Portable": {
+      "File": "LUI-0.1.0-preview.6c-WindowsX64.zip",
+      "Bytes": 80054417,
+      "Sha256": "3782427061cca713d269e7bf00fcc1305f751db00e83f7789beabfdbb76e65b1",
+      "ManifestSha256": "f6c9c7eb445350b0402b30e7437cc61894028fd951bf7c7947f605bb02da3a30",
+      "NativeHost": "Cli/Lui.WinUI.exe"
+    },
+    "Linux": {
+      "File": "LUI-0.1.0-preview.6c-LinuxX64.tar.gz",
+      "Bytes": 47003185,
+      "Sha256": "97efa2797371ccc452cbb995b4c6a22039ec84f54a60c84e6fe416bba9d38feb",
+      "ManifestSha256": "af6b2ee7946564ea665c4adb9e040651007584e32fd4d6c5d7b43c9b887e80b2",
+      "NativeHost": "Native/bin/lui-gtk"
+    },
+    "Source": {
+      "File": "LUI-0.1.0-preview.6c-Source.zip",
+      "Bytes": 2577830,
+      "Sha256": "6428c58426b481c7f54f3ca500666e19bbfe3ea0400e2801341a5b0eba203175"
+    }
+  }
+}

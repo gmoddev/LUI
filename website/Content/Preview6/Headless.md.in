@@ -1,0 +1,43 @@
+# Headless tools and workers
+
+Use the headless host when your program needs to read a stream, run a test or serve a request without opening a window. Use a worker inside a desktop application when a calculation would otherwise interrupt typing or scrolling.
+
+## Run a command-line application
+
+From the extracted SDK, run the bundled two-worker example. It needs no display, external network or service credentials.
+
+```powershell
+.\lui.cmd run .\Examples\parallel-data\lui.json --mode headless --stdio true
+```
+
+```bash
+./lui run ./Examples/parallel-data/lui.json --mode headless --stdio true
+```
+
+It prints `445312041`. Two workers compute separate ranges and the main script combines their results. For a stream example try `json-lines`. To inspect options on a tool, pass application arguments **after** the second dash pair.
+
+```powershell
+.\lui.cmd run .\Examples\spec-cli\lui.json --mode headless --stdio true -- --list
+```
+
+`--stdio true` is the development CLI flag. A built headless launcher uses `--stdio`. Keep diagnostics on stderr and wait for writes to finish before returning success.
+
+## Move a calculation off the UI thread
+
+`task.spawn` schedules a callback in the same runtime. For CPU-intensive work use a worker with an independent Luau state. The [complete project]({{Base}}/api/services/workerservice/#example) contains the required Workers, Messages and Json libraries and their matching module lock.
+
+In `Src/Compute.luau` return a message handler.
+
+{{Sample:WorkerService:Compute.luau}}
+
+Start it from `Src/Main.luau`. Close the actor when the last message returns.
+
+{{Sample:WorkerService}}
+
+In the extracted example, run `& $Lui run .\lui.json --mode headless`. The log should contain `144`. In a GUI, apply the returned value on the owning thread and ignore late replies if the consuming view has closed.
+
+Workers take copied values. They do not inherit the UI or unrestricted access to the operating system. For repeated small jobs, batch inputs and consider [Workers.Pool]({{Base}}/libraries/workers/#functions). The trusted FFI worker option requires separate host policy and verified native code.
+
+## Going beyond a single command
+
+The [WebSocket example]({{Base}}/guides/networking/) starts a server, exchanges a message and exits. A supervised service needs explicit readiness, shutdown and resource management. Preview 6 added [service lifecycle support]({{Source}}docs/SERVICE-RUNTIME.md) to the source tree. The additional service, PostgreSQL and experimental identity projects require separate builds. They are outside the [25 libraries in the released SDK]({{Base}}/libraries/).

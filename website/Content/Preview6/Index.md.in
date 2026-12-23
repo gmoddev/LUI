@@ -1,0 +1,33 @@
+# Guides
+
+Use this page to choose a starting point. Every guide targets the released Preview 6c SDK.
+
+## Start a project
+
+- [Install on Windows or Linux]({{Base}}/guides/install/) and verify the download.
+- [Create your first window]({{Base}}/learn/first-project/) and connect a button.
+- [Upgrade an older project]({{Base}}/guides/workflow/) without changing the original.
+- [Understand diagnostics]({{Base}}/guides/diagnostics/) and resolve common 6c errors.
+
+## Build the interface
+
+- [Layout and input]({{Base}}/guides/layout/) covers sizing, lists and keyboard access.
+- [Appearance profiles]({{Base}}/guides/appearance/) covers light and dark modes, typography and reset behavior.
+- [The modular project]({{Base}}/learn/advanced-project/) shows how to switch screens while retaining state.
+- [The desktop dock]({{Base}}/desktop/) tracks windows owned by other applications.
+
+## Work with data
+
+- [Modules and dependencies]({{Base}}/guides/modules/) explains file declarations, package locks and import aliases.
+- [Capabilities]({{Base}}/guides/capabilities/) connects manifest entries to host permissions.
+- [Files, settings and images]({{Base}}/guides/files/) covers app storage, selected documents and pixel buffers.
+- [HTTP and WebSockets]({{Base}}/guides/networking/) includes a local server and client.
+- [Headless tools and workers]({{Base}}/guides/headless/) covers CLI input and independent computation.
+
+## Distribute the app
+
+- [Choose a host]({{Base}}/guides/platforms/) for the operating systems and features you need.
+- [Use Direct2D]({{Base}}/guides/direct2d/) for a compact Windows source project.
+- [Build, sign and verify an app]({{Base}}/guides/packaging/) before creating a distribution.
+
+Explore [small working projects]({{Base}}/guides/recipes/), the [bundled examples]({{Base}}/examples/) or the [API reference]({{Base}}/api/).

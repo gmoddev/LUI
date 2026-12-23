@@ -1,0 +1,39 @@
+# HTTP and WebSockets
+
+For one request and response use [HttpService]({{Base}}/api/services/httpservice/). Use [WebSocketService]({{Base}}/api/services/websocketservice/) to keep a connection open for multiple messages, such as live progress updates. Prefer these services over handling framing and protocol parsing on raw TCP.
+
+## Run a local round trip
+
+In the extracted SDK folder, make sure loopback port 18083 is free. Run the supplied `websocket-echo` project.
+
+```powershell
+.\lui.cmd run .\Examples\websocket-echo\lui.json --mode headless --grant network.client,network.server --http-origin http://127.0.0.1:18083 --diagnostics development
+```
+
+```bash
+./lui run ./Examples/websocket-echo/lui.json --mode headless --grant network.client,network.server --http-origin http://127.0.0.1:18083 --diagnostics development
+```
+
+Expect `[LUI:Echo] Real client/server WebSocket echo passed`. This process runs both ends, sends one text message and exits. It needs no external network service. If the port is in use, change the port consistently in a project copy, its manifest and the CLI origin.
+
+## Match the network policy
+
+The example needs two capabilities because it is both a client and a server. It restricts both ends to the same loopback port. The operator supplies the runtime grants. A project cannot widen that authorization.
+
+{{EchoManifest}}
+
+## Follow the message
+
+Register the route before starting the server. The client connects from a scheduled task, sends a message and receives the server's reply. A nil result from `ReceiveAsync` ends the loop. Keep the binary flag when forwarding arbitrary bytes. Use `Close` for an orderly shutdown and `Cancel` to abort unfinished work.
+
+{{Sample:WebSocket}}
+
+In a longer-lived app, set frame, message and queue limits. Decide what to do when the consumer falls behind. For network-facing endpoints plan for authorization, transport security and connection loss before accepting traffic. See [client options]({{Base}}/api/types/websocketoptions/) and [server options]({{Base}}/api/types/websocketserveroptions/).
+
+## Stop an HTTP request
+
+Create a token with `HttpService:CreateCancellationToken()`, include it in the request options and keep the token with the initiating view. If the user changes the search text or closes the view, cancel the previous request. The example below shows the cancellation state without sending traffic.
+
+{{Sample:HttpCancellationToken}}
+
+A response can arrive during cancellation. Check that its query still belongs to the current view before updating the UI. A completed transport can carry a non-success HTTP status, so handle both cases. For a complete UI, download the [local HTTP recipe]({{Base}}/guides/recipes/#a-local-http-client-and-server).

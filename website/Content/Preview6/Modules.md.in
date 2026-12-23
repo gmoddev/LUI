@@ -1,0 +1,59 @@
+# Modules and dependencies
+
+Use a relative import for another file in your own project. Use an alias for a reusable library. The checker and runtime both resolve against declared files.
+
+## Add a local module
+
+Inside the [Hello project]({{Base}}/learn/first-project/) create `Src/Greeting.luau`.
+
+```luau
+return function(Name: string): string
+    return "Hello, " .. Name .. "!"
+end
+```
+
+Add `Greeting.luau` to `Modules.Files` in `lui.json`. In VS Code you can use **LUI: Add File to Project**. Import it near the top of `Src/Main.luau` and replace the previous activation handler with the code below. Keep the existing Button creation between the import and the handler.
+
+```luau
+local Greeting = require("./Greeting")
+-- Create Window and Button as in the first project.
+Button.Activated:Connect(function()
+    Button.Text = Greeting("Luau")
+end)
+```
+
+Run **LUI: Check Types**. A click now changes the label to **Hello, Luau!** For a project with folders, see the [modular tutorial]({{Base}}/learn/advanced-project/).
+
+## Use an SDK library
+
+To try [Json]({{Base}}/libraries/json/), copy the entire `Examples/message-viewer` folder and inspect `lui.json`, `Vendor` and `Modules.lock.json`. Its imported aliases appear in `Modules.Requires`, and `Modules.Dependencies` maps each alias to its vendor root and files.
+
+```luau
+local Json = require("@Json/Json")
+local Text = Json.Encode({ Name = "Atlas", Visible = true })
+local Record = Json.Decode(Text)
+print(Record.Name)
+```
+
+When moving a module to an existing project, copy its vendor files and all transitive dependencies from the same SDK. Merge the alias records, requires and matching entries in the module lock. Preserve existing dependencies. Check file hashes after copying, including line endings. Use the project from the **target platform** for native provider declarations.
+
+See the [library catalog]({{Base}}/libraries/) for the exact imports and complete examples. An import does not install a provider.
+
+## Restore a package
+
+A reusable package has its own `LuiPackage.json`. Try a local catalog from a disposable copy of Hello, using the same `$Lui` path as before. Select a license appropriate for your own package.
+
+```powershell
+& $Lui package init Catalog/Greeter/1.0.0 --name Greeter --version 1.0.0 --license MIT
+& $Lui package verify Catalog/Greeter/1.0.0
+& $Lui package add Greeter --version '^1.0.0'
+& $Lui package restore lui.json --source Catalog
+& $Lui package inspect lui.json
+& $Lui check lui.resolved.json
+```
+
+The catalog supplies a compatible version. `LuiDependencies.json` records the request. `LuiPackages.lock.json` records the selected content. Use `lui.resolved.json` for subsequent checks, runs and builds. Keep both dependency files with `lui.json` and `LuiToolchain.json` in version control.
+
+To repeat a restore from a populated cache, use `& $Lui package restore lui.json --locked true`. If the cache lacks a locked entry, supply the original catalog. Use an explicit update when you intend to change versions. [Package profiles and source imports]({{Source}}docs/PACKAGES.md) covers optional roots, platform selection and local archives.
+
+A `.luipkg` carries reusable source. A [compiled application]({{Base}}/guides/packaging/) uses `.lpac`.

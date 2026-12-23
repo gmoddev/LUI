@@ -1,0 +1,33 @@
+# What changed in Preview 6
+
+Preview 6 gives you a way to ship compiled Luau applications, a smaller Windows host and access to windows outside your own process. **Preview 6c is the current SDK.** It includes the installer from 6b and improves diagnostics across the CLI, VS Code and desktop hosts.
+
+[Choose an SDK]({{Base}}/guides/install/) · [Upgrade a project]({{Base}}/guides/workflow/) · [Read the release on GitHub]({{Release}})
+
+## Preview 6
+
+| What you can do | Where to start | What to check |
+| --- | --- | --- |
+| Ship a compiled app | [Build and sign an LPAC]({{Base}}/guides/packaging/) | Keep `.ldbg` private. It contains source. Use WinUI for compiled Windows desktop apps. |
+| Group other applications' windows | [Run the desktop dock]({{Base}}/desktop/) | Inventory requires a declaration, consent from the operator and a suitable host. X11 and native Wayland differ. |
+| Run a small Windows utility | [Try Direct2D]({{Base}}/guides/direct2d/) | The native host runs a subset of controls from a source project. Check text input, accessibility and scaling on the target machine. |
+| Follow a light or dark theme | [Style a window]({{Base}}/guides/appearance/) | Opt in per window. Older projects keep the Legacy profile. |
+| Run a persistent service | [Compare headless and service hosts]({{Base}}/guides/headless/) | Service hosting, PostgreSQL and experimental identity features require separate source builds. |
+
+The [Preview 6 notes](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.6) cover the original release. The [40 included projects]({{Base}}/examples/) also demonstrate features from earlier previews, including WebSockets, worker pools, storage and native providers.
+
+## Preview 6b
+
+The [Windows installer](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.6b) added a choice of **Portable**, **Shared WinUI** and **Direct2D**. That choice affects which runtimes you need and which SDK manifest your project pins. Running the installer leaves your PATH and VS Code settings alone.
+
+## Preview 6c
+
+Run **LUI: Check Types** on a schema 2 project. Look for the expected and inferred types, the module chain for an import cycle, and the source location of a rejected directive. The extension warns when results reach the diagnostic cap. A restricted launch still hides source locations.
+
+Preview 6c diagnoses user-defined type functions and `--!nocheck` at their source locations. Both remain unsupported in checked files. [Fix common errors]({{Base}}/guides/diagnostics/).
+
+## Upgrading from an earlier preview
+
+Keep the existing SDK alongside this one. [Migrate a copy of your project]({{Base}}/guides/workflow/) and install the new VS Code extension. Consult the [Preview 5 migration notes]({{Source}}docs/SDK-PREVIEW-5.md) for the earlier transition to package locks, native providers and worker modules.
+
+**Unsigned preview.** Verify the download before installing and keep system protections enabled. [Review the checksums]({{Base}}/guides/install/#verify-the-download) and [platform limits]({{Base}}/guides/platforms/).

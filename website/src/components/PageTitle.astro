@@ -1,0 +1,14 @@
+---
+import DefaultTitle from '@astrojs/starlight/components/PageTitle.astro';
+import { ActiveVersion, Current, ReleaseRoot, Versions } from '../Versions';
+const Active = ActiveVersion(Astro.url.pathname);
+const Label = Versions.find(Entry => Entry.Version === Active)?.Label;
+---
+{Active !== Current && (
+  <aside class="LuiArchive" data-pagefind-ignore>
+    <strong>{Label}</strong>
+    <span>This page describes an older SDK or experiment.</span>
+    <a href={ReleaseRoot(Current) + '/release/'}>Read the current Preview 6c docs →</a>
+  </aside>
+)}
+<DefaultTitle {...Astro.props} />

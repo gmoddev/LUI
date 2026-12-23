@@ -8,7 +8,9 @@ export function ReleaseInput(Repository, Entry, Name) {
   const Root = Entry.SourceRepository || Repository;
   return Path.join(Name.startsWith('types/') || Name.startsWith('libraries/') ? Root : Repository, Name);
 }
-export async function LoadReleases(Repository, CatalogFile = Path.join(Repository, 'website/Releases.json')) {
+// Preview 1 and 2 use the original, content-hashed generator. Its historical
+// "Current" field is local to the archive. Public navigation uses Releases.json.
+export async function LoadReleases(Repository, CatalogFile = Path.join(Repository, 'website/ArchivedReleases.json')) {
   const Catalog = JSON.parse(await ReadFile(CatalogFile, 'utf8'));
   if (Catalog.SchemaVersion !== 1 || !Array.isArray(Catalog.Releases) || !Catalog.Releases.length || Catalog.Releases.length > 10)
     throw new Error('[LUI:Docs] Invalid release catalog');

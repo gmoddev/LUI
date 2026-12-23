@@ -1,0 +1,28 @@
+# Choose a host
+
+A project defines its UI and requests capabilities. The host renders that UI and supplies native services. A type declaration alone cannot tell you whether a host implements a feature or the user has granted access.
+
+| Target | Best starting point | Important limits |
+| --- | --- | --- |
+| Windows x64 with WinUI 3 | Desktop applications, native controls, dialogs and compiled distributions | Portable bundles the runtimes. Shared WinUI requires the matching runtimes on the recipient. |
+| Windows x64 with [Direct2D]({{Base}}/guides/direct2d/) | Small utilities with a custom interface | Source projects, a smaller control set and three optional desktop declarations in the native host. |
+| Linux x64 with GTK 4 | Native Linux applications | GTK 4.10 or newer. External window management needs X11 with XCB and an EWMH window manager. |
+| [Headless]({{Base}}/guides/headless/) on Windows or Linux x64 | Tools, pipelines, tests and network programs | Use explicit stream, file and network grants. A headless process has no desktop UI. |
+
+## Ask before using a feature
+
+{{Sample:PlatformService}}
+
+Use `PlatformService:Supports("AppearanceProfiles")` before applying a non-legacy theme. A successful check describes the current host. A later action can still fail if a device is disconnected, a target closes or the operating system refuses the request.
+
+For [external windows]({{Base}}/desktop/), handle the inventory's status and each window's available operations. A GTK application can run in a native Wayland session while the external window service returns `Unsupported`. Windows notification and tray adapters also have no equivalent in the shipped GTK host.
+
+## What was tested
+
+The [6c release]({{Release}}) includes 40 examples. The release checks exercised the extracted Windows Portable and Linux SDKs, including project checking and diagnostic behavior. Earlier [Preview 6 tests]({{Source}}docs/SDK-PREVIEW-6.md) used isolated Windows desktops and an Ubuntu virtual display. These tests cover specific hosts and workloads.
+
+Before shipping, exercise the app on the hardware and desktop session you support. Include high DPI, display changes, keyboard navigation, text composition with an IME, screen-reader output and denied permissions. A check that accepts a manifest cannot verify those interactions.
+
+## Outside these downloads
+
+The browser host and the optional long-running service stack have separate source and test requirements. The public desktop SDK does not include a mobile SDK or a replacement taskbar. See [platform evidence]({{Source}}docs/PLATFORMS.md) and [service lifecycle]({{Source}}docs/SERVICE-RUNTIME.md) for the scope of those experiments.

@@ -1,0 +1,42 @@
+# Fix project diagnostics
+
+Start with the smallest failing command. `doctor` inspects the SDK and the project pin. `check` analyzes every declared source without executing the app. `run` adds the selected host, platform and runtime permissions.
+
+From your project folder, with `$Lui` set to the absolute path of `lui.cmd`, run
+
+```powershell
+& $Lui doctor .\lui.json
+& $Lui check .\lui.json
+& $Lui check .\lui.json --format json
+```
+
+## Read the first error
+
+Suppose `Src/Main.luau` contains this assignment in a strict file.
+
+```luau
+--!strict
+local Count: number = "3"
+```
+
+The annotation asks for a number. The literal supplies a string. Use `local Count: number = 3` for a numeric constant. If the text came from a field, use `tonumber` and handle a nil result before assigning it. Check again after fixing the first error. A single incorrect type can produce several later diagnostics.
+
+## Common failures
+
+| Symptom | Action |
+| --- | --- |
+| Manifest digest or SDK version mismatch | [Review the pin]({{Base}}/guides/workflow/). Check the edition as well as the version. |
+| A relative import cannot be resolved | Check the path relative to the requiring file and the entry under `Modules.Files`. Preserve case for Linux. |
+| A dependency alias cannot be found | Check `Modules.Requires` or restore packages and check `lui.resolved.json`. |
+| Circular import | Read the reported chain. Find the last require that closes the loop and move shared values into a module that imports neither side. |
+| User-defined type function rejected | Use ordinary type aliases or explicit declarations. Preview 6c points at the declaration and does not evaluate it. |
+| A declared file contains `--!nocheck` | Remove the directive and correct the reported errors. Every declared file participates in project checking. |
+| VS Code reports the diagnostic cap | Fix the earliest errors and rerun **LUI: Check Types**. The visible list can be incomplete. |
+| Check passes but Inspect Layout refuses the project | Inspect Layout uses a restricted host. Review requested permissions and run the trusted app in its intended host. |
+| `MissingHostInventory` while packaging Direct2D | For 6c use the [Shared or Direct2D edition]({{Base}}/guides/direct2d/#build-a-source-distribution) and the matching pin. |
+
+## When the app starts and then fails
+
+In a trusted development copy, use `& $Lui run .\lui.json --mode project --diagnostics development`. An import or compilation failure can include a project-relative location. Restricted diagnostics intentionally conceal source locations. Keep detailed logs local when they include private paths or content.
+
+If the editor and terminal disagree, reinstall `Editor/LUI.vsix` from the matching SDK, run **LUI: Choose SDK** and reopen the folder containing `lui.json`. Include the SDK edition, host, command and a minimal example in a [bug report](https://github.com/gmoddev/LUI/issues).

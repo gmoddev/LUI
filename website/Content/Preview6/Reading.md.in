@@ -1,0 +1,45 @@
+# Read an API signature
+
+The [API reference]({{Base}}/api/) comes from the Preview 6c runtime schema and its Luau declarations. Look up a class when creating UI, a service when asking the host for an operation, and a record when constructing options or reading a result.
+
+## From a signature to a call
+
+[HttpService]({{Base}}/api/services/httpservice/#requestasync) exposes this method.
+
+```luau
+RequestAsync(Options: HttpRequestOptions) -> HttpResponse
+```
+
+Get the service once, then use a colon to call its method. For a server you control on loopback port 8080, the call looks like this.
+
+```luau
+local Http = app:GetService("HttpService")
+task.spawn(function()
+    local Ok, Response = pcall(function()
+        return Http:RequestAsync({ Url = "http://127.0.0.1:8080/status" })
+    end)
+    if Ok then print(Response.StatusCode) end
+end)
+```
+
+The full declaration includes a first argument named `Self`. A colon call supplies it. `Options` is a table with fields listed under [HttpRequestOptions]({{Base}}/api/types/httprequestoptions/). The result is an [HttpResponse]({{Base}}/api/types/httpresponse/). Your manifest needs `network.client` and an allowed destination. For a matching local server, use the [complete HTTP project]({{Base}}/guides/recipes/#a-local-http-client-and-server).
+
+| Notation | Meaning |
+| --- | --- |
+| `string?` | A string or nil. Check for nil before using it. |
+| `{HttpHeader}` | An array of header records. |
+| `(boolean, string)` | Two return values. Capture both when diagnosing a failure. |
+| `(InputEvent) -> ()` | A callback that accepts an event and returns nothing. |
+| `read` | Read-only field. Calling a method stored in a read-only field is still allowed. |
+
+## Constructors, classes and initializers
+
+Use `Instance.new("TextButton", { Text = "Open", Parent = Window })` to create a [TextButton]({{Base}}/api/classes/textbutton/). The second argument is a [TextButtonInit]({{Base}}/api/types/textbuttoninit/) table. You never create an Init object with `Instance.new`.
+
+Look under **Inherited members** for properties declared on a parent class. For example, the button receives `Size` from [GuiObject]({{Base}}/api/classes/guiobject/) and `Destroy` from [Instance]({{Base}}/api/classes/instance/).
+
+## Events and asynchronous requests
+
+Keep the connection returned by `:Connect` and disconnect it when its owner goes away. Methods such as `RequestAsync` yield. Place them in a scheduled task. Operations such as `FileService:OpenFile` accept a completion callback and return a request you can cancel. Check whether the view still exists before applying late results.
+
+For ordinary app code, start with [source libraries]({{Base}}/libraries/) such as Files and Workers. They handle the lower-level byte buffers and native resource lifetimes described in the service reference.

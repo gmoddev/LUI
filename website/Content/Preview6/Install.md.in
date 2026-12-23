@@ -1,0 +1,55 @@
+# Install LUI
+
+Choose **Portable** if this is your first Windows app. It includes the runtimes for the default WinUI host. On Linux x64, download the tar archive and use GTK 4.10 or later for desktop apps.
+
+## Choose a download
+
+{{Downloads}}
+
+The setup executable is a downloader. The sizes above refer to compressed files. **Shared WinUI** uses .NET 10 x64 and Windows App Runtime 1.8 x64 (8000.946.1701.0 or later). Recipients of Shared WinUI apps need those runtimes too. **Direct2D** needs .NET 10 x64 for the CLI and preview. Its native desktop host runs supported source apps without the CLR. [Check the control list]({{Base}}/guides/direct2d/) before choosing it.
+
+## Verify the download
+
+**The preview installer and SDK archives are unsigned.** Leave Windows security features enabled. Compare the full SHA-256 value with the corresponding entry on the [release page]({{Release}}). If the values differ, stop and download a new copy from the release. Matching hashes verify the bytes against the release record. Windows can still report an unknown publisher.
+
+On Windows, from the download folder, run
+
+```powershell
+Get-FileHash .\LUI-Setup-Preview.6c-x64.exe -Algorithm SHA256
+```
+
+For the Linux archive, run
+
+```bash
+sha256sum LUI-0.1.0-preview.6c-LinuxX64.tar.gz
+```
+
+{{Checksums}}
+
+## Windows
+
+1. Run the verified installer. Choose an edition and its parent folder. The default is a versioned subfolder of `%LOCALAPPDATA%\LUI\SDKs`.
+2. For an offline install, put the matching ZIP beside setup with its original filename. Setup checks its size and SHA-256 and runs `doctor` before finishing. It leaves existing SDK folders in place.
+3. Alternatively, extract the **entire** ZIP to a fresh directory. Keep `lui.cmd` beside `SdkManifest.json`. Open PowerShell in this directory.
+
+```powershell
+.\lui.cmd doctor
+```
+
+Expect `Ready: 0.1.0-preview.6c` and a successful local integrity check. Setup leaves PATH unchanged. The [first project guide]({{Base}}/learn/first-project/) uses a PowerShell variable so you can keep your project outside the installation.
+
+## Linux
+
+Preserve execute permissions when extracting. The headless host can run without GTK. For desktop work, use a graphical session with GTK 4.10 or newer.
+
+```bash
+tar -xzf LUI-0.1.0-preview.6c-LinuxX64.tar.gz
+cd LUI-0.1.0-preview.6c-LinuxX64
+./lui doctor
+```
+
+## VS Code
+
+Choose **Extensions → Install from VSIX…** and select `Editor/LUI.vsix` from this installation. In the command palette, run **LUI: Choose SDK** and select the folder containing `SdkManifest.json`. Reinstall the bundled extension when upgrading to 6c to get its diagnostic improvements.
+
+Next, [build a first window]({{Base}}/learn/first-project/) or [move an existing project]({{Base}}/guides/workflow/).

@@ -1,0 +1,37 @@
+# Style a window
+
+Start with the window policy and give controls a role. This keeps a primary action readable when the user changes their system theme.
+
+{{Sample:ThemeService}}
+
+[Download this theme example]({{Base}}/api/services/themeservice/#example). On a supported host, switch between light and dark mode and look for the change in accent. Hosts without appearance profiles keep the default button.
+
+## Choose a profile
+
+| `Window.AppearanceProfile` | Behavior |
+| --- | --- |
+| `Legacy` | Default for existing applications. Start here when checking for regressions. |
+| `Native` | Let toolkit defaults supply control properties you leave unset. |
+| `Portable` | Use the LUI palette and control theme. Native font metrics and control behavior can still differ. |
+
+`ColorMode` accepts `System`, `Light` and `Dark`. System high contrast takes precedence. `Density` accepts `Comfortable` or `Compact`. It changes theme padding while leaving authored sizes, positions and `UIPadding` intact.
+
+## Use semantic roles
+
+- Set `TypographyRole` to `Display`, `Title`, `Subtitle`, `Body`, `Caption` or `Code`. Explicit font choices override the role. A missing value can inherit from an ancestor.
+- Pair `BackgroundRole = "Accent"` with `TextRole = "TextOnAccent"`. The same pattern works for Success, Warning and Danger. Use `BorderSubtle` for a quiet outline.
+- A `TextButton` can use `Standard`, `Primary`, `Secondary`, `Destructive`, `Ghost` or `Outline`. Disabled, hover, focus and press states are handled separately. Other controls accept `Standard`.
+
+## Fix a control that ignores the theme
+
+A literal color replaces its corresponding role. A role replaces the literal. Explicit colors can override a theme's disabled colors, so test disabled controls as well. In the preceding example you can restore defaults like this.
+
+```luau
+Apply:ResetStyle("TextColor3")
+Apply:ResetStyle("CornerRadius")
+app:GetService("ThemeService"):SetWindowTheme(Window, nil)
+```
+
+Resetting a color also removes its role. Passing nil to `SetWindowTheme` clears just this window's palette overrides. `GetWindowTheme` returns a copied, immutable snapshot of those overrides. Check keyboard focus and high contrast before relying on a custom palette.
+
+[GuiObject style properties]({{Base}}/api/classes/guiobject/) · [All roles and precedence]({{Source}}docs/APPEARANCE.md)

@@ -1,0 +1,35 @@
+# Small working projects
+
+Each ZIP includes the entry file, manifest, SDK pin and any required assets. Choose the edition you installed, extract to a new directory and use **LUI: Check Types** followed by **LUI: Run App**. For the HTTP project use a host with network access.
+
+## A bundled image or icon
+
+The project declares `Pixel.png` as an asset. The dark square is a one-pixel image displayed at a larger size. A production icon needs enough source pixels for the target scale. See [runtime images]({{Base}}/guides/files/#create-a-runtime-image) for content loaded later.
+
+{{Download:Recipe-Images}}
+
+{{Code:Recipe-Images}}
+
+## A custom right-click menu
+
+Right-click the surface or use **Open menu**. Press Escape to dismiss it. The alternative button lets someone who cannot right-click reach the same actions.
+
+{{Download:Recipe-RightClick}}
+
+{{Code:Recipe-RightClick}}
+
+## Wall clock and elapsed time
+
+Wait a moment, then select **Update**. Compare the UTC timestamp with the elapsed milliseconds from PerformanceService. Use elapsed time for durations that should remain independent of wall clock adjustments.
+
+{{Download:Recipe-Time}}
+
+{{Code:Recipe-Time}}
+
+## A local HTTP client and server
+
+The example requests an available loopback port. Press **Send request** to see **Hello from your local server**. Closing the window stops the server. The ZIP includes both network capabilities and a loopback policy.
+
+{{Download:Recipe-Http}}
+
+{{Code:Recipe-Http}}

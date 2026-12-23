@@ -1,0 +1,51 @@
+---
+import { Code } from 'astro:components';
+import { Checkpoints } from '../../scripts/Tutorials.mjs';
+import Catalog from '../../Releases.json';
+const Base = '/LUI/docs/sdk-' + Catalog.Current;
+const Project = Checkpoints().find(Item => Item.Name === 'First-03-Event')!;
+const Source = Project.Files['Main.luau'].trimEnd();
+const Version = Catalog.Versions.find(Entry => Entry.Version === Catalog.Current)!;
+---
+<section class="LuiIntro">
+  <div class="LuiPitch">
+    <a class="LuiWhatsNew" href={Base + '/release/'}>
+      <span>{Version.Label}</span> What’s new in the SDK <span aria-hidden="true">→</span>
+    </a>
+    <h1 id="_top" data-page-title>Build desktop apps <span>in Luau.</span></h1>
+    <p>Create a window, connect a button and run it on Windows or Linux. Use the same SDK to build command-line tools and network services.</p>
+    <div class="LuiActions">
+      <a href={Base + '/learn/first-project/'}>Build your first app <span aria-hidden="true">→</span></a>
+      <a href={Base + '/guides/install/'}>Get the SDK</a>
+    </div>
+  </div>
+  <div class="LuiExample">
+    <div class="LuiFile">
+      <span>Src/Main.luau</span>
+      <button type="button" data-copy-hello>Copy code</button>
+    </div>
+    <Code code={Source} lang="lua" theme="github-dark" wrap={true} />
+    <div class="LuiExampleResult">
+      <span>Button preview</span>
+      <button type="button" data-hello-demo aria-live="polite">Say hello</button>
+    </div>
+  </div>
+</section>
+<script>
+  const Copy = document.querySelector<HTMLButtonElement>('[data-copy-hello]');
+  Copy?.addEventListener('click', async () => {
+    const Text = document.querySelector('.LuiExample pre')?.textContent;
+    if (!Text) return;
+    try {
+      await navigator.clipboard.writeText(Text);
+      Copy.textContent = 'Copied';
+    } catch {
+      Copy.textContent = 'Select code to copy';
+    }
+    setTimeout(() => { Copy.textContent = 'Copy code'; }, 2200);
+  });
+  const Button = document.querySelector<HTMLButtonElement>('[data-hello-demo]');
+  Button?.addEventListener('click', () => {
+    Button.textContent = 'Hello, world!';
+  });
+</script>

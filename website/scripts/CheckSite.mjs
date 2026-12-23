@@ -46,3 +46,42 @@ if (!Files.some(Name => /[/\\]pagefind[/\\]pagefind\.js$/.test(Name))) Failures.
 if (!Documents.has('404.html')) Failures.push('404 page missing');
 if (Failures.length) throw new Error('[LUI:Docs] Built-site validation failed:\n' + [...new Set(Failures)].slice(0,30).join('\n'));
 console.log('[LUI:Docs] Verified ' + HtmlFiles.length + ' HTML pages, ' + Links + ' local links/assets and the search index.');
+
+// Internal links can be valid while navigation, a version switch or a ZIP is stale.
+const { Base, Downloads, Editions, Inventory, Release, Version } = await import('./Current.mjs');
+const { Hash, MakeZip } = await import('./Reference.mjs');
+const { Tutorials, FilesFor } = await import('./Current.mjs');
+const PathBase = Base.slice('/LUI/'.length);
+const Home = Documents.get('index.html').Text;
+if (!Home.includes('SDK:' + Version) || !Home.includes(Base + '/release/')) {
+  throw new Error('[LUI:Docs] Home page points at the wrong SDK');
+}
+let Latest = 0;
+for (const [Relative, Document] of Documents) {
+  if (Relative.startsWith(PathBase + '/')) {
+    Latest++;
+    if (!Document.Text.includes('SDK:' + Version)) throw new Error('[LUI:Docs] Missing SDK search tag in ' + Relative);
+  }
+  if (/^(?:docs\/sdk-|candidate\/|next\/)/.test(Relative) && !Relative.startsWith(PathBase + '/') &&
+      !Document.Text.includes('LuiArchive')) throw new Error('[LUI:Docs] Missing archive notice in ' + Relative);
+  for (const [, Href] of Document.Text.matchAll(/<option[^>]*\bvalue="(\/LUI\/[^"]+)"/g)) {
+    if (!ExistingFiles.has(Href.slice(5) + 'index.html')) throw new Error('[LUI:Docs] Invalid SDK option ' + Href);
+  }
+}
+for (const Name of Object.keys(Inventory.Libraries)) {
+  if (!Documents.has(PathBase + '/libraries/' + Name.toLowerCase() + '/index.html')) throw new Error('[LUI:Docs] Missing library ' + Name);
+}
+for (const Edition of Editions) {
+  const Folder = Path.join(Root, 'downloads', Version, Edition);
+  const Examples = await ReadDirectory(Folder);
+  if (Examples.length !== 111) throw new Error('[LUI:Docs] Incomplete project downloads ' + Edition);
+  for (const Name of Examples) {
+    if (Hash(await ReadFile(Path.join(Folder, Name))) !== Hash(await ReadFile(Path.join(Downloads, Edition, Name))))
+      throw new Error('[LUI:Docs] Published ZIP changed ' + Name);
+  }
+  for (const Project of Tutorials) {
+    if (Hash(await ReadFile(Path.join(Folder, Project.Name + '.zip'))) !== Hash(MakeZip(FilesFor(Project, Edition))))
+      throw new Error('[LUI:Docs] Tutorial ZIP drift ' + Project.Name);
+  }
+}
+console.log('[LUI:Docs] Verified ' + Latest + ' current pages, archive notices, version selectors and all download editions for ' + Release.Tag + '.');

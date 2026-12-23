@@ -17,32 +17,172 @@
   --sl-color-gray-6: #f5f6fa;
   --sl-color-black: #fff;
 }
-.LuiHeader { width: 100%; }
+
+:root {
+  --sl-nav-height: 4.4rem;
+  --lui-ink: #adb9ff;
+  --lui-primary: #414bc8;
+  --lui-line: var(--sl-color-hairline);
+}
+:root[data-theme='light'] { --lui-ink: #3d46ba; }
+
 header.header { height: auto; }
-.LuiHeader .header { height: auto; }
-.LuiTopNav { display: flex; flex-wrap: wrap; gap: 1.6rem; padding-block-start: .7rem; font-size: .82rem; }
-.LuiTopNav a { color: var(--sl-color-gray-2); text-decoration: none; font-weight: 500; }
-.LuiTopNav a:hover { color: var(--sl-color-text-accent); text-decoration: underline; }
-.LuiVersion { display: inline-flex; align-items: center; gap: .4rem; margin-inline-start: auto; }
-.LuiVersion select { font: inherit; color: var(--sl-color-text); background: var(--sl-color-black); border: 1px solid var(--sl-color-gray-4); border-radius: .3rem; max-width: 10rem; padding: .2rem; }
-:root { --sl-nav-height: 6.8rem; }
-.hero { padding-block: 2.5rem; }
-.hero h1 { letter-spacing: -.045em; font-size: clamp(2rem, 4vw, 3rem); }
-.hero > .hero-html { width: 100%; max-width: 30rem; }
-.LuiHeroCode { width: 100%; border: 1px solid var(--sl-color-hairline); border-radius: .6rem; overflow: hidden; background: var(--sl-color-gray-6); }
-.LuiHeroCode > div { padding: .7rem 1rem; border-block-end: 1px solid var(--sl-color-hairline); font-size: .7rem; color: var(--sl-color-gray-2); }
-.LuiHeroCode span { float: right; }
-.LuiHeroCode pre { padding: 1rem; margin: 0; font-size: .72rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.LuiHeader {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto auto minmax(9rem, 1fr) auto auto;
+  gap: clamp(.6rem, 2.2vw, 2rem);
+  align-items: center;
+}
+.LuiHeader .header { display: contents; }
+.LuiHeader .title-wrapper { grid-area: 1 / 1; }
+.LuiHeader .title-wrapper a { font-weight: 750; color: var(--sl-color-white); letter-spacing: -.055em; }
+.LuiHeader .title-wrapper a::before {
+  content: "";
+  width: 1.45rem;
+  height: 1.45rem;
+  margin-inline-end: .1rem;
+  display: inline-block;
+  background: var(--lui-ink);
+  clip-path: polygon(0 0, 40% 0, 40% 60%, 100% 60%, 100% 100%, 0 100%);
+}
+.LuiHeader .header > :has(> lui-doc-search) { grid-area: 1 / 3; width: min(100%, 21rem); justify-self: center; }
+.LuiHeader .right-group { grid-area: 1 / 5; }
+.LuiTopNav {
+  grid-area: 1 / 2;
+  display: flex;
+  gap: clamp(.6rem, 1.6vw, 1.6rem);
+  align-items: center;
+  font-size: .875rem;
+  font-weight: 550;
+}
+.LuiTopNav a { text-decoration: none; color: var(--sl-color-gray-2); }
+.LuiTopNav a:hover { color: var(--lui-ink); }
+.LuiVersion { grid-area: 1 / 4; line-height: 1.4; }
+.LuiVersion select {
+  width: 8.55rem;
+  cursor: pointer;
+  color: var(--sl-color-white);
+  background: var(--sl-color-bg);
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: .45rem;
+  padding: .48rem .42rem;
+  font: 550 .825rem var(--sl-font);
+}
+.LuiArchive {
+  font-size: .95rem;
+  padding: .8rem 1rem;
+  border-inline-start: .22rem solid var(--lui-ink);
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+  display: flex;
+  gap: .2rem .65rem;
+  flex-wrap: wrap;
+}
+.LuiArchive a { color: inherit; }
+
+/* The home page has the same maximum width and color tokens as the guides. */
+.LuiIntro {
+  display: grid;
+  grid-template-columns: 1fr 1.06fr;
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 5rem);
+  padding-block: clamp(1.5rem, 4vw, 4rem) clamp(2.25rem, 5.5vw, 5.25rem);
+}
+.LuiPitch { min-width: 0; }
+.LuiWhatsNew {
+  color: var(--lui-ink);
+  display: inline-flex;
+  gap: .55rem;
+  font-size: .88rem;
+  align-items: center;
+  font-weight: 550;
+  text-decoration: none;
+}
+.LuiWhatsNew span:first-child {
+  font-size: .79rem;
+  font-weight: 650;
+  padding: .16rem .55rem;
+  border-radius: .32rem;
+  background: var(--sl-color-accent-low);
+}
+.LuiPitch h1 {
+  color: var(--sl-color-white);
+  font-weight: 700;
+  font-size: clamp(2.85rem, 5.5vw, 4.9rem);
+  line-height: 1.04;
+  letter-spacing: -.057em;
+  margin-block: 1.35rem;
+  max-width: 11ch;
+}
+.LuiPitch h1 span { color: var(--lui-ink); white-space: nowrap; }
+.LuiPitch p { font-size: clamp(1.045rem, 1.4vw, 1.175rem); line-height: 1.6; max-width: 39ch; }
+.LuiActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+  margin-top: 1.8rem;
+}
+.LuiActions a {
+  text-decoration: none;
+  font-size: .95rem;
+  line-height: 1.4;
+  font-weight: 600;
+  padding: .81rem 1.2rem;
+  color: var(--sl-color-white);
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: .5rem;
+}
+.LuiActions a:first-child { background: var(--lui-primary); border-color: var(--lui-primary); color: white; }
+.LuiActions a:first-child span { margin-inline-start: .4rem; }
+.LuiActions a:hover { border-color: var(--lui-ink); }
+.LuiActions a:first-child:hover, .LuiExampleResult button:hover { background: #3038aa; }
+.LuiExample {
+  border-radius: .85rem;
+  min-width: 0;
+  background: #24292e;
+  overflow: hidden;
+  border: 1px solid var(--lui-line);
+  box-shadow: 0 1.5rem 3rem -.95rem rgba(27, 39, 83, .21);
+}
+.LuiFile, .LuiExampleResult { display: flex; align-items: center; justify-content: space-between; padding: .6rem 1rem; }
+.LuiFile {
+  color: #dce4f6;
+  font: .82rem var(--sl-font-mono);
+  border-block-end: 1px solid #ffffff21;
+}
+.LuiExample button { cursor: pointer; border-radius: .35rem; font: 550 .82rem var(--sl-font); }
+.LuiFile button { color: inherit; background: transparent; border: 1px solid #ffffff3d; padding: .33rem .6rem; }
+.LuiFile button:hover { background: #ffffff1f; }
+.LuiExample pre { margin: 0; padding: 1.2rem; font-size: clamp(.76rem, 1.05vw, .872rem); line-height: 1.62; tab-size: 4; }
+.LuiExampleResult { background: var(--sl-color-gray-6); font-size: .85rem; color: var(--sl-color-gray-2); padding-block: .85rem; }
+.LuiExampleResult button { padding: .52rem .95rem; min-width: 8rem; background: var(--lui-primary); color: white; border: none; }
+.LuiPathways, .LuiResources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1rem, 3vw, 3.25rem);
+}
+.LuiPathways { border-block: 1px solid var(--lui-line); padding-block: 2rem; }
+.sl-markdown-content :is(.LuiPathways, .LuiResources) :is(h2, p, a, section) { margin-top: 0; }
+.LuiPathways h2 { font-size: 1.25rem; font-weight: 650; }
+.LuiPathways p { font-size: .97rem; line-height: 1.58; color: var(--sl-color-gray-2); padding: .65rem 0; }
+.LuiPathways section { display: flex; flex-direction: column; }
+.LuiPathways a { font-size: .94rem; padding-block: .15rem; }
+.LuiPathways a, .LuiResources a { text-decoration: none; }
+.LuiPathways a:hover, .LuiResources a:hover strong, .LuiWhatsNew:hover { text-decoration: underline; }
+.LuiResources { padding-block: 1rem; }
+.LuiResources strong { display: block; color: var(--lui-ink); font-size: 1.05rem; }
+.sl-markdown-content .LuiResources a { color: var(--sl-color-gray-2); font-size: .94rem; }
+.LuiResources strong::after { content: " ↗"; font-size: .9em; }
 .sl-markdown-content h2 { letter-spacing: -.025em; }
+.sl-markdown-content :is(p, li, summary, h1, h2, h3, code) { overflow-wrap: anywhere; }
+.sl-markdown-content .expressive-code code { overflow-wrap: normal; }
+main h1 { letter-spacing: -.035em; overflow-wrap: anywhere; }
+.sl-markdown-content :is(code, kbd) { font-variant-ligatures: none; }
+
 .LuiRelease { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--sl-color-gray-2); font-size: .8rem; border-block-end: 1px solid var(--sl-color-hairline); padding-block-end: .9rem; margin-block-end: 1.6rem; }
 .LuiRelease a { color: var(--sl-color-text-accent); }
-.LuiLearnGrid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: 1.2rem; margin-block: 2rem; }
-.LuiLearnCard { display: block; border: 1px solid var(--sl-color-hairline); border-radius: .6rem; padding: 1.5rem; color: var(--sl-color-text); text-decoration: none; }
-.LuiLearnCard:hover { border-color: var(--sl-color-text-accent); }
-.LuiLearnCard strong { font-size: 1.15rem; }
-.LuiLearnCard p { color: var(--sl-color-gray-2); font-size: .95rem; }
-.LuiLearnCard span { color: var(--sl-color-text-accent); font-size: .85rem; }
-.LuiMeta { font-size: .85rem; color: var(--sl-color-gray-2); }
 .LuiFooter { display: flex; gap: .8rem 1.3rem; flex-wrap: wrap; border-block-start: 1px solid var(--sl-color-hairline); padding-block: 1.5rem; margin-block-start: 2rem; font-size: .75rem; color: var(--sl-color-gray-2); }
 .LuiFooter a { color: var(--sl-color-gray-2); }
 .sl-markdown-content pre { font-size: .82rem; }
@@ -50,9 +190,29 @@ header.header { height: auto; }
 .sl-markdown-content :is(td,th) { min-width: 5rem; }
 .sl-markdown-content td code { white-space: normal; overflow-wrap: anywhere; }
 .LuiMember { scroll-margin-top: 8rem; }
+@media (max-width: 66rem) {
+  .LuiHeader .LuiGetSdk { display: none; }
+  .LuiHeader lui-doc-search kbd { display: none; }
+  .LuiPitch h1 { font-size: clamp(2.9rem, 5.8vw, 4.3rem); }
+  .LuiActions a { padding: .72rem .85rem; }
+}
 @media (max-width: 49.99rem) {
-  .LuiTopNav { padding-block-start: .45rem; column-gap: .7rem; row-gap: .4rem; width: calc(100% + 3rem); align-items: center; }
-  .LuiTopNav a { display: inline-flex; align-items: center; min-height: 2rem; }
-  :root { --sl-nav-height: 8rem; }
+  :root { --sl-nav-height: 6.75rem; }
+  .LuiHeader { grid-template-columns: auto 1fr auto; gap: .45rem .85rem; }
+  .LuiHeader .header > :has(> lui-doc-search) { grid-area: 1 / 2 / 2 / 4; justify-self: end; width: min(100%, 14rem); }
+  .LuiTopNav { grid-area: 2 / 1 / 3 / 3; gap: .85rem; font-size: .85rem; }
+  .LuiTopNav a { display: inline-flex; min-height: 2rem; align-items: center; }
+  .LuiVersion { grid-area: 2 / 3; }
+  .LuiVersion select { width: 7.25rem; font-size: .8rem; }
+  .LuiIntro { grid-template-columns: 1fr; }
+  .LuiPitch h1 { max-width: 15ch; font-size: clamp(2.6rem, 8.9vw, 4.35rem); }
+  .LuiIntro p { max-width: 53ch; }
+  .LuiPathways, .LuiResources { grid-template-columns: 1fr; gap: 1.5rem; }
+  .LuiPathways a { padding-block: .27rem; }
+}
+@media (max-width: 23rem) {
+  .LuiTopNav { gap: .5rem; font-size: .78rem; }
+  .LuiVersion select { width: 6.55rem; font-size: .765rem; padding-inline: .1rem; }
+  .LuiActions a { font-size: .865rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0s !important; transition-duration: 0s !important; } }

@@ -1,49 +1,43 @@
 # LUI documentation website
 
-Public tutorials and API reference for the released Windows SDK. The site is
-static Astro/Starlight output, served by GitHub Pages under `/LUI/`.
+The public site uses Astro, Starlight and Pagefind under `/LUI/`. The [Documentation workflow](../.github/workflows/docs-pages.yml) runs the tests and checks every built page before deploying main to GitHub Pages. Pull requests build without deploying.
 
-Use the Node version in the repository's `.node-version`. From this directory:
+## Build and verify
+
+Use the Node version in [the version file](../.node-version). From the website folder on the build worker, run
 
 ```text
-npm ci --ignore-scripts
+npm ci --ignore-scripts --no-audit --no-fund
 npm test
 npm run build
 npm run preview
 ```
 
-`Release.json` identifies the documented public source and SDK. Generation
-checks reflection and generated-definition hashes before writing any pages.
-`Content/` contains authored tutorial/guide templates; `scripts/Editorial.mjs`
-contains descriptions and behavior notes keyed to actual public symbols.
-Structural reference data comes from the repository's `types/schema.json` and
-`types/LUI.d.luau`; constructor and helper declarations are included as well.
-Generated pages, search data, downloads, dependencies and output are ignored.
+Use the production preview for search testing. Open `/LUI/`, search for `WebSocketService`, then switch to Preview 2. Check a narrow viewport, keyboard navigation and both color schemes. The build checks local links, fragments, version options, archive notices, filters and project ZIPs. Generated pages, dependencies, search data and builds stay out of Git.
 
-`scripts/Build.mjs` runs the frozen base generator, then an explicit editorial
-revision from `Documentation*.mjs` and `Content/Review/`. These inputs are hashed
-in each release entry too. They add member explanations, complete app examples,
-audience guidance and current library setup while validating the same SDK schema
-and preserving existing tutorial/recipe ZIP bytes. Qualification projects are
-written to `../build/DocsReference` and library entry files to `../build/DocsLibraries`.
-Do not edit generated pages. Example source and displayed source must stay the
-same; SDK checks validate the generated projects before publication.
+## Edit the current release
 
-Tutorial snippets and downloadable chapter projects come from the same source
-in `scripts/Tutorials.mjs`. Generation writes complete projects to
-`../build/DocsTutorials` for checking with the real pinned SDK. The site build
-verifies local links, anchors, assets, base paths and the search index. Reference
-tests reject source drift, unknown documentation keys and invalid inheritance.
+- [Releases.json](Releases.json) selects the public version and archived routes. [BuildSite.mjs](scripts/BuildSite.mjs) runs the archive and current generators in sequence.
+- [Content/Preview6](Content/Preview6/) contains the guides. [CurrentGuides.mjs](scripts/CurrentGuides.mjs) maps each guide to its URL. Template tokens insert the same code, manifest and SDK pin that the user downloads.
+- [Preview6Content.mjs](scripts/Preview6Content.mjs) supplies API additions. [CurrentReference.mjs](scripts/CurrentReference.mjs) joins them with the pinned schema and declarations. [CatalogNotes.mjs](scripts/CatalogNotes.mjs) explains each example, library and desktop service. Update these entries when a public surface changes.
+- [Released/Preview6c](Released/Preview6c/) holds the SDK input snapshot. [Release.json](Released/Preview6c/Release.json) records the source commit, release assets and per-edition manifest hashes. The type file comes from the released SDK. The matching schema comes from the release source. [Current.mjs](scripts/Current.mjs) checks hashes, coverage and references.
 
-The public repository's Documentation workflow builds and validates the site,
-then deploys main to GitHub Pages. Pull requests build without deployment.
-Existing version paths must be retained when new SDK documentation is introduced;
-do not point an existing version at a different API contract. `Releases.json`
-builds preview.1 and preview.2 together and freezes their metadata, shared
-reference/tutorial inputs and authored template hashes. Shared input drift fails
-the build rather than rewriting old pages. Preserve old bytes at an archived
-input path before evolving a shared source for a later release. The header links
-both SDK versions, and tutorial projects retain their version-specific pins.
+To reproduce the catalog, verify the Portable archive against the tagged release, extract it and run the following with the absolute path to the folder containing SdkManifest.json.
 
-Suggestions and bug reports are welcome. Code contributions are paused while
-the project changes quickly; see the repository's contribution guide.
+```text
+node scripts/CaptureSdk.mjs <absolute-extracted-Portable-SDK-directory>
+```
+
+The capture validates the pinned manifest and checks each input before extracting module signatures, type declarations, example requirements and desktop sidecars. It preserves vendor bytes and the license for the Workers tutorial. Compare the printed SHA-256 and the Git diff with the reviewed snapshot. The normal build neither needs an SDK installation nor consults the network for this information.
+
+## Qualify the examples
+
+The current generator writes the Portable projects to `../build/DocsReference/0.1.0-preview.6c/`. ZIPs under `public/downloads/0.1.0-preview.6c/<Edition>/` contain an individual pin for Portable, Shared, Direct2D or Linux. Extract each ZIP separately and run the matching SDK's `lui check lui.json` before publication. Run representative examples on a suitable host. A passing type check alone gives no assurance about window-manager or display behavior.
+
+## Preserve old links
+
+[ArchivedReleases.json](ArchivedReleases.json) freezes the Preview 1 and 2 generator, original source inputs and tutorial hashes. Its internal Current field identifies the last archived release. Do not update it to change public navigation. [Released/Candidate/Sources.json](Released/Candidate/Sources.json) records the commit and file hashes for the historical Preview 3 and FFI candidate pages. Their source is separate from the current libraries. The legacy `/next/` URLs still show their original Preview 2 content.
+
+For a new release, keep the prior inputs, routes, project pins and download bytes available. Record new artifacts under a new snapshot directory and add a new generation pass before changing the default. Never point an old SDK path at a different contract.
+
+Suggestions and bug reports are welcome. See [the contribution guide](../CONTRIBUTING.md).
