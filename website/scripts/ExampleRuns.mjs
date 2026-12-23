@@ -21,7 +21,7 @@ export const Runs = {
   workbench: [Window],
   'dock-editor': [Window],
   'dock-workspace': [Window],
-  'desktop-dock': [NativeWindow, 'Use WinUI or an X11 session with a compatible window manager. Review the ' + Link('window access walkthrough', 'desktop/') + ' before granting access.'],
+  'desktop-dock': [NativeWindow, 'In the SDK copy, add `Dock.Visible = true` after the final `Sync()` in `Src/Main.luau`. Use WinUI or an X11 session with a compatible window manager. For a corrected download, see the ' + Link('window access walkthrough', 'desktop/') + ' before granting access.'],
   'message-viewer': [Window],
   'timestamp-viewer': [Window],
   'parallel-viewer': [Window],
@@ -47,22 +47,29 @@ export const Runs = {
   'parallel-data': [Stream, 'The two workers return a combined checksum of `445312041`.'],
   'context-report': [Stream + ' --context true', 'No environment keys are needed to print the platform.'],
   'source-inspect': [Tool, Checker + ' Pipe up to 4,096 bytes of Luau source into the process.'],
-  'tool-check': [Tool + ' -- --help', Checker + ' The example passes `--help` to the selected checker and forwards its exit status.'],
+  'tool-check': [Stream + ' --tool "$Checker" --tool-cwd "$PWD" -- "$Definitions" --project "$PWD/lui.json" --diagnostics development', 'Use the SDK’s absolute paths for `$Checker` (`Tools/LuiTypeCheck.exe` on Windows or `Tools/LuiTypeCheck` on Linux) and `$Definitions` (`Tools/LUI.d.luau`). Run this from the example folder. Expect a JSON report with an empty diagnostics array.'],
   'tool-pipeline': [Git, Repository],
   'tool-session': [Git, Repository + ' Supply a revision such as `HEAD` on an input line. End standard input to close the process.'],
   'ffi-platform': [Trusted, Native],
-  'ffi-callback': [Trusted, Native],
+  'ffi-callback': ['headless --output ../CallbackDemo', Native + ' Build a standalone copy first. Choose a fresh output folder. The launcher should report `notifications=3 sum=42 handler-errors=1 live=0`.'],
   'ffi-sqlite': [Trusted, Native],
-  'ffi-workbench': [NativeWindow, Native],
+  'ffi-workbench': ['project --output ../WorkbenchDemo', Native + ' Build to a fresh folder so the app can find its packaged native library. The second command launches that copy.'],
   'ffi-isolated': [Stream + ' --tool "$Broker" --tool-cwd "$Scratch"', Scratch + ' Set `$Broker` to the absolute path of `Tools/LuiFfiBroker.exe` on Windows or `Tools/LuiFfiBroker` on Linux. Expect `isolated=42`.'],
 };
 
 export function RunExample(Name) {
   const [Mode, Instructions] = Runs[Name];
-  const Command = ' run ./lui.json --mode ' + Mode;
+  const Callback = Name === 'ffi-callback';
+  const Workbench = Name === 'ffi-workbench';
+  const Standalone = Callback || Workbench;
+  const Command = (Standalone ? ' build' : ' run') + ' ./lui.json --mode ' + Mode;
+  const Windows = '& $Lui' + Command + (Callback ? '\n& ../CallbackDemo/Start-LUI.exe --stdio --trusted-ffi' : '') +
+    (Workbench ? '\n& ../WorkbenchDemo/Lui.WinUI.exe --project ../WorkbenchDemo/Application/lui.json --allow-native' : '');
+  const Linux = '"$Lui"' + Command + (Callback ? '\n../CallbackDemo/Start-LUI.sh --stdio --trusted-ffi' : '') +
+    (Workbench ? '\n../WorkbenchDemo/bin/lui-gtk --project ../WorkbenchDemo/Application/lui.json --allow-native' : '');
   const Host = Mode.startsWith('headless') ? 'command line' : 'desktop';
   return '\n<details>\n<summary>Run ' + Name + ' · ' + Host + '</summary>\n\n' +
     (Instructions ? Instructions + '\n\n' : '') +
-    '**PowerShell**\n' + Fence('& $Lui' + Command, 'powershell') +
-    '\n**Linux**\n' + Fence('"$Lui"' + Command, 'bash') + '\n</details>\n';
+    '**PowerShell**\n' + Fence(Windows, 'powershell') +
+    '\n**Linux**\n' + Fence(Linux, 'bash') + '\n</details>\n';
 }

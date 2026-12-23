@@ -6,27 +6,41 @@ The bundled `desktop-dock` project groups the editor, terminal and browser windo
 
 Use an interactive Windows session with WinUI, or GTK on an X11 desktop with XCB and an EWMH window manager. A native Wayland session reports external window management as unsupported.
 
-From the **SDK folder**, make a project copy before editing. Review `DesktopWindows.json` and `Src/Main.luau` in the copy. These calls can read information about other windows and submit actions to the desktop.
+{{Download:Desktop-Dock}}
+
+**Preview 6c needs one extra line.** The `Examples/desktop-dock` copy in the SDK creates a hidden window and never shows it. The download above adds the line and widens the initial window from 760 to 960 logical units so the action labels fit on GTK. It uses the SDK's original host declaration, modules and lock.
+
+To make the same fix yourself, copy the whole `Examples/desktop-dock` folder outside the SDK. In `Src/Main.luau`, find the final `Sync()` and add the visibility assignment immediately below it. The file should end with these two lines.
+
+```luau
+Sync()
+Dock.Visible = true
+```
+
+For either copy, review `DesktopWindows.json` and `Src/Main.luau` before granting access. These calls can read information about other windows and submit actions to the desktop. Set the [CLI path]({{Base}}/learn/first-project/#create-a-project) for your SDK, then open the folder containing the dock's `lui.json` in the same terminal.
 
 ```powershell
-$Lui = (Resolve-Path .\lui.cmd).Path
-Copy-Item -LiteralPath .\Examples\desktop-dock -Destination "$HOME\LuiDock" -Recurse
-Set-Location "$HOME\LuiDock"
 & $Lui check .\lui.json
 & $Lui run .\lui.json --mode project --allow-native true
 ```
 
-On Linux, from the SDK folder, use
+On Linux use
 
 ```bash
-Lui="$PWD/lui"
-cp -R Examples/desktop-dock "$HOME/LuiDock"
-cd "$HOME/LuiDock"
 "$Lui" check ./lui.json
 "$Lui" run ./lui.json --mode project --allow-native true
 ```
 
-Use a new destination folder for each copy. Omit `--allow-native true` to exercise the denied state. The project requests `HostServices`, includes the host declaration and uses `Storage` for saved group preferences. The operator decides whether to grant desktop access.
+Omit `--allow-native true` to exercise the denied state. The project requests `HostServices`, includes the host declaration and uses `Storage` for saved group preferences. The operator decides whether to grant desktop access.
+
+<details>
+<summary>The dock opened but Inbox is empty</summary>
+
+Check the status at the bottom. This capture shows the GTK app running on a virtual X11 display without an EWMH window manager. **Window inventory unsupported** means that the provider cannot enumerate applications in this session. An ordinary empty desktop with a working provider can report zero windows instead.
+
+<img class="LuiCapture" src="/LUI/preview6c/Desktop-Dock.png" width="960" height="560" alt="Desktop Dock showing the grouping controls, zero windows in Inbox and the Window inventory unsupported message." loading="lazy">
+
+</details>
 
 ## Try grouping
 

@@ -215,7 +215,7 @@ return Workers.Handler(function(Value: number)
 end)
 ` },
   Limits: 'Start with the download below. The host installs WorkerService only for an entry module that requires Workers. This project includes Workers, Messages and Json plus the matching module lock from parallel-viewer.',
-  Outcome: 'In headless mode the log shows 144. The worker returns the square of 12 and the caller closes the actor after the reply.',
+  Outcome: 'With `--mode headless --diagnostics development` the log shows 144. The worker returns the square of 12 and the caller closes the actor after the reply.',
 };
 const Token = {
   Code: `local Http = app:GetService("HttpService")

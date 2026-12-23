@@ -7,71 +7,166 @@ const Version = ActiveVersion(Astro.url.pathname);
   <dialog aria-labelledby="LuiSearchTitle">
     <div class="LuiSearchHeading"><h2 id="LuiSearchTitle">Search documentation</h2><button type="button" data-close>Close</button></div>
     <label for="LuiSearchQuery">Find a control, member or task</label>
-    <input id="LuiSearchQuery" type="search" placeholder="e.g. Direct2D, ImageLabel, WebSockets" autocomplete="off" />
+    <input id="LuiSearchQuery" type="search" aria-controls="LuiResults" enterkeyhint="search" placeholder="e.g. Direct2D, ImageLabel, WebSockets" autocomplete="off" />
     <label for="LuiSearchVersion">SDK version</label>
     <select id="LuiSearchVersion">
       {Versions.map(Entry => <option value={Entry.Version} selected={Version === Entry.Version}>{Entry.Label}</option>)}
       <option value="all">All SDK versions</option>
     </select>
     <p role="status" aria-live="polite" data-status>Enter at least two characters.</p>
-    <ol data-results aria-label="Search results"></ol>
+    <ol id="LuiResults" data-results aria-label="Search results"></ol>
   </dialog>
 </lui-doc-search>
 <script>
-  import { ActiveVersion } from '../Versions';
+  import { ActiveVersion, Versions } from '../Versions';
+
+  type Match = { title: string; url: string; excerpt?: string };
+  type Page = { meta: { title?: string }; url: string; excerpt?: string; sub_results?: Match[] };
+  type Index = { search: (Term: string, Options: { filters?: { SDK: string } }) =>
+    Promise<{ results: { data: () => Promise<Page> }[] }> };
+
   class LuiDocSearch extends HTMLElement {
     connectedCallback() {
-      const Dialog=this.querySelector('dialog')!;
-      const Open=this.querySelector<HTMLButtonElement>('[data-open]')!;
-      const Close=this.querySelector<HTMLButtonElement>('[data-close]')!;
-      const Query=this.querySelector<HTMLInputElement>('input')!;
-      const Version=this.querySelector<HTMLSelectElement>('select')!;
-      const Status=this.querySelector<HTMLElement>('[data-status]')!;
-      const Results=this.querySelector<HTMLOListElement>('[data-results]')!;
-      let Engine:Promise<any>|undefined;
-      let Revision=0;let Timer:ReturnType<typeof setTimeout>|undefined;
-      const GetEngine=()=>Engine??=import(/* @vite-ignore */ import.meta.env.BASE_URL.replace(/\/?$/,'/')+'pagefind/pagefind.js').catch(Failure=>{Engine=undefined;throw Failure;});
-      const Show=()=>{Dialog.showModal();Query.focus();GetEngine().catch(()=>{});Search();};
-      Open.addEventListener('click',Show);Close.addEventListener('click',()=>Dialog.close());
-      Dialog.addEventListener('click',Event=>{
-        const Box=Dialog.getBoundingClientRect();
-        if(Event.target===Dialog&&(Event.clientX<Box.left||Event.clientX>Box.right||Event.clientY<Box.top||Event.clientY>Box.bottom))Dialog.close();
-      });
-      Results.addEventListener('click',Event=>{if(Event.target instanceof Element&&Event.target.closest('a'))Dialog.close();});
-      Dialog.addEventListener('close',()=>{Revision++;clearTimeout(Timer);Open.focus();});
-      window.addEventListener('keydown',Event=>{
-        if((Event.ctrlKey||Event.metaKey)&&Event.key.toLowerCase()==='k'){Event.preventDefault();if(Dialog.open)Dialog.close();else Show();}
-      });
-      const Search=async()=>{
-        const Current=++Revision;const Term=Query.value.trim();const Selected=Version.value;
-        if(Term.length<2){Results.replaceChildren();Status.textContent='Enter at least two characters.';return;}
-        Status.textContent='Searching…';
+      const Dialog = this.querySelector('dialog')!;
+      const Open = this.querySelector<HTMLButtonElement>('[data-open]')!;
+      const Close = this.querySelector<HTMLButtonElement>('[data-close]')!;
+      const Query = this.querySelector<HTMLInputElement>('input')!;
+      const Version = this.querySelector<HTMLSelectElement>('select')!;
+      const Status = this.querySelector<HTMLElement>('[data-status]')!;
+      const Results = this.querySelector<HTMLOListElement>('[data-results]')!;
+      let Engine: Promise<Index> | undefined;
+      let Revision = 0;
+      let Timer: ReturnType<typeof setTimeout> | undefined;
+      const GetEngine = () => Engine ??= import(/* @vite-ignore */ import.meta.env.BASE_URL.replace(/\/?$/, '/') +
+        'pagefind/pagefind.js').catch(Failure => { Engine = undefined; throw Failure; });
+
+      // Excerpts can contain markup from the index. Keep only text and match highlights.
+      const Describe = (Text: string) => {
+        const Excerpt = document.createElement('span');
+        Excerpt.className = 'LuiExcerpt';
+        const Parsed = new DOMParser().parseFromString(Text, 'text/html').body;
+        for (const Part of Parsed.childNodes) {
+          const Content = Part.textContent ?? '';
+          if (Part.nodeName === 'MARK') {
+            const Highlight = document.createElement('mark');
+            Highlight.textContent = Content;
+            Excerpt.append(Highlight);
+          } else Excerpt.append(Content);
+        }
+        return Excerpt;
+      };
+
+      const Search = async () => {
+        const Current = ++Revision;
+        const Term = Query.value.trim();
+        const Selected = Version.value;
+        Results.replaceChildren();
+        if (Term.length < 2) {
+          Status.textContent = 'Enter at least two characters.';
+          return;
+        }
+        Status.textContent = 'Searching…';
         try {
-          const Pagefind=await GetEngine();
-          const Found=await Pagefind.search(Term,Selected==='all'?{}:{filters:{SDK:Selected}});
-          const Candidates=await Promise.all(Found.results.slice(0,36).map((Result:any)=>Result.data()));
-          const Exact=(Row:any)=>Row.meta.title===Term?2:String(Row.meta.title||'').toLowerCase()===Term.toLowerCase()?1:0;
-          Candidates.sort((Left:any,Right:any)=>Exact(Right)-Exact(Left));
-          const Rows=Candidates.slice(0,12);
-          if(Current!==Revision||!Dialog.open)return;
-          const Fragment=document.createDocumentFragment();
-          for(const Row of Rows){
-            const Url=new URL(Row.url,location.origin);if(Url.origin!==location.origin||!Url.pathname.startsWith('/LUI/'))continue;
-            const Item=document.createElement('li');const Link=document.createElement('a');Link.href=Url.href;
+          const Pagefind = await GetEngine();
+          const Found = await Pagefind.search(Term, Selected === 'all' ? {} : { filters: { SDK: Selected } });
+          if (Current !== Revision || !Dialog.open) return;
+          const Candidates = await Promise.all(Found.results.slice(0, 36).map(Result => Result.data()));
+          if (Current !== Revision || !Dialog.open) return;
+          const Equals = (Text?: string) => Text?.trim().toLowerCase() === Term.toLowerCase();
+          const Ranked = Candidates.map(Row => {
+            const Title = Row.meta.title || 'Documentation';
+            const Section = !Equals(Title) && Row.sub_results?.find(Part => Equals(Part.title));
+            const Rank = Title === Term ? 4 : Equals(Title) ? 3 : Section ? 2 :
+              Title.toLowerCase().includes(Term.toLowerCase()) ? 1 : 0;
+            return { Row, Title, Section, Rank };
+          }).sort((Left, Right) => Right.Rank - Left.Rank);
+          const Fragment = document.createDocumentFragment();
+          for (const { Row, Title, Section } of Ranked.slice(0, 12)) {
+            const Url = new URL(Section ? Section.url : Row.url, location.origin);
+            if (Url.origin !== location.origin || !Url.pathname.startsWith('/LUI/')) continue;
+            const Item = document.createElement('li');
+            const Link = document.createElement('a');
+            Link.href = Url.href;
+            const Heading = document.createElement('strong');
+            Heading.textContent = Section ? Title + ' › ' + Section.title : Title;
             const Sdk = ActiveVersion(Url.pathname);
-            Link.textContent=(Row.meta.title||'Documentation')+' · '+Sdk;
-            const Excerpt=document.createElement('p');Excerpt.textContent=new DOMParser().parseFromString(Row.excerpt||'','text/html').body.textContent;
-            Item.append(Link,Excerpt);Fragment.append(Item);
+            const Label = document.createElement('small');
+            Label.textContent = Versions.find(Entry => Entry.Version === Sdk)?.Label ?? Sdk;
+            Link.append(Heading, Label, Describe((Section && Section.excerpt) || Row.excerpt || ''));
+            Item.append(Link);
+            Fragment.append(Item);
           }
           Results.replaceChildren(Fragment);
-          Status.textContent=Found.results.length?Found.results.length+' matching '+(Found.results.length===1?'page':'pages')+(Found.results.length>12?' (first 12 shown).':'.'):'No results in this SDK. Try another term or choose All SDK versions.';
-        }catch{if(Current===Revision&&Dialog.open)Status.textContent='Search could not load. Try again, or use the API overview and guides.';}
+          const Count = Found.results.length;
+          Status.textContent = Count ? Count + ' matching ' + (Count === 1 ? 'page' : 'pages') +
+            (Count > 12 ? ' (first 12 shown).' : '.') : 'No results in this SDK. Try another term or choose All SDK versions.';
+        } catch {
+          if (Current === Revision && Dialog.open) {
+            Status.textContent = 'Search could not load. Try again, or use the API overview and guides.';
+          }
+        }
       };
-      Query.addEventListener('input',()=>{Revision++;clearTimeout(Timer);Timer=setTimeout(Search,160);});
-      Version.addEventListener('change',()=>{clearTimeout(Timer);Search();});
+
+      const Show = () => {
+        Dialog.showModal();
+        Query.focus();
+        Query.select();
+        GetEngine().catch(() => {});
+        Search();
+      };
+      Open.addEventListener('click', Show);
+      Close.addEventListener('click', () => Dialog.close());
+      Dialog.addEventListener('click', Event => {
+        const Box = Dialog.getBoundingClientRect();
+        if (Event.target === Dialog && (Event.clientX < Box.left || Event.clientX > Box.right ||
+            Event.clientY < Box.top || Event.clientY > Box.bottom)) Dialog.close();
+      });
+      Dialog.addEventListener('close', () => {
+        Revision++;
+        clearTimeout(Timer);
+        Open.focus();
+      });
+      window.addEventListener('keydown', Event => {
+        if ((Event.ctrlKey || Event.metaKey) && Event.key.toLowerCase() === 'k') {
+          Event.preventDefault();
+          if (Dialog.open) Dialog.close();
+          else Show();
+        }
+      });
+      Dialog.addEventListener('keydown', Event => {
+        if (Event.isComposing || Event.altKey || Event.ctrlKey || Event.metaKey || Event.shiftKey) return;
+        if (Event.key === 'Escape' && Event.target === Query) {
+          Event.preventDefault();
+          Dialog.close();
+          return;
+        }
+        const Links = [...Results.querySelectorAll('a')];
+        if (!Links.length) return;
+        const Index = Links.indexOf(document.activeElement as HTMLAnchorElement);
+        if (Event.target === Query && Event.key === 'Enter') {
+          Event.preventDefault();
+          Links[0].click();
+        } else if (Event.key === 'ArrowDown' && (Event.target === Query || Index >= 0)) {
+          Event.preventDefault();
+          Links[Math.min(Index + 1, Links.length - 1)].focus();
+        } else if (Event.key === 'ArrowUp' && Index >= 0) {
+          Event.preventDefault();
+          (Index === 0 ? Query : Links[Index - 1]).focus();
+        }
+      });
+      Results.addEventListener('click', Event => {
+        if (Event.target instanceof Element && Event.target.closest('a')) Dialog.close();
+      });
+      Query.addEventListener('input', () => {
+        Revision++;
+        clearTimeout(Timer);
+        Results.replaceChildren();
+        Timer = setTimeout(Search, 160);
+      });
+      Version.addEventListener('change', () => { clearTimeout(Timer); Search(); });
     }
   }
-  customElements.define('lui-doc-search',LuiDocSearch);
+  customElements.define('lui-doc-search', LuiDocSearch);
 </script>
 <style>
   lui-doc-search { display: block; width: 100%; }
@@ -85,11 +180,39 @@ const Version = ActiveVersion(Astro.url.pathname);
   h2 { font-size: 1.2rem; margin: 0; }
   label { display: block; margin-block: .6rem .3rem; }
   input, select { width: 100%; color: var(--sl-color-text); background: var(--sl-color-gray-6); border: 1px solid var(--sl-color-gray-3); padding: .65rem; border-radius: .3rem; }
-  [data-status] { color: var(--sl-color-gray-2); font-size: .9rem; }
-  ol { padding-inline-start: 1.3rem; }
-  li { padding-block: .7rem; }
-  li a { color: var(--sl-color-text-accent); font-weight: 600; }
-  li p { font-size: .9rem; margin-block: .4rem 0; overflow-wrap: anywhere; }
+  [data-status] { margin-top: .75rem; color: var(--sl-color-gray-2); font-size: .9rem; }
+  ol { list-style: none; padding: 0; margin: .45rem 0 0; }
+  ol :global(li) { border-top: 1px solid var(--sl-color-hairline); }
+  ol :global(a) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .25rem .5rem;
+    padding: .8rem .6rem;
+    text-decoration: none;
+    border-radius: .35rem;
+    scroll-margin-block: .35rem;
+    overflow-wrap: anywhere;
+  }
+  ol :global(a:hover), ol :global(a:focus-visible) { background: var(--sl-color-gray-6); }
+  ol :global(a:focus-visible) { outline: 2px solid var(--lui-ink); outline-offset: -2px; }
+  ol :global(strong) { font-weight: 650; color: var(--lui-ink); line-height: 1.4; }
+  ol :global(small) { color: var(--sl-color-gray-2); font-size: .775rem; line-height: 1.35; }
+  ol :global(.LuiExcerpt) {
+    grid-column: 1 / -1;
+    color: var(--sl-color-gray-2);
+    font-size: .9rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  ol :global(mark) { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); }
+  @media(max-width: 34rem) {
+    ol :global(a) { grid-template-columns: 1fr; }
+    ol :global(.LuiExcerpt) { -webkit-line-clamp: 3; }
+  }
   :is(button,input,select,a):focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 3px; }
   @media(max-width:30rem){kbd{display:none;}dialog{padding:.8rem;width:calc(100vw - 1rem);margin:.5rem auto;max-height:calc(100dvh - 1rem);}}
 </style>

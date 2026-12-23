@@ -89,11 +89,26 @@ export async function Page(Route, Title, Description, Body) {
   await Write(Path.join(Output, File), Header + '\n' + Body.trim() + '\n');
 }
 
-export const Tutorials = [...Checkpoints(), ...Recipes()];
+function DockTutorial() {
+  const Files = { ...Inventory.DockProject.Sources };
+  const Main = Files['Main.luau'].trimEnd();
+  Assert.ok(Main.endsWith('\nSync()') && !Main.includes('Dock.Visible'));
+  Assert.ok(Main.includes('UDim2.fromOffset(760, 560)'));
+  Files['Main.luau'] = Main.replace('UDim2.fromOffset(760, 560)', 'UDim2.fromOffset(960, 560)') + '\nDock.Visible = true\n';
+  return { Name: 'Desktop-Dock', Title: 'Desktop dock with startup fix', Route: 'desktop/', DockProject: true, Files };
+}
+
+export const Tutorials = [...Checkpoints(), ...Recipes(), DockTutorial()];
 export function FilesFor(Project, Edition) {
   Assert.ok(Editions.includes(Edition));
   const Files = ProjectFiles(Project, { SdkVersion: Version, SdkManifestSha256: Release.Assets[Edition].ManifestSha256 });
   const Manifest = JSON.parse(Files.get('lui.json'));
+  if (Project.DockProject) {
+    const Starter = Inventory.DockProject;
+    Assert.deepEqual([...Starter.Project.Modules.Files].sort(), Manifest.Modules.Files);
+    Object.assign(Manifest, Starter.Project);
+    for (const [File, Source] of Object.entries(Starter.Files)) Files.set(File, Source);
+  }
   if (Project.WorkerProject) {
     const Starter = Inventory.WorkerProject;
     Assert.deepEqual([...Starter.Project.Modules.Files].sort(), Manifest.Modules.Files);
@@ -112,6 +127,7 @@ export function FilesFor(Project, Edition) {
   Files.set('README.md', '# ' + Project.Title + '\n\nLUI ' + Version + ' · ' + Edition + '\n\n' +
     'Extract the whole project. Check lui.json and open this folder with the matching SDK. ' +
     'The pin selects an SDK build. Feature support depends on the host.\n\n' +
+    (Project.DockProject ? 'This copy adds Dock.Visible = true after Sync() and widens the initial window. It stores group preferences. Review DesktopWindows.json and the Luau before granting access to other windows. See the guide for launch instructions.\n\n' : '') +
     'https://gmoddev.github.io' + Base + '/' + Location + '\n');
   return Files;
 }

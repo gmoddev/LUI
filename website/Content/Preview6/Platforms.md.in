@@ -21,6 +21,15 @@ For [external windows]({{Base}}/desktop/), handle the inventory's status and eac
 
 The [6c release]({{Release}}) includes 40 examples. The release checks exercised the extracted Windows Portable and Linux SDKs, including project checking and diagnostic behavior. Earlier [Preview 6 tests]({{Source}}docs/SDK-PREVIEW-6.md) used isolated Windows desktops and an Ubuntu virtual display. These tests cover specific hosts and workloads.
 
+We also tested the instructions and downloads on this site against Preview 6c.
+
+| Check | Observed result |
+| --- | --- |
+| Downloaded projects | All 112 projects passed `lui check` with their matching Portable, Shared WinUI, Direct2D and Linux pins. This verifies the declared sources. Some examples need capabilities outside the Direct2D host. |
+| Command-line examples | All 26 [headless examples]({{Base}}/examples/) ran on Windows Portable and Linux using local test data. The callback demo used its standalone launcher. |
+| Desktop examples | The 14 desktop examples opened and closed on a virtual Linux X11 display. These runs used the [corrected dock]({{Base}}/desktop/) and a standalone FFI workbench. The display had no EWMH window manager, so the dock showed its unsupported state. |
+| Windows input | A test copy of [Your first window]({{Base}}/learn/first-project/) echoed the button label to the window title. A simulated click changed it to **Hello, world!** under Direct2D on a private desktop. |
+
 Before shipping, exercise the app on the hardware and desktop session you support. Include high DPI, display changes, keyboard navigation, text composition with an IME, screen-reader output and denied permissions. A check that accepts a manifest cannot verify those interactions.
 
 ## Outside these downloads

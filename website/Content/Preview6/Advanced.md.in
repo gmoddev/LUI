@@ -4,6 +4,15 @@ Take the one-file project from [Your first window]({{Base}}/learn/first-project/
 
 {{Download:Advanced-06-Package}}
 
+<details>
+<summary>See the finished Home screen on Linux</summary>
+
+<img class="LuiCapture" src="/LUI/preview6c/Advanced-06-Package.png" width="760" height="560" alt="GTK window with Home and Library navigation above My project library, an action counter and Add action." loading="lazy">
+
+The navigation remains in place. Only the frame containing the counter and **Add action** changes when you switch screens.
+
+</details>
+
 ## Keep the window alive
 
 Create the top-level window once in `Src/Main.luau`. Navigation belongs to the window, so it remains visible when you replace the content frame. At each step below, download the checkpoint for your SDK edition to see the complete project.

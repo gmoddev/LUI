@@ -34,7 +34,15 @@ Start it from `Src/Main.luau`. Close the actor when the last message returns.
 
 {{Sample:WorkerService}}
 
-In the extracted example, run `& $Lui run .\lui.json --mode headless`. The log should contain `144`. In a GUI, apply the returned value on the owning thread and ignore late replies if the consuming view has closed.
+In the extracted worker project, enable development diagnostics to see the `print` output.
+
+```powershell
+& $Lui run ./lui.json --mode headless --diagnostics development
+```
+
+On Linux use `"$Lui" run ./lui.json --mode headless --diagnostics development`. Expect `[LUI:Worker]` followed by `144`. Without the diagnostics flag a successful run can show only the exit summary.
+
+In a GUI, apply the returned value on the owning thread and ignore late replies if the consuming view has closed.
 
 Workers take copied values. They do not inherit the UI or unrestricted access to the operating system. For repeated small jobs, batch inputs and consider [Workers.Pool]({{Base}}/libraries/workers/#functions). The trusted FFI worker option requires separate host policy and verified native code.
 

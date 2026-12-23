@@ -22,7 +22,7 @@ const Version = Catalog.Versions.find(Entry => Entry.Version === Catalog.Current
   <div class="LuiExample">
     <div class="LuiFile">
       <span>Src/Main.luau</span>
-      <button type="button" data-copy-hello>Copy code</button>
+      <button type="button" data-copy-hello aria-live="polite">Copy code</button>
     </div>
     <Code code={Source} lang="lua" theme="github-dark" wrap={true} />
     <div class="LuiExampleResult">
@@ -34,13 +34,21 @@ const Version = Catalog.Versions.find(Entry => Entry.Version === Catalog.Current
 <script>
   const Copy = document.querySelector<HTMLButtonElement>('[data-copy-hello]');
   Copy?.addEventListener('click', async () => {
-    const Text = document.querySelector('.LuiExample pre')?.textContent;
-    if (!Text) return;
+    const Block = document.querySelector('.LuiExample pre');
+    const Text = Block?.textContent;
+    if (!Text || !Block) return;
     try {
       await navigator.clipboard.writeText(Text);
       Copy.textContent = 'Copied';
     } catch {
-      Copy.textContent = 'Select code to copy';
+      const Selection = window.getSelection();
+      if (Selection) {
+        const Range = document.createRange();
+        Range.selectNodeContents(Block);
+        Selection.removeAllRanges();
+        Selection.addRange(Range);
+        Copy.textContent = 'Code selected';
+      } else Copy.textContent = 'Select code to copy';
     }
     setTimeout(() => { Copy.textContent = 'Copy code'; }, 2200);
   });

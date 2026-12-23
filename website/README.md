@@ -28,7 +28,7 @@ To reproduce the catalog, verify the Portable archive against the tagged release
 node scripts/CaptureSdk.mjs <absolute-extracted-Portable-SDK-directory>
 ```
 
-The capture validates the pinned manifest and checks each input before extracting module signatures, type declarations, example requirements and desktop sidecars. It preserves vendor bytes and the license for the Workers tutorial. Compare the printed SHA-256 and the Git diff with the reviewed snapshot. The normal build neither needs an SDK installation nor consults the network for this information.
+The capture validates the pinned manifest and checks each input before extracting module signatures, type declarations, example requirements and desktop sidecars. It preserves the vendor bytes, locks and license for the Workers and desktop dock tutorials. The dock source stays unchanged in the snapshot. The tutorial copy adds the missing visibility assignment and enough width for GTK action labels. Compare the printed SHA-256 and the Git diff with the reviewed snapshot. The normal build neither needs an SDK installation nor consults the network for this information.
 
 ## Qualify the examples
 

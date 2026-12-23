@@ -189,6 +189,13 @@ main h1 { letter-spacing: -.035em; overflow-wrap: anywhere; }
 .sl-markdown-content table { display: block; overflow-x: auto; font-size: .85rem; }
 .sl-markdown-content :is(td,th) { min-width: 5rem; }
 .sl-markdown-content td code { white-space: normal; overflow-wrap: anywhere; }
+.sl-markdown-content img.LuiCapture {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: .42rem;
+}
 .LuiMember { scroll-margin-top: 8rem; }
 @media (max-width: 66rem) {
   .LuiHeader .LuiGetSdk { display: none; }

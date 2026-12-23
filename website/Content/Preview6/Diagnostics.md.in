@@ -19,13 +19,15 @@ Suppose `Src/Main.luau` contains this assignment in a strict file.
 local Count: number = "3"
 ```
 
+In the JSON report, find the diagnostic for `app:Main.luau`. Its code is `TypeError` and the message is `Expected number, got string.` The JSON range starts at line 1, column 22. JSON positions count from zero, so this points to the opening quote on line 2 in the editor.
+
 The annotation asks for a number. The literal supplies a string. Use `local Count: number = 3` for a numeric constant. If the text came from a field, use `tonumber` and handle a nil result before assigning it. Check again after fixing the first error. A single incorrect type can produce several later diagnostics.
 
-## Common failures
+## Troubleshoot common failures
 
 | Symptom | Action |
 | --- | --- |
-| Manifest digest or SDK version mismatch | [Review the pin]({{Base}}/guides/workflow/). Check the edition as well as the version. |
+| `PinnedSdkMismatch` or a manifest digest mismatch | [Review the pin]({{Base}}/guides/workflow/). Check the edition as well as the version. |
 | A relative import cannot be resolved | Check the path relative to the requiring file and the entry under `Modules.Files`. Preserve case for Linux. |
 | A dependency alias cannot be found | Check `Modules.Requires` or restore packages and check `lui.resolved.json`. |
 | Circular import | Read the reported chain. Find the last require that closes the loop and move shared values into a module that imports neither side. |

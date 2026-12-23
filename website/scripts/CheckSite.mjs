@@ -76,7 +76,7 @@ for (const Name of Object.keys(Inventory.Libraries)) {
 for (const Edition of Editions) {
   const Folder = Path.join(Root, 'downloads', Version, Edition);
   const Examples = await ReadDirectory(Folder);
-  if (Examples.length !== 111) throw new Error('[LUI:Docs] Incomplete project downloads ' + Edition);
+  if (Examples.length !== 112) throw new Error('[LUI:Docs] Incomplete project downloads ' + Edition);
   for (const Name of Examples) {
     if (Hash(await ReadFile(Path.join(Folder, Name))) !== Hash(await ReadFile(Path.join(Downloads, Edition, Name))))
       throw new Error('[LUI:Docs] Published ZIP changed ' + Name);

@@ -79,6 +79,18 @@ for (const File of Paths.filter(Path => Path.startsWith(Starter + 'Vendor/') || 
   Inventory.WorkerProject.Files[File.slice(Starter.length)] = await Read(File, true);
 }
 Inventory.WorkerProject.Files['LICENSE.txt'] = await Read('LICENSE.txt');
+// The released dock omits its final visibility assignment. Preserve the original
+// source here so the tutorial can show exactly how it differs from the SDK.
+const Dock = 'Examples/desktop-dock/';
+Inventory.DockProject = { Project: JSON.parse(await Read(Dock + 'lui.json')), Sources: {}, Files: {} };
+for (const File of Inventory.DockProject.Project.Modules.Files) {
+  Inventory.DockProject.Sources[File] = await Read(Dock + 'Src/' + File);
+}
+for (const File of Paths.filter(Name => Name.startsWith(Dock + 'Vendor/') ||
+    Name === Dock + 'Modules.lock.json' || Name === Dock + 'DesktopWindows.json')) {
+  Inventory.DockProject.Files[File.slice(Dock.length)] = await Read(File, true);
+}
+Inventory.DockProject.Files['LICENSE.txt'] = await Read('LICENSE.txt');
 const Output = JSON.stringify(Inventory, null, 2) + '\n';
 await WriteFile(new URL('Inventory.json', Snapshot), Output);
 console.log('[LUI:Docs] InventorySha256', Hash(Output));

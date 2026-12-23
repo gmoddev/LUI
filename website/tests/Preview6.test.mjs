@@ -43,7 +43,7 @@ Test('every project has one entry file, declared sources, reproducible ZIPs and 
   const Projects = [...Tutorials];
   for (const Name of Parsed.Exports.keys()) Projects.push(SampleProject('Type-' + Name, SampleFor(Name, Inventory), Paths.get(Name)));
   for (const Name of Parsed.Globals.keys()) Projects.push(SampleProject('Global-' + Name, GlobalSample(Name), 'api/globals/'));
-  Assert.equal(Projects.length, 111);
+  Assert.equal(Projects.length, 112);
   for (const Project of Projects) for (const Edition of Editions) {
     const Files = FilesFor(Project, Edition);
     const Pin = JSON.parse(Files.get('LuiToolchain.json'));
@@ -63,6 +63,18 @@ Test('every launch command matches the host and declared services of the package
     const [Mode] = Runs[Name];
     const Text = RunExample(Name);
     Assert.match(Mode, /^(?:project|headless)\b/, Name);
+    if (Name === 'ffi-workbench') {
+      Assert.ok(Example.Extensions.includes('Ffi'));
+      Assert.ok(Text.includes('build ./lui.json --mode project --output ../WorkbenchDemo'));
+      for (const Host of ['Lui.WinUI.exe', 'bin/lui-gtk']) Assert.ok(Text.includes(Host + ' --project ../WorkbenchDemo/Application/lui.json --allow-native'));
+      continue;
+    }
+    if (Name === 'ffi-callback') {
+      Assert.ok(Example.Requires.includes('Stdio') && Example.Extensions.includes('Ffi'));
+      Assert.ok(Text.includes('build ./lui.json --mode headless --output ../CallbackDemo'));
+      for (const Launcher of ['Start-LUI.exe', 'Start-LUI.sh']) Assert.ok(Text.includes(Launcher + ' --stdio --trusted-ffi'));
+      continue;
+    }
     Assert.ok(Text.includes('& $Lui run ./lui.json --mode ' + Mode), Name);
     Assert.ok(Text.includes('"$Lui" run ./lui.json --mode ' + Mode), Name);
     Assert.equal(Mode.includes('--stdio true'), Example.Requires.includes('Stdio'), Name);
@@ -77,6 +89,18 @@ Test('every launch command matches the host and declared services of the package
     }
   }
 });
+Test('the desktop demo opens its window and includes the complete declaration and vendor graph', () => {
+  const Project = Tutorials.find(Item => Item.Name === 'Desktop-Dock');
+  const Files = FilesFor(Project, 'Linux');
+  Assert.ok(Files.get('Src/Main.luau').endsWith('Sync()\nDock.Visible = true\n'));
+  Assert.deepEqual(JSON.parse(Files.get('lui.json')), Inventory.DockProject.Project);
+  Assert.ok(Files.has('LICENSE.txt') && Files.has('DesktopWindows.json'));
+  const Lock = JSON.parse(Files.get('Modules.lock.json'));
+  for (const Package of Lock.Packages) for (const File of Package.Files) {
+    Assert.equal(Hash(Buffer.from(Files.get('Vendor/' + Package.Alias + '/' + File.Path))), File.Sha256);
+  }
+});
+
 Test('the worker download has a locked provider graph and the network demo uses only loopback', () => {
   const Files = FilesFor(SampleProject('Worker', SampleFor('WorkerService', Inventory)), 'Portable');
   const Manifest = JSON.parse(Files.get('lui.json'));

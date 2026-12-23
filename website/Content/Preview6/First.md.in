@@ -59,6 +59,15 @@ On Linux use
 
 The checker should report that the declared sources typecheck. A window titled **Hello, LUI** opens. Click the button to see **Hello, world!** Close the window to return to the terminal.
 
+<details>
+<summary>See the first window on Linux</summary>
+
+<img class="LuiCapture" src="/LUI/preview6c/First-03-Event.png" width="520" height="320" alt="The first GTK window with the Say hello button 24 units from the top and left." loading="lazy">
+
+This is the GTK content area before the first click. The empty space is intentional. The button has a fixed size, so making the window wider leaves it in the same place. Compare [offsets and scales]({{Base}}/guides/layout/).
+
+</details>
+
 ## Trace a problem one step at a time
 
 If the window stays empty or a click does nothing, compare your folder with these smaller projects. The first displays an empty window. The second adds the button without an event handler. The final version at the top connects the click.
