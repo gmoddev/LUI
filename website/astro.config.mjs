@@ -68,6 +68,8 @@ export default defineConfig({
     social: [{ icon: 'github', label: 'LUI on GitHub', href: 'https://github.com/gmoddev/LUI' }],
     editLink: undefined,
     lastUpdated: false,
+    // Our 404 lives in the docs collection alongside the guides.
+    disable404Route: true,
     customCss: ['./src/styles/Docs.css'],
     components: {
       Header: './src/components/Header.astro', Footer: './src/components/Footer.astro',

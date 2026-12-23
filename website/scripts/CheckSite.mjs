@@ -52,6 +52,10 @@ const { Base, Downloads, Editions, Inventory, Release, Version } = await import(
 const { Hash, MakeZip } = await import('./Reference.mjs');
 const { Tutorials, FilesFor } = await import('./Current.mjs');
 const PathBase = Base.slice('/LUI/'.length);
+const Recovery = Documents.get('404.html').Text;
+if (!Recovery.includes(Base + '/guides/install/') || !Recovery.includes('/docs/sdk-0.1.0-preview.2/api/')) {
+  throw new Error('[LUI:Docs] Missing recovery links on the 404 page');
+}
 const Home = Documents.get('index.html').Text;
 if (!Home.includes('SDK:' + Version) || !Home.includes(Base + '/release/')) {
   throw new Error('[LUI:Docs] Home page points at the wrong SDK');
