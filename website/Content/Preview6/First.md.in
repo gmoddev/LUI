@@ -59,6 +59,14 @@ On Linux use
 
 The checker should report that the declared sources typecheck. A window titled **Hello, LUI** opens. Click the button to see **Hello, world!** Close the window to return to the terminal.
 
+## Trace a problem one step at a time
+
+If the window stays empty or a click does nothing, compare your folder with these smaller projects. The first displays an empty window. The second adds the button without an event handler. The final version at the top connects the click.
+
+{{Download:First-01-Window}}
+
+{{Download:First-02-Button}}
+
 ## Try a change
 
 Change `Button.Text = "Hello, world!"` to `Button.Text = "Saved"` inside the handler. Save the file and use **LUI: Restart App** or rerun the command. The initial label stays the same until you click.
