@@ -2,6 +2,17 @@ import { defineConfig } from 'astro/config';
 import Starlight from '@astrojs/starlight';
 
 import { readFileSync as ReadFile } from 'node:fs';
+import { copyFile as CopyFile } from 'node:fs/promises';
+
+// Astro emits a directory for collection routes. GitHub Pages requires this filename.
+const PagesRecovery = {
+  name: 'lui-pages-404',
+  hooks: {
+    'astro:build:done': async ({ dir: Directory }) => {
+      await CopyFile(new URL('404/index.html', Directory), new URL('404.html', Directory));
+    },
+  },
+};
 
 const Catalog = JSON.parse(ReadFile(new URL('./Releases.json', import.meta.url)));
 const Version = 'docs/sdk-' + Catalog.Current;
@@ -78,5 +89,5 @@ export default defineConfig({
     },
     routeMiddleware: './src/VersionNavigation.ts',
     sidebar: Catalog.Versions.map(Entry => ({ label: Entry.Version, items: Sidebar(Entry) })),
-  })],
+  }), PagesRecovery],
 });

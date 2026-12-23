@@ -30,8 +30,6 @@ for (const [Relative, Document] of Documents) {
     if (!Target.pathname.startsWith('/LUI/')) { Failures.push(Relative + ': outside /LUI/ base: ' + Href); continue; }
     let Name = decodeURIComponent(Target.pathname.slice('/LUI/'.length));
     if (!Name || Name.endsWith('/')) Name += 'index.html';
-    // GitHub Pages serves this document for unknown routes, including /404/.
-    if (Name === '404/index.html' && Documents.has('404.html')) Name = '404.html';
     const FilePath = Path.resolve(Root, Name);
     if (!FilePath.startsWith(Root + Path.sep)) { Failures.push(Relative + ': escaped output path'); continue; }
     if (!ExistingFiles.has(Name)) { Failures.push(Relative + ': missing ' + Href); continue; }
