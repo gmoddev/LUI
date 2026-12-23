@@ -33,6 +33,45 @@ state belongs to that call, so interleaved decodes do not share mutable state.
 Without the callback, Decode remains synchronous and pure. The byte, depth and
 node ceilings apply equally in both modes; a checkpoint does not widen VM quotas.
 
+## Optional decoder for WebSocket protocols
+
+Hosts that expose `WebSocketService:GetJsonDecoder` can decode text directly
+into Luau tables. Bind the function once for a connection. The binding accepts
+three distinct, frozen, empty tables with no metatables. The codec below passes
+the same markers used by `Json.Encode`. Each call returns fresh containers.
+
+```luau
+--!strict
+local Json = require('@Json/Json')
+local Sockets = app:GetService('WebSocketService')
+local Bind: ((WebSocketService, any, any, any) -> (string) -> any)? = (Sockets :: any).GetJsonDecoder
+local function Portable(Text: string): any
+    return Json.Decode(Text)
+end
+local Decode: (string) -> any = if Bind
+    then Bind(Sockets, Json.Null, getmetatable(Json.Array()), getmetatable(Json.Object()))
+    else Portable
+```
+
+This synchronous path applies the default byte, depth and node bounds, checks
+UTF-8 and rejects duplicate keys. Use `Json.Decode` directly for custom limits
+or a cooperative checkpoint. The optional binding leaves `Json` itself portable.
+
+On hosts with `WebSocket:ReceiveJsonAsync`, pass the decoder returned by
+`GetJsonDecoder` to receive a text message and decode it in one asynchronous
+operation. The socket consumes one message, returns `nil` on a clean end of
+stream and returns the bound null marker for JSON `null`. Test for `nil`
+explicitly because `false` is a valid result. Binary messages and arbitrary
+decoder functions are rejected. A malformed document fails that read. The
+caller can read the next message or close the socket. Only one raw or JSON
+read can be pending per socket.
+
+Each decoder retains a fixed array of 64 table size estimates and up to 128
+interned field names of at most 24 bytes each. These count against the VM
+memory budget. The decoder keeps no message values between calls.
+
+## Version and ownership
+
 `Json.Version` is `"0.1.0"`; `Json.RequiredCapabilities` is a frozen empty list.
 These are library-owned documentation/data, not new manifest fields or authority.
 The SDK stager uses module-lock provenance `Json-0.1.0-preview.2` and exact source bytes.

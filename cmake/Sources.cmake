@@ -10,4 +10,4 @@ set(LuiProjectSources
 set(LuiDesktopSources
     runtime/extensions/Extensions.cpp runtime/services/Domain.cpp runtime/services/Runtime.cpp
     runtime/services/Storage.cpp runtime/services/StorageFiles.cpp runtime/services/Files.cpp runtime/services/SelectedFiles.cpp runtime/services/Desktop.cpp
-    runtime/services/WindowsDesktop.cpp runtime/network/Network.cpp)
+    runtime/services/WindowsDesktop.cpp runtime/network/Network.cpp runtime/network/websocket/Json.cpp)

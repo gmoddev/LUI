@@ -324,7 +324,7 @@ Base: `Frame`. Creatable: `true`.
 - `AssetService`: Has, FromEncoded, FromPixels
 - `NetworkService`: ListenTcp, ConnectTcp, BindUdp
 - `HttpService`: RequestAsync, GetAsync, CancelAll, CreateCancellationToken
-- `WebSocketService`: ConnectAsync
+- `WebSocketService`: ConnectAsync, GetJsonDecoder
 - `HttpServerService`: CreateServer
 
 ## Networking value and resource types
@@ -534,6 +534,7 @@ Base: `Frame`. Creatable: `true`.
 - `CloseReason`: `string`
 - `SendAsync`: `(Self: WebSocket, Data: string | buffer, Binary: boolean?) -> ()`
 - `ReceiveAsync`: `(Self: WebSocket) -> WebSocketMessage?`
+- `ReceiveJsonAsync`: `(Self: WebSocket, Decoder: (Text: string) -> any) -> any`
 - `Close`: `(Self: WebSocket, Code: number?, Reason: string?) -> ()`
 - `Cancel`: `(Self: WebSocket) -> ()`
 

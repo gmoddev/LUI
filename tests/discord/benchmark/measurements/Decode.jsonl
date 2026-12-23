@@ -1,0 +1,6 @@
+{"Profile": "Small", "Bytes": 177, "Client": "Previous", "MedianUs": 46.769, "P95Us": 50.244}
+{"Profile": "Embed", "Bytes": 2007, "Client": "Previous", "MedianUs": 103.781, "P95Us": 114.906}
+{"Profile": "Guild", "Bytes": 1030, "Client": "Previous", "MedianUs": 233.706, "P95Us": 254.306}
+{"Profile": "Small", "Bytes": 177, "Client": "LUI", "MedianUs": 14.25, "P95Us": 17.306}
+{"Profile": "Embed", "Bytes": 2007, "Client": "LUI", "MedianUs": 24.369, "P95Us": 27.569}
+{"Profile": "Guild", "Bytes": 1030, "Client": "LUI", "MedianUs": 41.95, "P95Us": 51.088}

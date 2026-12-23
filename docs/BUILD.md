@@ -9,7 +9,7 @@ Clone the public source from `https://github.com/gmoddev/LUI.git`. Run commands 
 
 ## Windows x64
 
-Requirements: Visual Studio 2022 or 2026 with C++ and CMake components, Windows SDK 10.0.26100, .NET SDK 10.0.402, Python 3.12+, Node.js 24.22.1 and Perl for the pinned static OpenSSL build. Use PowerShell 7. The script discovers Visual Studio's CMake and builds managed projects with the separately installed dotnet CLI.
+Windows builds require Visual Studio 2022 or 2026 with C++ and CMake components, Windows SDK 10.0.26100, .NET SDK 10.0.402, Python 3.12+, Node.js 24.22.1 and Perl for the pinned static OpenSSL build. NASM 2.09 or newer on PATH enables [OpenSSL acceleration](TLS-DEPENDENCY.md) automatically. Use PowerShell 7. The script discovers Visual Studio's CMake and builds managed projects with the separately installed dotnet CLI.
 
 ```powershell
 ./scripts/Build-Windows.ps1

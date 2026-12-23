@@ -404,6 +404,78 @@ void Exchange(bool Secure){
     Check(!Stats.InboundBytes&&!Stats.OutboundBytes&&!Stats.PendingSends,"settled queue accounting");
     {std::lock_guard<std::mutex> Lock(Server.Mutex);Check(!Server.InvalidClientFrame&&Server.Messages==2,"client masking and FIFO writes");}
 }
+void JsonReads(bool Secure) {
+    Peer Server(Secure);
+    Environment Owner;
+    Owner.Start("Socket=WebSocket:ConnectAsync('" + Server.Url() + "') " + R"lua(
+        local Null, Array, Object = table.freeze({}), table.freeze({}), table.freeze({})
+        Decode = WebSocket:GetJsonDecoder(Null, Array, Object)
+        local function Reject(Decoder, Expected)
+            local Ok, Error = pcall(function() Socket:ReceiveJsonAsync(Decoder) end)
+            assert(not Ok and string.find(Error, Expected, 1, true), tostring(Error))
+        end
+        Socket:SendAsync('{"x":[null,{},false]}')
+        Reject(function() error('unexpected callback') end, 'InvalidDecoder')
+        Reject(tostring, 'InvalidDecoder')
+        Reject(nil, 'InvalidDecoder')
+        local Value = Socket:ReceiveJsonAsync(Decode)
+        assert(getmetatable(Value)==Object and getmetatable(Value.x)==Array)
+        assert(Value.x[1]==Null and getmetatable(Value.x[2])==Object and Value.x[3]==false)
+        Socket:SendAsync('{"x":false,"x":0}')
+        Reject(Decode, 'DuplicateKey')
+        Socket:SendAsync('no-json')
+        Reject(Decode, 'InvalidJson')
+        Socket:SendAsync('42', true)
+        Reject(Decode, 'BinaryMessage')
+        Socket:SendAsync('ordinary')
+        assert(Socket:ReceiveAsync().Data=='ordinary')
+        Socket:SendAsync('false')
+        assert(Socket:ReceiveJsonAsync(Decode)==false)
+        Socket:SendAsync('null')
+        local Other = table.freeze({})
+        assert(Socket:ReceiveJsonAsync(WebSocket:GetJsonDecoder(Other, Array, Object))==Other)
+    )lua");
+    if (!Owner.Drain()) return;
+    Owner.Runtime->WebSocketState->FaultStage = 2;
+    Owner.Start(R"lua(
+        local Ok, Error = pcall(function() Socket:ReceiveJsonAsync(Decode) end)
+        assert(not Ok and string.find(Error, 'ResourceExhausted', 1, true))
+        Socket:SendAsync('[]')
+        assert(#Socket:ReceiveJsonAsync(Decode)==0)
+        Socket:Close()
+        assert(Socket:ReceiveJsonAsync(Decode)==nil)
+    )lua");
+    if (!Owner.Drain()) return;
+    Check(!Owner.Stats().InboundBytes && Owner.Runtime->PendingAsyncReferences.empty(), "JSON receive settlement");
+}
+void CancelJsonRead(bool Retire) {
+    Peer Server(true);
+    Environment Owner;
+    Owner.Start("Socket=WebSocket:ConnectAsync('" + Server.Url() + "')");
+    if (!Owner.Drain()) return;
+    Owner.Start(R"lua(
+        local Ok, Error = pcall(function()
+            Socket:ReceiveJsonAsync(WebSocket:GetJsonDecoder(table.freeze({}), table.freeze({}), table.freeze({})))
+        end)
+        assert(not Ok and string.find(Error, 'Canceled', 1, true), tostring(Error))
+    )lua");
+    Owner.Turn();
+    Check(!Owner.Done && Owner.Runtime->PendingAsyncReferences.size() == 1, "JSON receive pending");
+    if (Retire) {
+        Owner.Destroy();
+        Check(Owner.Error.empty() && !Owner.Done, "no JSON callback after shutdown");
+        return;
+    }
+    Owner.Script(R"lua(
+        task.spawn(function()
+            local Ok, Error = pcall(function() Socket:ReceiveAsync() end)
+            assert(not Ok and string.find(Error, 'ReadPending', 1, true), tostring(Error))
+            Socket:Cancel()
+        end)
+    )lua");
+    if (!Owner.Drain()) return;
+    Check(Owner.Runtime->PendingAsyncReferences.empty() && !Owner.Stats().InboundBytes, "canceled JSON receive settled");
+}
 void BoundaryPayload(){
     Peer Server;Environment Owner;
     Owner.Start("local Socket=WebSocket:ConnectAsync('"+Server.Url()+"') local Limit=1024*1024 local Bytes=buffer.create(Limit) "
@@ -460,6 +532,48 @@ void QueuedOwnership(){
     Owner.Start("Socket:SendAsync('owned')");Owner.Turn();Check(Server.WaitMessage(),"queued-result peer barrier");
     auto Stats=Owner.Stats();Check(Stats.PendingSends==1&&Stats.OutboundBytes==5&&Stats.ReservedBytes,"ownership survives undrained result");
     Owner.Drain();Owner.Destroy();
+}
+void BufferedReads(bool Secure) {
+    Peer Server(Secure); Environment Owner;
+    auto Limits = Options();
+    Check(Lui_SetWebSocketOptionsV1(Owner.Runtime, &Limits)==1, "buffered limits");
+    // Wait for an orderly peer close so the whole FIFO is already published,
+    // including a mix of text and binary frames. No receiver has run yet.
+    Owner.Start("Socket=WebSocket:ConnectAsync('"+Server.Url()+"') "
+        "for Index=1,16 do Socket:SendAsync(string.char(64+Index), Index%2==0) end");
+    if (!Owner.Drain()) return;
+    const auto Until = Clock::now()+std::chrono::seconds(5);
+    while (Owner.Stats().ReceivedMessages < 16 && Clock::now()<Until) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    Owner.Script("Socket:Close()");
+    while (!Owner.Stats().Closed && Clock::now()<Until) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    auto Queued = Owner.Stats();
+    Check(Queued.Closed==1 && Queued.ReceivedMessages==16 && Queued.InboundBytes==16, "buffered FIFO and accounting");
+    if (Queued.InboundBytes != 16) return;
+    // A completion allocation fault must roll back the reference and retain
+    // the head frame so the next receive can retry without a gap.
+    Owner.Runtime->WebSocketState->FaultStage=5;
+    Owner.Start("local Ok,Error=pcall(function() Socket:ReceiveAsync() end) "
+        "assert(not Ok and string.find(Error,'ResourceExhausted',1,true))");
+    if (!Owner.Drain()) return;
+    Check(Owner.Stats().InboundBytes==16 && Owner.Runtime->PendingAsyncReferences.empty(), "buffered admission rollback");
+    Owner.Runtime->WebSocketState->FaultStage=5;
+    Owner.Start(R"lua(
+        local Decode = WebSocket:GetJsonDecoder(table.freeze({}), table.freeze({}), table.freeze({}))
+        local Ok, Error = pcall(function() Socket:ReceiveJsonAsync(Decode) end)
+        assert(not Ok and string.find(Error, 'ResourceExhausted', 1, true))
+    )lua");
+    if (!Owner.Drain()) return;
+    Check(Owner.Stats().InboundBytes==16 && Owner.Runtime->PendingAsyncReferences.empty(), "buffered JSON rollback");
+    Owner.Start("for Index=1,16 do local Frame=Socket:ReceiveAsync() "
+        "assert(Frame.Data==string.char(64+Index) and Frame.Binary==(Index%2==0) and table.isfrozen(Frame)) end "
+        "assert(Socket:ReceiveAsync()==nil)");
+    Owner.Script("task.spawn(function() local Ok,Error=pcall(function() Socket:ReceiveAsync() end) "
+        "assert(not Ok and string.find(Error,'ReadPending',1,true)) end)");
+    Owner.Turn();
+    Check(!Owner.Done && Owner.Runtime->PendingAsyncReferences.size()==1 && Owner.Stats().InboundBytes==16,
+        "buffered receive still yields and reserves one reader");
+    Owner.Drain();
+    Check(!Owner.Stats().InboundBytes && Owner.Runtime->PendingAsyncReferences.empty(), "buffered reads released");
 }
 void FaultRecovery(){
     Peer Server;
@@ -544,6 +658,6 @@ int main(int Count,char** Args){
     Check(Lui_WebSocketLayoutProof()==1,"C host layout proof");
     if(Count==2&&!std::strcmp(Args[1],"--benchmark"))Benchmark();
     else if(Count==2&&!std::strcmp(Args[1],"--server-benchmark"))HostedBenchmark();
-    else {Configuration();HostedRouteValidation();HostedEcho();HostedEcho(true);HostedBoundaryCases();HostedStopRetry();HostedQuotaRelease();HostedCancelAtCommit();Exchange(false);Exchange(true);BoundaryPayload();TlsFailure("WrongName.p12");TlsFailure("Expired.p12");TlsFailure("Valid.p12",false);CancelStage(false);CancelStage(true);Shutdown(false);Shutdown(true);Budgets();Policy();QueuedOwnership();FaultRecovery();RetiredDialOwnership();}
+    else {Configuration();HostedRouteValidation();HostedEcho();HostedEcho(true);HostedBoundaryCases();HostedStopRetry();HostedQuotaRelease();HostedCancelAtCommit();Exchange(false);Exchange(true);JsonReads(false);JsonReads(true);CancelJsonRead(false);CancelJsonRead(true);BoundaryPayload();TlsFailure("WrongName.p12");TlsFailure("Expired.p12");TlsFailure("Valid.p12",false);CancelStage(false);CancelStage(true);Shutdown(false);Shutdown(true);Budgets();Policy();QueuedOwnership();BufferedReads(false);BufferedReads(true);FaultRecovery();RetiredDialOwnership();}
     std::printf("[LUI:WebSocketTest] Failures=%d\n",Failures);return Failures?1:0;
 }

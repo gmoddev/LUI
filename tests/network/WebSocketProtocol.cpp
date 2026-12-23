@@ -66,6 +66,15 @@ void ValidFrame(const std::string& Wire, const std::string& Expected, EventKind 
     }
 }
 void Frames() {
+    for (size_t Offset = 0; Offset <= 132; ++Offset) {
+        std::string Prefix(Offset, 'a');
+        Check(ValidUtf8(Prefix + Bytes({0xf0,0x9f,0xa7,0xaa}) + std::string(64,'z')), "Unicode between ASCII runs");
+        for (const auto& Invalid : {Bytes({0x80}), Bytes({0xc0,0x80}), Bytes({0xe0,0x80,0x80}),
+                 Bytes({0xed,0xa0,0x80}), Bytes({0xf4,0x90,0x80,0x80}), Bytes({0xf0,0x9f})}) {
+            Check(!ValidUtf8(Prefix + Invalid + std::string(128,'z')), "invalid UTF-8 inside block");
+            Check(!ValidUtf8(Prefix + Invalid), "invalid UTF-8 at block tail");
+        }
+    }
     ValidFrame(Frame(Opcode::Text, "Hello"), "Hello", EventKind::Text);
     ValidFrame(Frame(Opcode::Text), "", EventKind::Text);
     const std::string Binary("a\0b\xff", 4);

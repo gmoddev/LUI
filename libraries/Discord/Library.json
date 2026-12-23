@@ -1,0 +1,11 @@
+{
+  "SchemaVersion": 1,
+  "Name": "Discord",
+  "TargetSdk": "0.1.0-preview.5",
+  "Status": "Development",
+  "Requires": ["Json"],
+  "SupportFiles": ["Audit.luau", "Cache.luau", "Capacity.luau", "Channels.luau", "Commands.luau", "Components.luau", "Gateway.luau", "Guilds.luau", "Interactions.luau", "Payloads.luau", "Permissions.luau", "Presence.luau", "Resources.luau", "Rest.luau", "Routes.luau", "ScheduledEvents.luau", "ShardManager.luau", "Signals.luau", "Stickers.luau", "Validation.luau", "Voice.luau", "Webhooks.luau"],
+  "Modules": [
+    {"Name": "Discord", "Summary": "Typed Discord bot client for LUI with Gateway, interactions and queued REST.", "Types": ["Callback", "Request", "RestLimits", "RestSettings", "Warning", "Connection", "Signal", "User", "Guild", "Role", "Member", "RoleOptions", "BanOptions", "CacheOptions", "MemberRemoval", "GuildRemoval", "Channel", "ChannelOptions", "ChannelEdit", "ThreadOptions", "PostOptions", "History", "Message", "Change", "Reaction", "PollVote", "ScheduledEvent", "ScheduledEventOptions", "ScheduledEventEdit", "ScheduledEventSubscription", "Sticker", "StickerOptions", "StickerEdit", "StickerItem", "AuditEntry", "AuditOptions", "AuditLog", "Attachment", "Interaction", "Command", "Option", "Choice", "Body", "File", "Overwrite", "PermissionInput", "MessageOptions", "Embed", "Button", "Select", "Component", "Poll", "PollAnswer", "Webhook", "WebhookOptions", "WebhookEdit", "VoiceAdapter", "VoiceConnection", "VoiceState", "AudioSource", "Playback", "Row", "Modal", "Activity", "Presence", "Sharding", "ShardStatistics", "Options", "Ready", "ShardDisconnect", "ShardReady", "Stats", "Client"], "Functions": ["CreateBot", "Button", "Link", "ShardForGuild"]}
+  ]
+}

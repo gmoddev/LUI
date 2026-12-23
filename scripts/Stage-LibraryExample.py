@@ -33,7 +33,13 @@ RuntimeExamples = {
 }
 ExampleNames = ('commands', 'workbench', 'json-client', 'numeric-input', 'command-shortcuts', 'selected-files', *RuntimeExamples)
 HostExamples = {'tool-session': ('Stdio','Process','Json'), 'tool-pipeline': ('Stdio','Process','Json'), 'spec-cli': ('Args','Spec','Random','Json','Stdio'), 'source-inspect': ('Language','Process','Json','Stdio'), 'parallel-data': ('Workers','Messages','Json','Stdio'), 'folder-copy': ('LuiWorkbench','Stdio'), 'tool-check': ('Stdio','Process','Json'), 'context-report': ('Stdio','Context'), 'pipe-copy': ('Stdio',), 'atomic-copy': ('Stdio','LuiWorkbench'), 'file-summary': ('LuiWorkbench', 'Stdio'), 'json-lines': ('Stdio','Json')}
-ExampleNames += tuple(HostExamples)
+# The preview.3 SDK packager enumerates HostExamples. Keep independently
+# released clients (including the optional audio adapter) out of that set.
+DiscordExamples = {
+    'discord-bot': ('Context', 'Json', 'Discord'),
+    'discord-voice': ('Context', 'Json', 'Discord', 'Stdio', 'DiscordVoice'),
+}
+ExampleNames += (*HostExamples, *DiscordExamples, 'discord-library')
 ProviderExamples = {'codec': ('Compression',), 'digest': ('Crypto',), 'records': ('SQLite',), 'live-records': ('SQLite',), 'regex-filter': ('Regex',), 'toml-config': ('Toml',)}
 ExampleNames += tuple(ProviderExamples)
 
@@ -64,6 +70,10 @@ def Stage(Root, Name, Output, Sdk=None, Fixture=None):
         Sources = [(Alias, Root / 'libraries' / Alias) for Alias in RuntimeExamples[Name]]
     if Name in HostExamples:
         Sources = [(Alias, Root / 'libraries' / Alias) for Alias in HostExamples[Name]]
+    if Name in DiscordExamples:
+        Sources = [(Alias, Root / 'libraries' / Alias) for Alias in DiscordExamples[Name]]
+    if Name == 'discord-library':
+        Sources = [(Alias, Root / 'libraries' / Alias) for Alias in ('Json', 'Discord')]
     if Name in FfiExamples:
         if Sdk is None: raise ValueError('Select the experimental FFI SDK')
         Names = ['Ffi', 'Json', 'Encoding'] if Name != 'ffi-isolated' else ['FfiBroker', 'Process', 'Json']
@@ -94,14 +104,15 @@ def Stage(Root, Name, Output, Sdk=None, Fixture=None):
                 ModuleFiles = [File for File in ModuleFiles if File not in Desktop or File in Used]
         else:
             ModuleFiles = ['Scope.luau', 'State.luau', 'VirtualList.luau']
+        Directory = 'Libraries' if Name == 'discord-library' else 'Vendor'
         for File in [Package / Name for Name in sorted(ModuleFiles)]:
             Bytes = File.read_bytes()
-            Target = Output / 'Vendor' / Alias / File.name
+            Target = Output / Directory / Alias / File.name
             Target.parent.mkdir(parents=True, exist_ok=True)
             Target.write_bytes(Bytes)
             Files.append(File.name)
             Pins.append({'Path': File.name, 'Sha256': hashlib.sha256(Bytes).hexdigest()})
-        Dependencies.append({'Alias': Alias, 'Root': 'Vendor/' + Alias, 'Files': Files, 'Requires': Requires})
+        Dependencies.append({'Alias': Alias, 'Root': Directory + '/' + Alias, 'Files': Files, 'Requires': Requires})
         Version = Catalog['TargetSdk'] if (Package / 'Library.json').is_file() else 'private-workbench-support'
         Packages.append({'Alias': Alias, 'Provenance': {'Kind': 'LocalVendor', 'Id': Alias + '-' + Version}, 'Files': Pins})
     Manifest = {'SchemaVersion': 2, 'Script': 'Src/Main.luau', 'Capabilities': ['Storage'] if Name == 'workbench' else [], 'Extensions': [],
@@ -115,8 +126,12 @@ def Stage(Root, Name, Output, Sdk=None, Fixture=None):
         Manifest['Capabilities'] = ['network.client', 'network.server']
     if Name in ('selected-files', 'file-inspector'):
         Manifest['Capabilities'] = ['Dialogs']
-    if Name in HostExamples or Name in ProviderExamples or Name in FfiExamples:
+    if Name in HostExamples or Name in DiscordExamples or Name in ProviderExamples or Name in FfiExamples:
         Manifest['Capabilities'] = ['HostServices']
+        if Name in DiscordExamples:
+            Manifest['Capabilities'].append('network.client')
+            Manifest['NetworkPolicy'] = {'ClientLoopbackOnly': False, 'ClientPortMin': 443, 'ClientPortMax': 443,
+                                         'ServerLoopbackOnly': True, 'ServerPortMin': 0, 'ServerPortMax': 0}
         if Name in ('file-summary','atomic-copy','folder-copy'): Manifest['Capabilities'].append('Dialogs')
         for Alias, Package in Sources:
             if (Package / 'Host.json').is_file():

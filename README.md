@@ -18,6 +18,8 @@ Window.Visible = true
 
 ## Get started
 
+See the [Discord client](libraries/Discord/README.md), [offline example](examples/discord-library/README.md) and [benchmarks](tests/discord/benchmark/Speed05.md).
+
 Visit the **[LUI documentation website](https://gmoddev.github.io/LUI/)** for your
 first project, a modular project-library tutorial and the searchable API reference.
 

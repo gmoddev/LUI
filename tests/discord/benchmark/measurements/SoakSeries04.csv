@@ -1,0 +1,4 @@
+Profile,Client,Runs,EventsPerRun,EventsPerSecond,ListenerPerSecond,CpuPercentOneCore,CpuUsPerEvent,CyclesPerEvent,IdleCpuPercentOneCore,IdleWorkingMiB,WorkingMiB,PeakWorkingMiB,PrivateMiB,LaunchToIdleMs,HandlerMs.P50,HandlerMs.P95,HandlerMs.P99,BatchRoundTripMs.P50,BatchRoundTripMs.P95,BatchRoundTripMs.P99,MinEventsPerSecond,MaxEventsPerSecond
+Guild,LUI,3,32768,59831.42,59850.63,87.9,14.782,57359,0.0,14.33,16.94,17.21,8.26,149.501,0.0899,0.1354,0.1723,0.122,0.173,0.2109,59471.72,60265.18
+Guild,Default,3,32768,53698.1,53712.92,104.97,19.55,69712,0.0,70.77,148.79,149.47,128.2,582.36,0.0989,0.1333,0.185,0.1317,0.1773,0.2408,52598.82,55407.44
+Guild,NoMessages,3,32768,55036.31,55051.27,84.53,15.259,59741,0.0,70.83,95.36,96.54,75.09,580.798,0.1,0.1339,0.1734,0.1325,0.179,0.2222,54003.21,55403.4

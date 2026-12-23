@@ -1,3 +1,9 @@
 # This shipped module is verified byte-for-byte by the captured project lock.
 examples/headless-websocket/Vendor/Json/Json.luau text eol=lf
 tests/images/*.sh text eol=lf
+# Preserve the bytes used by the Discord release and its module locks.
+libraries/Discord/** text eol=lf
+libraries/DiscordVoice/** text eol=lf
+examples/discord-*/Src/*.luau text eol=lf
+tools/discord-voice/** text eol=lf
+tests/discord/** text eol=lf

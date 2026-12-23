@@ -284,6 +284,7 @@ export type HttpService = {
 
 export type WebSocketService = {
     read ConnectAsync: (Self: WebSocketService, Url: string, Options: WebSocketOptions?) -> WebSocket,
+    read GetJsonDecoder: (Self: WebSocketService, Null: {}, ArrayMeta: {}, ObjectMeta: {}) -> (Text: string) -> any,
 }
 
 export type HttpServerService = {
@@ -494,6 +495,7 @@ export type WebSocket = {
     read CloseReason: string,
     read SendAsync: (Self: WebSocket, Data: string | buffer, Binary: boolean?) -> (),
     read ReceiveAsync: (Self: WebSocket) -> WebSocketMessage?,
+    read ReceiveJsonAsync: (Self: WebSocket, Decoder: (Text: string) -> any) -> any,
     read Close: (Self: WebSocket, Code: number?, Reason: string?) -> (),
     read Cancel: (Self: WebSocket) -> (),
 }

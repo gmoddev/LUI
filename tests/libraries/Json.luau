@@ -19,6 +19,64 @@ local Text = "\0\b\f\n\r\t\"\\/" .. utf8.char(0x20ac, 0x1f642)
 assert(Json.Decode(Json.Encode(Text)) == Text)
 assert(Json.Decode('"\\u20ac\\ud83d\\ude42"') == utf8.char(0x20ac, 0x1f642))
 assert(Json.Decode('"\\u0000"') == "\0")
+for Byte = 0, 31 do
+    local Raw = '"prefix' .. string.char(Byte) .. 'suffix"'
+    Reject(function() return Json.Decode(Raw) end, "InvalidJson")
+end
+local Prefix = string.rep("ABC", 1024) .. utf8.char(0x1f642)
+assert(Json.Decode('"' .. Prefix .. '\\nend"') == Prefix .. "\nend")
+assert(Json.Decode('"' .. Prefix .. '"') == Prefix)
+local function Compare(Input: string)
+    local FastOk, Fast = pcall(Json.Decode, Input, nil, nil)
+    local SlowOk, Slow = pcall(Json.Decode, Input, nil, function() end)
+    assert(FastOk == SlowOk)
+    if FastOk then assert(Json.Encode(Fast) == Json.Encode(Slow)) else assert(Fast == Slow) end
+end
+-- The native UTF-8 predicate and fast string scanner must agree with the
+-- cooperative decoder on escaped boundaries, raw controls and truncated input.
+for Byte = 0, 255 do
+    local Value = string.char(Byte)
+    Compare('"a\\tb' .. Value .. '末"')
+    Compare('"' .. Value .. '\128\128"')
+    Compare('{"a\\n": "' .. Value .. '\\u1234", "b": null}')
+    if Byte < 128 then
+        local Text = Value .. "𝄞" .. string.rep('\\"', Byte % 16) .. "\0"
+        assert(Json.Decode(Json.Encode(Text)) == Text)
+    end
+end
+for _, Value in {'\\', '\\uD83D\\uDE80', '\\t\\r\\n', '\\u0022', utf8.char(0x10ffff), 'Ω', '行'} do
+    Compare('"\\"' .. Value .. Prefix .. '"')
+    Compare('"' .. string.rep(Value, 300) .. '"')
+    Compare('"\\"' .. Value .. Prefix)
+end
+-- Exercise compact input, escaped delimiters, repeated escapes and raw
+-- controls after a long prefix. A literal tab is valid only between tokens.
+for _, Size in {0, 200, 256, 4096} do
+    local Start = '{"padding":"' .. string.rep('p', Size) .. '",'
+    for _, Tail in {
+        '"key":"a\\"b","b":"\\u0000","z":"\\\\", "end": "yes"}',
+        '"x":0, "neg": -12345, "n":-15.5e3,"p":10E-3,"1":true,"2":false,"3":null}',
+        '"x":1, "\\u0078":2}', '"x": 1e}', '"x": 1.}', '"x": 01}', '"x": -0}',
+        '"x": "\\uffff", "bad": "\\ud800"}', '"x": "bad\\', '"x": "\\\\"" }',
+        '"x": [0,1,\t2,3]}', '"x": 1' .. string.rep('2', 320) .. '}',
+    } do
+        Compare(Start .. Tail)
+    end
+    for Byte = 0, 31 do Compare(Start .. '"x":"y' .. string.char(Byte) .. 'z"}') end
+end
+-- Cross escaped quotes and backslashes repeatedly, including an escaped
+-- closing quote at EOF and the non-compact scanner after a literal LF.
+for _, Escape in {'\\n', '\\\\', '\\"', '\\u0061', '\\ud83d\\ude00'} do
+    local Repeated = string.rep(Escape, 1024)
+    Compare('{"a":"' .. Repeated .. '","b":1,"tail":"ok"}')
+    Compare('[\n"' .. Repeated .. '",1,2,3]')
+    Compare('"' .. Repeated .. '\\"')
+end
+for Value = 0, 9 do
+    local Digit = tostring(Value)
+    Compare('[' .. Digit .. ',{"k":' .. Digit .. '},' .. Digit .. ']')
+    Compare('[' .. Digit .. '.,' .. Digit .. ']')
+end
 local Sample = Json.Decode('{"Name":"OK","Items":[1,true,null],"Empty":{},"Array":[]}')
 assert(Sample.Name == "OK" and Sample.Items[3] == Json.Null)
 assert(Json.Encode(Sample) == '{"Array":[],"Empty":{},"Items":[1,true,null],"Name":"OK"}')

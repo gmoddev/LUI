@@ -1490,8 +1490,10 @@ static int MaterializeResult(lua_State* State) {
     } else if (Completion->Type == NetworkCompletion::Kind::WebSocket) {
         PushWebSocket(State, Completion->WebSocket);
     } else if (Completion->Type == NetworkCompletion::Kind::WebSocketMessage) {
-        lua_createtable(State, 0, 2);
         const auto& Payload = *Completion->WebSocketData;
+        if (lua_gettop(State) == 2)
+            return DecodeWebSocketMessage(State, Payload.Data.data(), Payload.Data.size(), Payload.Binary);
+        lua_createtable(State, 0, 2);
         lua_pushlstring(State, Payload.Data.data(), Payload.Data.size()); lua_setfield(State, -2, "Data");
         lua_pushboolean(State, Payload.Binary); lua_setfield(State, -2, "Binary");
         lua_setreadonly(State, -1, true);
@@ -1555,14 +1557,24 @@ int DrainNetworkCompletions(LuiRuntime* Runtime) {
         }
         if (Completion.Type == NetworkCompletion::Kind::HttpResponse && Runtime->Network->HttpOutstanding)
             --Runtime->Network->HttpOutstanding;
+        // A pending receive owns its decoder until the protected owner-side
+        // materialization finishes. Transfer the root before resuming, since
+        // the very next instruction can admit another receive on this socket.
+        struct DecoderRoot {
+            lua_State* State;
+            int Reference = 0;
+            ~DecoderRoot() { if (Reference) lua_unref(State, Reference); }
+        } Decoder{Runtime->State};
         if (Completion.WebSocket) {
             for (auto& Delivery : Completion.WebSocket->Deliveries) if (Delivery.load() == -Completion.Reference) Delivery = 0;
             if (Completion.Reference == Completion.WebSocket->OwnerConnectReference) Completion.WebSocket->OwnerConnectReference = 0;
             for (auto& Reference : Completion.WebSocket->SendReferences) if (Reference == Completion.Reference) Reference = 0;
             if (Completion.Type == NetworkCompletion::Kind::WebSocket && !Completion.Error.empty())
                 Runtime->Network->WebSockets.erase(Completion.WebSocket->Id);
-            else if (Completion.Type != NetworkCompletion::Kind::WebSocket && Completion.Reference == Completion.WebSocket->ReceiveReference)
+            else if (Completion.Type != NetworkCompletion::Kind::WebSocket && Completion.Reference == Completion.WebSocket->ReceiveReference) {
                 Completion.WebSocket->ReceiveReference = 0;
+                Decoder.Reference = std::exchange(Completion.WebSocket->DecoderReference, 0);
+            }
         }
         if (Runtime->PendingAsyncReferences.erase(Completion.Reference) == 0) {
             if (Completion.Type == NetworkCompletion::Kind::WebSocket && Completion.WebSocket) AbandonWebSocket(Completion.WebSocket);
@@ -1591,7 +1603,11 @@ int DrainNetworkCompletions(LuiRuntime* Runtime) {
             } else {
                 lua_getfield(Runtime->State, LUA_REGISTRYINDEX, "LuiNetworkMaterialize");
                 lua_pushlightuserdata(Runtime->State, &Completion);
-                const int MaterializeStatus = lua_pcall(Runtime->State, 1, 1, 0);
+                if (Decoder.Reference) {
+                    lua_getref(Runtime->State, Decoder.Reference);
+                    Runtime->InterruptCount = 0;
+                }
+                const int MaterializeStatus = lua_pcall(Runtime->State, Decoder.Reference ? 2 : 1, 1, 0);
                 if (MaterializeStatus != LUA_OK && Completion.Type == NetworkCompletion::Kind::WebSocket && Completion.WebSocket)
                     AbandonWebSocket(Completion.WebSocket);
                 lua_xmove(Runtime->State, Thread, 1);

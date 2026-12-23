@@ -72,6 +72,7 @@ struct WebSocketConnection {
     std::atomic<int> Emergency{0}; // Allocation-free worker-to-owner failure handoff.
     std::atomic<int> TerminalFailure{0};
     int ReceiveReference = 0; // Owner-only admission flag; cleared before resume.
+    int DecoderReference = 0; // Owner-only root for one JSON receive.
     bool OwnerCloseRequested = false, CancelPosted = false; // Owner only.
     int Waiter = 0; // Worker only.
     std::atomic<int> Phase{0}; // Connecting, Open, Closing, Closed.
@@ -87,6 +88,9 @@ struct WebSocketConnection {
     std::unique_ptr<Lui::WebSocket::Parser> Parser;
     std::string HandshakeWire;
     std::array<char, 16384> Buffer;
+    // The owner can admit a read from an already buffered frame. Only the
+    // worker installs a waiter or touches the parser and transport.
+    std::mutex InboxMutex;
     std::deque<std::shared_ptr<WebSocketPayload>> Inbox;
     std::deque<std::shared_ptr<WebSocketWrite>> Writes;
     asio::steady_timer Deadline, CloseDeadline, IdleTimer, PingTimer, PongTimer;
@@ -218,21 +222,24 @@ static std::string WebSocketError(std::string Error) {
     if (auto Colon = Error.find(':'); Colon != std::string::npos) Error.resize(Colon);
     return "[LUI:WebSocket] " + Error;
 }
-static void QueueWebSocket(const std::shared_ptr<WebSocketConnection>& Socket, int Reference,
-    NetworkCompletion::Kind Kind, std::string Error = {}, std::shared_ptr<WebSocketPayload> Payload = {}) {
-    if (!Reference) return;
+static bool PublishWebSocket(const std::shared_ptr<WebSocketConnection>& Socket, int Reference,
+    NetworkCompletion::Kind Kind, std::string Error, std::shared_ptr<WebSocketPayload> Payload) {
+    if (!Reference) return false;
     CheckWebSocketFault(Socket->Reservation->State, 5);
     NetworkCompletion Completion;
     Completion.Type = Kind; Completion.Reference = Reference; Completion.Error = std::move(Error);
     Completion.WebSocket = Socket; Completion.WebSocketData = std::move(Payload);
-    auto* Runtime = Socket->Network->Runtime; bool Queued = false;
-    {
-        std::lock_guard<std::mutex> Lock(Runtime->CompletionMutex);
-        if (!Runtime->ShuttingDown) for (auto& Delivery : Socket->Deliveries) if (Delivery.load() == Reference) {
-            Runtime->NetworkCompletions.push_back(std::move(Completion)); Delivery = -Reference; Queued = true; break;
-        }
+    auto* Runtime = Socket->Network->Runtime;
+    std::lock_guard<std::mutex> Lock(Runtime->CompletionMutex);
+    if (!Runtime->ShuttingDown) for (auto& Delivery : Socket->Deliveries) if (Delivery.load() == Reference) {
+        Runtime->NetworkCompletions.push_back(std::move(Completion)); Delivery = -Reference; return true;
     }
-    if (Queued) Lui::Native::NotifyOwner(Socket->Network->OwnerDomain);
+    return false;
+}
+static void QueueWebSocket(const std::shared_ptr<WebSocketConnection>& Socket, int Reference,
+    NetworkCompletion::Kind Kind, std::string Error = {}, std::shared_ptr<WebSocketPayload> Payload = {}) {
+    if (PublishWebSocket(Socket, Reference, Kind, std::move(Error), std::move(Payload)))
+        Lui::Native::NotifyOwner(Socket->Network->OwnerDomain);
 }
 static void FinishWebSocket(const std::shared_ptr<WebSocketConnection>& Socket, std::string Error, uint16_t Code = 1006, std::string Reason = {}) {
     if (Socket->Phase == 3) return;
@@ -388,7 +395,10 @@ static void WebSocketEvent(const std::shared_ptr<WebSocketConnection>& Socket, L
     }
     auto Payload = std::make_shared<WebSocketPayload>(Socket->Reservation, Socket->Accounting, std::move(Event.Data), Event.Kind == Kind::Binary, false);
     if (Socket->Waiter) QueueWebSocket(Socket, std::exchange(Socket->Waiter, 0), NetworkCompletion::Kind::WebSocketMessage, {}, std::move(Payload));
-    else Socket->Inbox.push_back(std::move(Payload));
+    else {
+        std::lock_guard<std::mutex> Lock(Socket->InboxMutex);
+        Socket->Inbox.push_back(std::move(Payload));
+    }
 }
 static void FeedWebSocket(const std::shared_ptr<WebSocketConnection>& Socket, std::string_view Bytes) {
     while (!Bytes.empty() && Socket->Phase != 3 && !Socket->PeerClosed) {
@@ -634,7 +644,20 @@ static std::shared_ptr<WebSocketConnection> CheckedWebSocket(lua_State* State) {
     auto At = Runtime->Network->WebSockets.find(Id);
     if (At == Runtime->Network->WebSockets.end()) luaL_error(State, "[LUI:WebSocket] Closed"); return At->second;
 }
-static int ReceiveWebSocket(lua_State* State) {
+static bool QueueBufferedWebSocket(const std::shared_ptr<WebSocketConnection>& Socket, int Reference) {
+    {
+        std::lock_guard<std::mutex> Lock(Socket->InboxMutex);
+        if (Socket->Inbox.empty()) return false;
+        // Keep the payload in the FIFO until admission succeeds. It still counts
+        // against all budgets while the normal, asynchronous completion is queued.
+        if (!PublishWebSocket(Socket, Reference, NetworkCompletion::Kind::WebSocketMessage, {}, Socket->Inbox.front()))
+            return true; // Retiring socket or runtime.
+        Socket->Inbox.pop_front();
+    }
+    Lui::Native::NotifyOwner(Socket->Network->OwnerDomain);
+    return true;
+}
+static int ReceiveWebSocketImpl(lua_State* State, bool Json) {
     CheckModuleEffect(State); auto Socket = CheckedWebSocket(State);
     // An emergency retires every admitted operation, including posted worker
     // jobs. Never admit another async operation on that permanently failed
@@ -642,21 +665,35 @@ static int ReceiveWebSocket(lua_State* State) {
     if (Socket->TerminalFailure) return Raise(State, "[LUI:WebSocket] %s", Socket->TerminalFailure == 1 ? "ResourceExhausted" : "IoError");
     CheckAwait(State);
     if (Socket->ReceiveReference) return Raise(State, "[LUI:WebSocket] ReadPending");
+    if (Json) {
+        if (lua_gettop(State) != 2 || !IsWebSocketJsonDecoder(State, 2))
+            return Raise(State, "[LUI:WebSocket] InvalidDecoder");
+        Socket->DecoderReference = lua_ref(State, 2);
+    }
     Socket->ReceiveReference = GetRuntime(State)->ActiveTaskReference; const int Reference = Socket->ReceiveReference;
     Socket->Deliveries[1] = Reference;
-    try { CheckWebSocketFault(Socket->Reservation->State, 2); BeginAwait(State); asio::post(Socket->Network->Io, WebSocketGuard(Socket, [Socket, Reference] {
-        if (!Socket->Inbox.empty()) {
-            auto Payload = std::move(Socket->Inbox.front()); Socket->Inbox.pop_front();
-            QueueWebSocket(Socket, Reference, NetworkCompletion::Kind::WebSocketMessage, {}, std::move(Payload));
-        } else if (Socket->Phase == 3) QueueWebSocket(Socket, Reference, NetworkCompletion::Kind::EndOfStream,
-            Socket->TerminalFailure == 1 ? "[LUI:WebSocket] ResourceExhausted" : Socket->TerminalFailure == 2 ? "[LUI:WebSocket] IoError" : Socket->Error);
-        else Socket->Waiter = Reference;
-    })); } catch (const std::bad_alloc&) {
+    try {
+        CheckWebSocketFault(Socket->Reservation->State, 2);
+        BeginAwait(State);
+        if (!QueueBufferedWebSocket(Socket, Reference)) {
+            asio::post(Socket->Network->Io, WebSocketGuard(Socket, [Socket, Reference] {
+                // Data or EOF may have arrived between the owner's check and
+                // this post. Recheck on the sole producer before going idle.
+                if (QueueBufferedWebSocket(Socket, Reference)) return;
+                if (Socket->Phase == 3) QueueWebSocket(Socket, Reference, NetworkCompletion::Kind::EndOfStream,
+                    Socket->TerminalFailure == 1 ? "[LUI:WebSocket] ResourceExhausted" : Socket->TerminalFailure == 2 ? "[LUI:WebSocket] IoError" : Socket->Error);
+                else Socket->Waiter = Reference;
+            }));
+        }
+    } catch (const std::bad_alloc&) {
         auto* Runtime = GetRuntime(State); Runtime->PendingAsyncReferences.erase(Socket->ReceiveReference); Runtime->ActiveTaskHasWaiter = false;
+        if (Socket->DecoderReference) lua_unref(State, std::exchange(Socket->DecoderReference, 0));
         Socket->ReceiveReference = 0; Socket->Deliveries[1] = 0; return Raise(State, "[LUI:WebSocket] ResourceExhausted");
     }
     return lua_yield(State, 0);
 }
+static int ReceiveWebSocket(lua_State* State) { return ReceiveWebSocketImpl(State, false); }
+static int ReceiveWebSocketJson(lua_State* State) { return ReceiveWebSocketImpl(State, true); }
 static int SendWebSocketImpl(lua_State* State) {
     CheckModuleEffect(State); auto Socket = CheckedWebSocket(State);
     if (Socket->Phase != 1 || Socket->OwnerCloseRequested || Socket->CancelPosted) return Raise(State, "[LUI:WebSocket] Closed");
@@ -716,6 +753,7 @@ static int WebSocketIndex(lua_State* State) {
     else if (!std::strcmp(Key, "CloseCode")) { std::lock_guard<std::mutex> Lock(Socket->SnapshotMutex); if (Socket->CloseCode) lua_pushinteger(State, Socket->CloseCode); else lua_pushnil(State); }
     else if (!std::strcmp(Key, "CloseReason")) { std::lock_guard<std::mutex> Lock(Socket->SnapshotMutex); lua_pushlstring(State, Socket->CloseReason.data(), Socket->CloseReason.size()); }
     else if (!std::strcmp(Key, "ReceiveAsync")) lua_pushcfunction(State, ReceiveWebSocket, "WebSocket.ReceiveAsync");
+    else if (!std::strcmp(Key, "ReceiveJsonAsync")) lua_pushcfunction(State, ReceiveWebSocketJson, "WebSocket.ReceiveJsonAsync");
     else if (!std::strcmp(Key, "SendAsync")) lua_pushcfunction(State, SendWebSocket, "WebSocket.SendAsync");
     else if (!std::strcmp(Key, "Close")) lua_pushcfunction(State, CloseWebSocket, "WebSocket.Close");
     else if (!std::strcmp(Key, "Cancel")) lua_pushcfunction(State, CancelWebSocket, "WebSocket.Cancel");
@@ -751,5 +789,6 @@ static void RegisterWebSocketTypes(lua_State* State) {
 }
 void PushWebSocketService(lua_State* State) {
     lua_newtable(State); lua_pushcfunction(State, ConnectWebSocket, "WebSocketService.ConnectAsync"); lua_setfield(State, -2, "ConnectAsync");
+    lua_pushcfunction(State, GetWebSocketJsonDecoder, "WebSocketService.GetJsonDecoder"); lua_setfield(State, -2, "GetJsonDecoder");
     lua_setreadonly(State, -1, true);
 }

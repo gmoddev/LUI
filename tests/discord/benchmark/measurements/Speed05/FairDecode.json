@@ -1,0 +1,562 @@
+[
+  {
+    "Client": "LUI",
+    "MeanUs": 1.0050415,
+    "BatchUsPerEvent": {
+      "P50": 0.991016,
+      "P95": 1.189844,
+      "P99": 1.520313,
+      "Max": 1.837109
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 1,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 1.1124481201171874,
+    "BatchUsPerEvent": {
+      "P50": 1.090625,
+      "P95": 1.178516,
+      "P99": 1.316016,
+      "Max": 1.405469
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 1,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 1.15970458984375,
+    "BatchUsPerEvent": {
+      "P50": 1.108203,
+      "P95": 1.479297,
+      "P99": 1.771875,
+      "Max": 1.801562
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 2,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 0.986697390625,
+    "BatchUsPerEvent": {
+      "P50": 0.947266,
+      "P95": 1.169531,
+      "P99": 1.241016,
+      "Max": 1.281641
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 2,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 0.9834289609375,
+    "BatchUsPerEvent": {
+      "P50": 0.954297,
+      "P95": 1.178906,
+      "P99": 1.283594,
+      "Max": 1.298438
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 3,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 1.10714111328125,
+    "BatchUsPerEvent": {
+      "P50": 1.086328,
+      "P95": 1.177344,
+      "P99": 1.300391,
+      "Max": 1.407422
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 3,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 1.1271514892578125,
+    "BatchUsPerEvent": {
+      "P50": 1.107031,
+      "P95": 1.198438,
+      "P99": 1.40625,
+      "Max": 1.416797
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 4,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 1.0211548203125,
+    "BatchUsPerEvent": {
+      "P50": 1.028906,
+      "P95": 1.197656,
+      "P99": 1.244922,
+      "Max": 1.549219
+    },
+    "Checksum": 2191360,
+    "Profile": "Small",
+    "Run": 4,
+    "Sha256": "958e06d0b3635408067d600dcfb837a62d44a6651d7ca4a2b82ea7fe85668549"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 1.771200578125,
+    "BatchUsPerEvent": {
+      "P50": 1.716797,
+      "P95": 2.154297,
+      "P99": 2.457031,
+      "Max": 2.517188
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 1,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 2.28006591796875,
+    "BatchUsPerEvent": {
+      "P50": 2.236719,
+      "P95": 2.466016,
+      "P99": 2.533984,
+      "Max": 2.845312
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 1,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 2.3589813232421877,
+    "BatchUsPerEvent": {
+      "P50": 2.324609,
+      "P95": 2.666406,
+      "P99": 3.084766,
+      "Max": 4.383203
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 2,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 1.731048609375,
+    "BatchUsPerEvent": {
+      "P50": 1.667969,
+      "P95": 2.162891,
+      "P99": 2.368359,
+      "Max": 2.491797
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 2,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 1.709729015625,
+    "BatchUsPerEvent": {
+      "P50": 1.664453,
+      "P95": 2.083984,
+      "P99": 2.297265,
+      "Max": 2.38164
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 3,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 2.2545440673828123,
+    "BatchUsPerEvent": {
+      "P50": 2.212891,
+      "P95": 2.470312,
+      "P99": 2.532031,
+      "Max": 2.836328
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 3,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 2.2803985595703127,
+    "BatchUsPerEvent": {
+      "P50": 2.232813,
+      "P95": 2.484375,
+      "P99": 2.651172,
+      "Max": 2.914844
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 4,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 1.7042175,
+    "BatchUsPerEvent": {
+      "P50": 1.634765,
+      "P95": 2.092578,
+      "P99": 2.289062,
+      "Max": 2.317578
+    },
+    "Checksum": 2191360,
+    "Profile": "Embed",
+    "Run": 4,
+    "Sha256": "7dfaadf74bdbe897ed8c4ff9fa138c6f74c7741ad90dd6150248025881939fad"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.1326202265625,
+    "BatchUsPerEvent": {
+      "P50": 3.094922,
+      "P95": 3.7375,
+      "P99": 3.879688,
+      "Max": 4.583203
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 1,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.8399139404296876,
+    "BatchUsPerEvent": {
+      "P50": 3.830078,
+      "P95": 3.890625,
+      "P99": 4.160156,
+      "Max": 4.387109
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 1,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.5971343994140623,
+    "BatchUsPerEvent": {
+      "P50": 3.574609,
+      "P95": 3.751562,
+      "P99": 3.936328,
+      "Max": 4.146094
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 2,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.1878204375,
+    "BatchUsPerEvent": {
+      "P50": 3.094531,
+      "P95": 3.783594,
+      "P99": 4.111328,
+      "Max": 4.283984
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 2,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.2503692890625002,
+    "BatchUsPerEvent": {
+      "P50": 3.232031,
+      "P95": 3.93125,
+      "P99": 4.042969,
+      "Max": 4.151172
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 3,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.646826171875,
+    "BatchUsPerEvent": {
+      "P50": 3.602344,
+      "P95": 3.911328,
+      "P99": 4.191406,
+      "Max": 4.339453
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 3,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.631414794921875,
+    "BatchUsPerEvent": {
+      "P50": 3.614453,
+      "P95": 3.748438,
+      "P99": 3.978906,
+      "Max": 4.197266
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 4,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.1686492734375,
+    "BatchUsPerEvent": {
+      "P50": 3.122656,
+      "P95": 3.85,
+      "P99": 3.998828,
+      "Max": 4.261328
+    },
+    "Checksum": 2191360,
+    "Profile": "Guild",
+    "Run": 4,
+    "Sha256": "d0e8e008be63f4788edf34d06164cf7dafa5b04e0501a16243e40e7a4186b093"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.5839660390625,
+    "BatchUsPerEvent": {
+      "P50": 3.501172,
+      "P95": 4.394141,
+      "P99": 4.659766,
+      "Max": 4.682031
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 1,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.930548095703125,
+    "BatchUsPerEvent": {
+      "P50": 3.875,
+      "P95": 4.135937,
+      "P99": 4.308594,
+      "Max": 4.464453
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 1,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 4.0255859375,
+    "BatchUsPerEvent": {
+      "P50": 3.966016,
+      "P95": 4.287891,
+      "P99": 4.493359,
+      "Max": 4.580078
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 2,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.651702875,
+    "BatchUsPerEvent": {
+      "P50": 3.569141,
+      "P95": 4.412891,
+      "P99": 4.589062,
+      "Max": 4.628906
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 2,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.602560421875,
+    "BatchUsPerEvent": {
+      "P50": 3.561328,
+      "P95": 4.219141,
+      "P99": 4.496484,
+      "Max": 4.56875
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 3,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.96297607421875,
+    "BatchUsPerEvent": {
+      "P50": 3.899219,
+      "P95": 4.152344,
+      "P99": 4.563281,
+      "Max": 4.633984
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 3,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.9611419677734374,
+    "BatchUsPerEvent": {
+      "P50": 3.906641,
+      "P95": 4.196875,
+      "P99": 4.327344,
+      "Max": 4.515234
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 4,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.62572328125,
+    "BatchUsPerEvent": {
+      "P50": 3.595313,
+      "P95": 4.342969,
+      "P99": 4.520312,
+      "Max": 4.655469
+    },
+    "Checksum": 2232320,
+    "Profile": "Rich",
+    "Run": 4,
+    "Sha256": "1bb74595ce85fdae4588811f7ad6d751acc7772b597aefe81f7dee594e6f7eb6"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.381964109375,
+    "BatchUsPerEvent": {
+      "P50": 3.348047,
+      "P95": 4.057813,
+      "P99": 4.20625,
+      "Max": 4.206641
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 1,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.397479248046875,
+    "BatchUsPerEvent": {
+      "P50": 3.376953,
+      "P95": 3.501562,
+      "P99": 3.753125,
+      "Max": 4.006641
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 1,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.4403900146484374,
+    "BatchUsPerEvent": {
+      "P50": 3.417578,
+      "P95": 3.556641,
+      "P99": 3.792187,
+      "Max": 4.170703
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 2,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.426815765625,
+    "BatchUsPerEvent": {
+      "P50": 3.380078,
+      "P95": 4.108594,
+      "P99": 4.342188,
+      "Max": 4.357422
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 2,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.4116760390625,
+    "BatchUsPerEvent": {
+      "P50": 3.417578,
+      "P95": 3.866406,
+      "P99": 4.195703,
+      "Max": 4.198438
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 3,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.446136474609375,
+    "BatchUsPerEvent": {
+      "P50": 3.404688,
+      "P95": 3.608594,
+      "P99": 3.639453,
+      "Max": 3.767187
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 3,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  },
+  {
+    "Client": "Node",
+    "MeanUs": 3.4300048828125,
+    "BatchUsPerEvent": {
+      "P50": 3.401172,
+      "P95": 3.555078,
+      "P99": 3.990625,
+      "Max": 4.164062
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 4,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  },
+  {
+    "Client": "LUI",
+    "MeanUs": 3.41612246875,
+    "BatchUsPerEvent": {
+      "P50": 3.367969,
+      "P95": 4.145313,
+      "P99": 4.240625,
+      "Max": 4.257031
+    },
+    "Checksum": 2288640,
+    "Profile": "Mixed",
+    "Run": 4,
+    "Sha256": "a640bf3b2dbf7e0bc480065d4df69d05a9ee90532041fb59288a79d225f9f2ad"
+  }
+]

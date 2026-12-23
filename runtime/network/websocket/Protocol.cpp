@@ -2,7 +2,11 @@
 #include <openssl/evp.h>
 #include <openssl/rand.h>
 #include <algorithm>
+#include <cstring>
 #include <limits>
+#if defined(_M_X64) || defined(__SSE2__)
+#include <emmintrin.h>
+#endif
 
 namespace Lui::WebSocket {
 namespace {
@@ -120,7 +124,33 @@ Error BuildHandshake(const Lui::Http::Url& Url, const std::vector<Lui::Http::Fie
 
 bool ValidUtf8(std::string_view Text) {
     size_t Index = 0;
+#if defined(_M_X64) || defined(__SSE2__)
+    size_t NextBlock = 0;
+#endif
     while (Index < Text.size()) {
+#if defined(_M_X64) || defined(__SSE2__)
+        // The high bits of a whole ASCII run can be tested together. Fall
+        // through at the first mixed block for complete scalar validation.
+        while (Index >= NextBlock && Text.size() - Index >= 64) {
+            const auto* Bytes = reinterpret_cast<const __m128i*>(Text.data() + Index);
+            const auto A = _mm_or_si128(_mm_loadu_si128(Bytes), _mm_loadu_si128(Bytes + 1));
+            const auto B = _mm_or_si128(_mm_loadu_si128(Bytes + 2), _mm_loadu_si128(Bytes + 3));
+            if (_mm_movemask_epi8(_mm_or_si128(A, B))) {
+                // Avoid reloading a full block at every multibyte scalar.
+                NextBlock = Index + 64;
+                break;
+            }
+            Index += 64;
+        }
+        if (Index == Text.size()) break;
+#endif
+        // ASCII runs are already complete scalar values. Unaligned fixed-size
+        // copies stay in bounds and work on both common byte orders.
+        if (Text.size() - Index >= sizeof(uint64_t)) {
+            uint64_t Word;
+            std::memcpy(&Word, Text.data() + Index, sizeof(Word));
+            if (!(Word & 0x8080808080808080ull)) { Index += sizeof(Word); continue; }
+        }
         const auto Lead = static_cast<uint8_t>(Text[Index++]);
         if (Lead < 0x80) continue;
         unsigned Count;

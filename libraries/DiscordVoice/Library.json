@@ -1,0 +1,11 @@
+{
+  "SchemaVersion": 1,
+  "Name": "DiscordVoice",
+  "TargetSdk": "0.1.0-preview.5",
+  "Status": "Development",
+  "Requires": ["Discord", "Json", "Stdio"],
+  "SupportFiles": ["Wave.luau"],
+  "Modules": [
+    {"Name": "DiscordVoice", "Summary": "Optional private pipe adapter for Discord voice playback.", "Types": [], "Functions": ["Open", "JoinMember", "Wav"]}
+  ]
+}

@@ -14,6 +14,7 @@ local function Fail(Code: string): never
 end
 
 local function Bounds(Options: Limits?): (number, number, number)
+    if Options == nil then return 1048576, 64, 100000 end
     local function Limit(Value: number?, Ceiling: number): number
         if Value == nil then return Ceiling end
         if type(Value) ~= "number" or Value ~= Value or Value % 1 ~= 0 or Value < 1 or Value > Ceiling then
@@ -21,22 +22,24 @@ local function Bounds(Options: Limits?): (number, number, number)
         end
         return Value
     end
-    if Options ~= nil then
-        if type(Options) ~= "table" or getmetatable(Options) ~= nil then Fail("InvalidOptions") end
-        for Key in Options :: any do
-            if Key ~= "MaxBytes" and Key ~= "MaxDepth" and Key ~= "MaxNodes" then Fail("InvalidOptions") end
-        end
+    if type(Options) ~= "table" or getmetatable(Options) ~= nil then Fail("InvalidOptions") end
+    for Key in Options :: any do
+        if Key ~= "MaxBytes" and Key ~= "MaxDepth" and Key ~= "MaxNodes" then Fail("InvalidOptions") end
     end
-    return Limit(if Options then Options.MaxBytes else nil, 1048576),
-        Limit(if Options then Options.MaxDepth else nil, 64),
-        Limit(if Options then Options.MaxNodes else nil, 100000)
+    return Limit(Options.MaxBytes, 1048576), Limit(Options.MaxDepth, 64), Limit(Options.MaxNodes, 100000)
 end
 
 local function ValidUtf8(Text: string, Checkpoint: (() -> ())?)
+    -- LUI's Luau build validates strict UTF-8 (including surrogate rejection).
+    -- Cooperative callers still yield during validation at byte checkpoints.
+    if not Checkpoint then
+        if not utf8.len(Text) then Fail("InvalidUtf8") end
+        return
+    end
     local Index, Length = 1, #Text
     local NextCheckpoint = 256
     while Index <= Length do
-        if Checkpoint and Index >= NextCheckpoint then Checkpoint(); NextCheckpoint = Index + 256 end
+        if Index >= NextCheckpoint then Checkpoint(); NextCheckpoint = Index + 256 end
         local First = string.byte(Text, Index)
         local Count, Scalar, Minimum = 0, 0, 0
         if First < 128 then Index += 1; continue
@@ -83,15 +86,15 @@ function Json.Encode(Input: any, Options: Limits?): string
         if #Text > MaxBytes then Fail("LimitExceeded") end
         ValidUtf8(Text); Append('"')
         local Start = 1
-        for Index = 1, #Text do
+        while true do
+            local Index = string.find(Text, '[%z\1-\31"\\]', Start)
+            if not Index then break end
             local Byte = string.byte(Text, Index)
-            if Byte < 32 or Byte == 34 or Byte == 92 then
-                Append(string.sub(Text, Start, Index - 1))
-                if Byte == 34 then Append('\\"')
-                elseif Byte == 92 then Append('\\\\')
-                else Append(string.format("\\u%04x", Byte)) end
-                Start = Index + 1
-            end
+            Append(string.sub(Text, Start, Index - 1))
+            if Byte == 34 then Append('\\"')
+            elseif Byte == 92 then Append('\\\\')
+            else Append(string.format("\\u%04x", Byte)) end
+            Start = Index + 1
         end
         Append(string.sub(Text, Start)); Append('"')
     end
@@ -150,6 +153,22 @@ function Json.Encode(Input: any, Options: Limits?): string
     return table.concat(Parts)
 end
 
+local ByteAt, Find, Slice = string.byte, string.find, string.sub
+
+-- Compact protocol packets can be scanned with plain, linear byte searches.
+-- A literal control anywhere selects the full scanner (including whitespace
+-- between tokens). Escaped strings always take the regular unescape path.
+local Controls: {string} = {}
+for Code = 0, 31 do Controls[Code + 1] = string.char(Code) end
+table.freeze(Controls)
+local function Compact(Text: string): boolean
+    if #Text < 128 then return false end
+    for _, Control in Controls do
+        if Find(Text, Control, 1, true) then return false end
+    end
+    return true
+end
+
 function Json.Decode(Text: string, Options: Limits?, Checkpoint: (() -> ())?): any
     local MaxBytes, MaxDepth, MaxNodes = Bounds(Options)
     if Checkpoint ~= nil and type(Checkpoint) ~= "function" then Fail("InvalidOptions") end
@@ -157,16 +176,22 @@ function Json.Decode(Text: string, Options: Limits?, Checkpoint: (() -> ())?): a
     if #Text > MaxBytes then Fail("LimitExceeded") end
     ValidUtf8(Text, Checkpoint)
     local Index, Nodes, Length = 1, 0, #Text
+    local FastStrings = not Checkpoint and Compact(Text)
+    local EscapeAt = 0
     local NextCheckpoint = 256
-    local function Node()
-        Nodes += 1; if Nodes > MaxNodes then Fail("LimitExceeded") end
-    end
     local function Byte(): number
         if Checkpoint and Index >= NextCheckpoint then Checkpoint(); NextCheckpoint = Index + 256 end
-        return string.byte(Text, Index) or -1
+        return ByteAt(Text, Index) or -1
     end
-    local function Space()
-        while Byte() == 32 or Byte() == 9 or Byte() == 10 or Byte() == 13 do Index += 1 end
+    local function Space(): number
+        if Checkpoint and Index >= NextCheckpoint then Checkpoint(); NextCheckpoint = Index + 256 end
+        local Current = ByteAt(Text, Index) or -1
+        if Current > 32 then return Current end
+        while Current == 32 or Current == 9 or Current == 10 or Current == 13 do
+            Index += 1
+            Current = Byte()
+        end
+        return Current
     end
     local function Hex(): number
         local Result = 0
@@ -181,18 +206,39 @@ function Json.Decode(Text: string, Options: Limits?, Checkpoint: (() -> ())?): a
         return Result
     end
     local function String(): string
-        if Byte() ~= 34 then Fail("InvalidJson") end
         Index += 1
-        local Start = Index
+        local Start, QuoteAt = Index, 0
+        if not Checkpoint then
+            if FastStrings then
+                if EscapeAt < Index then EscapeAt = Find(Text, '\\', Index, true) or Length + 1 end
+                local Stop = Find(Text, '"', Index, true)
+                if not Stop then return Fail("InvalidJson") end
+                if Stop < EscapeAt then
+                    Index = Stop + 1
+                    return Slice(Text, Start, Stop - 1)
+                end
+                Index, QuoteAt = EscapeAt, Stop
+            else
+                -- Scan once to the first quote, escape or forbidden control byte.
+                -- Most protocol keys and IDs need neither unescaping nor a parts table.
+                local At = Find(Text, '[%z\1-\31"\\]', Index)
+                if not At then return Fail("InvalidJson") end
+                if ByteAt(Text, At) == 34 then
+                    Index = At + 1
+                    return Slice(Text, Start, At - 1)
+                end
+                Index = At
+            end
+        end
         local Parts: {string} = {}
         while Index <= Length do
             local Current = Byte()
             if Current == 34 then
-                table.insert(Parts, string.sub(Text, Start, Index - 1)); Index += 1
+                table.insert(Parts, Slice(Text, Start, Index - 1)); Index += 1
                 return table.concat(Parts)
             elseif Current < 32 then Fail("InvalidJson")
             elseif Current == 92 then
-                table.insert(Parts, string.sub(Text, Start, Index - 1)); Index += 1
+                table.insert(Parts, Slice(Text, Start, Index - 1)); Index += 1
                 local Escape = Byte(); Index += 1
                 if Escape == 34 then table.insert(Parts, '"')
                 elseif Escape == 92 then table.insert(Parts, "\\")
@@ -205,7 +251,7 @@ function Json.Decode(Text: string, Options: Limits?, Checkpoint: (() -> ())?): a
                 elseif Escape == 117 then
                     local Scalar = Hex()
                     if Scalar >= 55296 and Scalar <= 56319 then
-                        if Byte() ~= 92 or string.byte(Text, Index + 1) ~= 117 then Fail("InvalidJson") end
+                        if Byte() ~= 92 or ByteAt(Text, Index + 1) ~= 117 then Fail("InvalidJson") end
                         Index += 2
                         local Low = Hex()
                         if Low < 56320 or Low > 57343 then Fail("InvalidJson") end
@@ -214,65 +260,106 @@ function Json.Decode(Text: string, Options: Limits?, Checkpoint: (() -> ())?): a
                     table.insert(Parts, utf8.char(Scalar))
                 else Fail("InvalidJson") end
                 Start = Index
+                if FastStrings then
+                    if EscapeAt < Index then EscapeAt = Find(Text, '\\', Index, true) or Length + 1 end
+                    -- Cache both searches so strings with many escapes stay linear.
+                    if QuoteAt < Index then
+                        QuoteAt = Find(Text, '"', Index, true) or Length + 1
+                    end
+                    Index = if EscapeAt < QuoteAt then EscapeAt else QuoteAt
+                elseif not Checkpoint then
+                    local At = Find(Text, '[%z\1-\31"\\]', Index)
+                    if not At then return Fail("InvalidJson") end
+                    Index = At
+                end
             else Index += 1 end
         end
         return Fail("InvalidJson")
     end
-    local function Number(): number
-        local Start = Index
-        if Byte() == 45 then Index += 1 end
-        if Byte() == 48 then Index += 1
-        elseif Byte() >= 49 and Byte() <= 57 then
-            repeat Index += 1 until Byte() < 48 or Byte() > 57
+    local function Number(First: number): number
+        if not Checkpoint and First >= 48 and First <= 57 then
+            local After = ByteAt(Text, Index + 1)
+            if After == 44 or After == 125 or After == 93 then
+                Index += 1
+                return First - 48
+            end
+        end
+        local Start, Current = Index, First
+        if Current == 45 then Index += 1; Current = Byte() end
+        if Current == 48 then Index += 1; Current = Byte()
+        elseif Current >= 49 and Current <= 57 then
+            if Checkpoint then
+                repeat Index += 1; Current = Byte() until Current < 48 or Current > 57
+            else
+                local _, Last = Find(Text, "^%d+", Index)
+                if not Last then return Fail("InvalidJson") end
+                Index = Last + 1
+                Current = ByteAt(Text, Index) or -1
+            end
         else Fail("InvalidJson") end
-        if Byte() == 46 then
-            Index += 1
-            if Byte() < 48 or Byte() > 57 then Fail("InvalidJson") end
-            repeat Index += 1 until Byte() < 48 or Byte() > 57
+        if Current == 46 then
+            Index += 1; Current = Byte()
+            if Current < 48 or Current > 57 then Fail("InvalidJson") end
+            repeat Index += 1; Current = Byte() until Current < 48 or Current > 57
         end
-        if Byte() == 69 or Byte() == 101 then
-            Index += 1
-            if Byte() == 43 or Byte() == 45 then Index += 1 end
-            if Byte() < 48 or Byte() > 57 then Fail("InvalidJson") end
-            repeat Index += 1 until Byte() < 48 or Byte() > 57
+        if Current == 69 or Current == 101 then
+            Index += 1; Current = Byte()
+            if Current == 43 or Current == 45 then Index += 1; Current = Byte() end
+            if Current < 48 or Current > 57 then Fail("InvalidJson") end
+            repeat Index += 1; Current = Byte() until Current < 48 or Current > 57
         end
-        local Result = tonumber(string.sub(Text, Start, Index - 1))
+        local Result = tonumber(Slice(Text, Start, Index - 1))
         if Result == nil or Result ~= Result or Result == math.huge or Result == -math.huge then Fail("InvalidJson") end
         return Result :: number
     end
     local function Value(Depth: number): any
-        Node(); if Depth > MaxDepth then Fail("LimitExceeded") end
-        Space()
-        local Current = Byte()
+        Nodes += 1
+        if Nodes > MaxNodes or Depth > MaxDepth then Fail("LimitExceeded") end
+        -- Compact input almost always starts on the next token. Defer
+        -- whitespace and cooperative work to Space only when necessary.
+        local Current = ByteAt(Text, Index) or -1
+        if Checkpoint or Current <= 32 then Current = Space() end
         if Current == 34 then return String()
-        elseif Current == 45 or (Current >= 48 and Current <= 57) then return Number()
+        elseif Current == 45 or (Current >= 48 and Current <= 57) then return Number(Current)
         elseif Current == 91 then
-            Index += 1; Space()
+            Index += 1
             local Result: {any} = setmetatable({}, ArrayMeta)
-            if Byte() == 93 then Index += 1; return Result end
+            if Space() == 93 then Index += 1; return Result end
             while true do
-                table.insert(Result, Value(Depth + 1)); Space()
-                if Byte() == 93 then Index += 1; return Result end
-                if Byte() ~= 44 then Fail("InvalidJson") end
+                table.insert(Result, Value(Depth + 1))
+                local End = ByteAt(Text, Index) or -1
+                if Checkpoint or End <= 32 then End = Space() end
+                if End == 93 then Index += 1; return Result end
+                if End ~= 44 then Fail("InvalidJson") end
                 Index += 1
             end
         elseif Current == 123 then
-            Index += 1; Space()
+            Index += 1
             local Result: {[string]: any} = setmetatable({}, ObjectMeta)
-            if Byte() == 125 then Index += 1; return Result end
+            local Head = ByteAt(Text, Index) or -1
+            if Checkpoint or Head <= 32 then Head = Space() end
+            if Head == 125 then Index += 1; return Result end
             while true do
-                Node(); Space(); local Key = String(); Space()
-                if rawget(Result, Key) ~= nil then Fail("DuplicateKey") end
-                if Byte() ~= 58 then Fail("InvalidJson") end
-                Index += 1; Result[Key] = Value(Depth + 1); Space()
-                if Byte() == 125 then Index += 1; return Result end
-                if Byte() ~= 44 then Fail("InvalidJson") end
+                Nodes += 1
+                if Nodes > MaxNodes then Fail("LimitExceeded") end
+                if Head ~= 34 then Fail("InvalidJson") end
+                local Key = String()
+                if Result[Key] ~= nil then Fail("DuplicateKey") end
+                if (Checkpoint or ByteAt(Text, Index) ~= 58) and Space() ~= 58 then Fail("InvalidJson") end
                 Index += 1
+                Result[Key] = Value(Depth + 1)
+                local End = ByteAt(Text, Index) or -1
+                if Checkpoint or End <= 32 then End = Space() end
+                if End == 125 then Index += 1; return Result end
+                if End ~= 44 then Fail("InvalidJson") end
+                Index += 1
+                Head = ByteAt(Text, Index) or -1
+                if Checkpoint or Head <= 32 then Head = Space() end
             end
         end
-        if string.sub(Text, Index, Index + 3) == "true" then Index += 4; return true end
-        if string.sub(Text, Index, Index + 4) == "false" then Index += 5; return false end
-        if string.sub(Text, Index, Index + 3) == "null" then Index += 4; return Null end
+        if Current == 116 and Slice(Text, Index, Index + 3) == "true" then Index += 4; return true end
+        if Current == 102 and Slice(Text, Index, Index + 4) == "false" then Index += 5; return false end
+        if Current == 110 and Slice(Text, Index, Index + 3) == "null" then Index += 4; return Null end
         return Fail("InvalidJson")
     end
     local Result = Value(1); Space()

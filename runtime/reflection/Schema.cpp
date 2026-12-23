@@ -226,6 +226,7 @@ static constexpr ServiceMethodDefinition ServiceMethods[] = {
     {"HttpService", "CancelAll", "(Self: HttpService) -> ()"},
     {"HttpService", "CreateCancellationToken", "(Self: HttpService) -> HttpCancellationToken"},
     {"WebSocketService", "ConnectAsync", "(Self: WebSocketService, Url: string, Options: WebSocketOptions?) -> WebSocket"},
+    {"WebSocketService", "GetJsonDecoder", "(Self: WebSocketService, Null: {}, ArrayMeta: {}, ObjectMeta: {}) -> (Text: string) -> any"},
     {"HttpServerService", "CreateServer", "(Self: HttpServerService, Options: HttpServerOptions) -> HttpServer"},
 };
 
@@ -391,6 +392,7 @@ static constexpr ServiceMethodDefinition ObjectMethods[] = {
     {"HttpServer", "RouteWebSocket", "(Self: HttpServer, Path: string, Handler: (Socket: WebSocket, Request: HttpRequest) -> (), Options: WebSocketServerOptions?) -> ()"},
     {"WebSocket", "SendAsync", "(Self: WebSocket, Data: string | buffer, Binary: boolean?) -> ()"},
     {"WebSocket", "ReceiveAsync", "(Self: WebSocket) -> WebSocketMessage?"},
+    {"WebSocket", "ReceiveJsonAsync", "(Self: WebSocket, Decoder: (Text: string) -> any) -> any"},
     {"WebSocket", "Close", "(Self: WebSocket, Code: number?, Reason: string?) -> ()"},
     {"WebSocket", "Cancel", "(Self: WebSocket) -> ()"},
     {"NativeHandle", "Close", "(Self: NativeHandle) -> boolean"},

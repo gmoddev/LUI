@@ -1,0 +1,100 @@
+{
+  "Host": "375be554f08c30a214b6eadd241044231713d89699ab0bd537ad3d39b0505fb4",
+  "Runtime": "ad0111a56e0071c366e4973f2a1d3558665907805c8acef2f65ed85eeb225d20",
+  "Archive": "f3930bb30afd3a8bdf6142c73f554cdb518cbc6ae9c8b7de7c594c5985315d2a",
+  "Profiles": {
+    "Small": {
+      "EventsPerRun": 32768,
+      "Group": 8,
+      "Sha256": "865dbc38e9ce7e483941aa239089e816082abe62e8f65227e581c35d46fae9d0",
+      "SamplesUs": [
+        {
+          "Decode": 11.3245,
+          "Dispatch": 2.0735,
+          "InsideGap": 8.3678,
+          "BoundaryGap": 62.8257
+        },
+        {
+          "Decode": 11.3832,
+          "Dispatch": 2.0627,
+          "InsideGap": 8.6827,
+          "BoundaryGap": 63.2918
+        },
+        {
+          "Decode": 10.5629,
+          "Dispatch": 1.9107,
+          "InsideGap": 7.3783,
+          "BoundaryGap": 60.6062
+        }
+      ],
+      "MediansUs": {
+        "Decode": 11.3245,
+        "Dispatch": 2.0627,
+        "InsideGap": 8.3678,
+        "BoundaryGap": 62.8257
+      }
+    },
+    "Embed": {
+      "EventsPerRun": 32768,
+      "Group": 8,
+      "Sha256": "429dd035d357371bcb48b48a00d708fc5cbc0940122d9a88e88b76137847bf90",
+      "SamplesUs": [
+        {
+          "Decode": 19.8068,
+          "Dispatch": 2.1187,
+          "InsideGap": 9.1616,
+          "BoundaryGap": 69.8398
+        },
+        {
+          "Decode": 20.2544,
+          "Dispatch": 2.1933,
+          "InsideGap": 9.6995,
+          "BoundaryGap": 70.5156
+        },
+        {
+          "Decode": 19.6293,
+          "Dispatch": 2.1153,
+          "InsideGap": 9.395,
+          "BoundaryGap": 66.8532
+        }
+      ],
+      "MediansUs": {
+        "Decode": 19.8068,
+        "Dispatch": 2.1187,
+        "InsideGap": 9.395,
+        "BoundaryGap": 69.8398
+      }
+    },
+    "Guild": {
+      "EventsPerRun": 32768,
+      "Group": 8,
+      "Sha256": "c4e748ee2c3c5ae86029ef095122419bc645f9769338491c439387c25077bcc7",
+      "SamplesUs": [
+        {
+          "Decode": 33.4151,
+          "Dispatch": 2.197,
+          "InsideGap": 9.1347,
+          "BoundaryGap": 68.3239
+        },
+        {
+          "Decode": 33.3156,
+          "Dispatch": 2.1739,
+          "InsideGap": 9.0535,
+          "BoundaryGap": 67.257
+        },
+        {
+          "Decode": 32.4291,
+          "Dispatch": 2.1047,
+          "InsideGap": 8.4459,
+          "BoundaryGap": 66.404
+        }
+      ],
+      "MediansUs": {
+        "Decode": 33.3156,
+        "Dispatch": 2.1739,
+        "InsideGap": 9.0535,
+        "BoundaryGap": 67.257
+      }
+    }
+  }
+}
