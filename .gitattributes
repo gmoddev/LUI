@@ -1,3 +1,4 @@
-# This shipped module is verified byte-for-byte by the captured project lock.
+# These shipped modules are verified byte-for-byte by the captured project locks.
 examples/headless-websocket/Vendor/Json/Json.luau text eol=lf
+examples/conversation/Vendor/LuiUI/*.luau text eol=lf
 tests/images/*.sh text eol=lf

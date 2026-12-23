@@ -42,7 +42,7 @@ local function Array(Value,Maximum)
     if not Plain(Value) or #Value>Maximum then return false end
     local Count=0
     for Key in Value do
-        if not Integer(Key,1,Maximum) then return false end
+        if not Integer(Key,1,#Value) then return false end
         Count+=1
     end
     return Count==#Value
