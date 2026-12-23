@@ -29,6 +29,7 @@ await GenerateGuides();
 await TagSearchPages(Output, Version);
 const Home = Expand(await ReadText(Path.join(Site, 'Content/Preview6/Home.mdx.in')));
 await Write(Path.join(Docs, 'index.mdx'), Home);
+await Write(Path.join(Docs, '404.md'), Expand(await ReadText(Path.join(Site, 'Content/Preview6/NotFound.md.in'))));
 const CountPages = async Root => (await ReadDirectory(Root, { recursive: true })).filter(Name => /\.mdx?$/.test(Name)).length;
 const Current = {
   SdkVersion: Version, PublicCommit: Release.PublicCommit,
@@ -41,7 +42,7 @@ const ProjectCount = (await ReadDirectory(Projects)).length;
 Report.Releases.push(Current);
 Report.Documentation.push({ Version, ...Coverage, ReferenceExamples: ProjectCount });
 await Write(ReportPath, Json({
-  ...Current, Pages: await CountPages(Docs) + 1, Releases: Report.Releases, Development: Report.Development,
+  ...Current, Pages: await CountPages(Docs), Releases: Report.Releases, Development: Report.Development,
   DocumentationRevision: '2026-12-23', Documentation: Report.Documentation,
 }));
 console.log('[LUI:Docs] ' + Version + ' · ' + Current.Pages + ' pages, ' + Coverage.Members +

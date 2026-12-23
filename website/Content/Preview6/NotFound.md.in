@@ -1,0 +1,15 @@
+---
+title: Page not found
+description: Find the right LUI SDK guide, reference page or archived version.
+template: splash
+pagefind: false
+---
+
+This link may belong to another SDK version. Choose a version in the header, or press **Ctrl+K** (⌘K on macOS) to search the docs.
+
+- [Start with the current SDK]({{Base}}/guides/install/)
+- [Browse the API reference]({{Base}}/api/)
+- [Find an example]({{Base}}/examples/)
+- [Return to LUI documentation](/LUI/)
+
+For older projects, see the [Preview 2 reference](/LUI/docs/sdk-0.1.0-preview.2/api/) or the [Preview 1 reference](/LUI/docs/sdk-0.1.0-preview.1/api/).
