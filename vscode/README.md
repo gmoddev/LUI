@@ -1,9 +1,6 @@
 # LUI Preview for VS Code
 
-For the developer bundle, follow [the SDK guide](../docs/SDK.md): install the
-included VSIX, choose the extracted SDK once, create a project, check and run.
-The public download and clean-machine SDK release gates remain open. The
-source-build instructions below remain available for framework contributors.
+Install the VSIX bundled with your [verified SDK](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/install/#vs-code). Select the folder containing `SdkManifest.json`, then [create a project](../docs/SDK.md#start-a-project) and run **LUI: Check Types**. [Preview 6c diagnostics](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/diagnostics/) include type details and import chains. The source build steps below are for framework developers.
 
 The extension shows an Instance tree, resolved layout diagram, read-only properties and source navigation. Application code runs in separate preview/native processes. The diagram inspects logical layout; native preview provides actual platform controls.
 

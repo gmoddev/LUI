@@ -33,7 +33,7 @@ export const Runs = {
   records: [Stream + ' --providers SQLite --grant Storage -- list', 'To create a note, replace `list` with `add "first note"`. Reuse the same project directory and run one writer at a time.'],
   'live-records': [Stream + ' --providers SQLite --database-root "$Database" -- list', 'Set `$Database` to a dedicated private directory (mode 0700 on Linux). Replace `list` with `add "first record"` for a first write.'],
   'json-client': [Window, 'The window should show **Local JSON status: Ready** after its local request completes.'],
-  'headless-websocket': ['headless --grant network.client --http-origin http://127.0.0.1:18081 --diagnostics development', 'Start a compatible local server first. It must return `{"Protocol":"lui.echo.v1"}` at `/config` and echo WebSocket text at `/echo` with that protocol. For a self-contained test use ' + Link('websocket-echo', 'guides/networking/') + '.'],
+  'headless-websocket': ['headless --grant network.client --http-origin http://127.0.0.1:18081 --diagnostics development', 'In a second terminal in this project, run the included `python Fixture.py` with Python 3. Stop it with Ctrl+C after the client finishes. A replacement server must return `{"Protocol":"lui.echo.v1"}` at `/config` and echo WebSocket text at `/echo` with that protocol. For a self-contained test use ' + Link('websocket-echo', 'guides/networking/') + '.'],
   'websocket-echo': ['headless --grant network.client,network.server --http-origin http://127.0.0.1:18083 --diagnostics development', 'Leave port 18083 free. Both ends of the connection run inside this example.'],
   'json-lines': [Stream, 'Pipe one UTF-8 JSON value per line to standard input, then close the input stream.'],
   'pipe-copy': [Stream, Binary],

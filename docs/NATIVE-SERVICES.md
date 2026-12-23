@@ -3,8 +3,8 @@
 **Audience: advanced app authors and people embedding or extending LUI.** The
 provider ownership, ABI and shutdown sections describe framework integration;
 ordinary SDK apps do not implement these pieces. For app-private settings, start
-with the [Preferences guide](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/libraries/luiworkbench/preferences/).
-For service calls, the [API reference](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/api/)
+with the [Preferences guide](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/libraries/luiworkbench/preferences/).
+For service calls, the [API reference](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/api/)
 provides setup and examples. Public handles are opaque resources, not exposed
 backend/toolkit objects.
 

@@ -85,4 +85,4 @@ downloaded-file launch and signing remain release gates.
 
 Projects retain their exact SDK version and inventory pin. Reopening a project
 never silently upgrades its SDK or downloads dependencies. Read the included
-[SDK guide](SDK.md) for setup, VS Code, checking and packaging.
+[Preview 2 SDK guide](SDK-PREVIEW-2-GUIDE.md) for setup, VS Code, checking and packaging.

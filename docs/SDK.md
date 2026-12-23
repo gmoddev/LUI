@@ -1,163 +1,43 @@
-# LUI Preview 2 SDK archive
+# LUI SDK and VS Code
 
-For the current Windows and Linux SDK, see [Install Preview 6c](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/install/), [upgrade a project](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/workflow/) and the [Preview 6 changes](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/release/).
+Build a native desktop app or a headless tool in Luau. The current release is [Preview 6c](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.6c). The [documentation website](https://gmoddev.github.io/LUI/) includes working projects, the API reference and a version selector.
 
-This archived page retains the Preview 2 download and tooling workflow. Keep its SDK and project pins together. For a versioned API reference, use the [Preview 2 documentation](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/api/).
+## Choose an SDK
 
-The Windows x64 preview SDK is a portable developer bundle. Its build pipeline is experimental; a publicly signed download and general clean-machine support are not yet qualified. Use only an artifact whose publisher and release identity you trust. The adjacent checksum and `lui doctor` verify consistency, not publisher authenticity.
+[Install and verify your download](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/install/). These previews are unsigned. Keep system protections enabled and compare the SHA-256 for the exact asset before installing.
 
-Download [preview.2](https://github.com/gmoddev/LUI/releases/tag/sdk-v0.1.0-preview.2)
-and follow its [versioned setup guide](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/guides/setup/).
-See [release notes](SDK-PREVIEW-2.md) for tested profiles and remaining limits.
+- **Windows x64** — choose Portable for a first app. Shared WinUI uses installed runtimes. The Direct2D edition targets a [smaller set of controls](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/direct2d/) and source projects.
+- **Linux x64** — extract the archive with executable permissions intact. Desktop applications need GTK 4.10 or newer. [Headless tools](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/headless/) can run without a display.
 
-## Start a project
-
-Extract the complete SDK to a permanent folder. Keep all subdirectories together. The bundle includes a self-contained CLI, checker, native WinUI host, isolated layout inspector, packaging tool, types, offline guide and VS Code extension. Application authors do not need the .NET SDK or a compiler. Windows runtime prerequisites and the downloaded-file launch path must pass release qualification before this bundle is advertised as a supported public download.
-
-From PowerShell in the SDK folder:
-
-```powershell
-./lui.cmd doctor
-./lui.cmd new "$env:USERPROFILE/Projects/MyApp"
-./lui.cmd check "$env:USERPROFILE/Projects/MyApp/lui.json"
-./lui.cmd run "$env:USERPROFILE/Projects/MyApp/lui.json"
-```
-
-Choose a parent folder that exists and a project directory that does not. Click the button in the native window. Edit `Src/Main.luau`, save, close the window and run again. Native restart on save and application-authored automated test commands are planned.
-
-For short `lui` commands, optionally add the SDK's `Cli` directory to your user PATH. The launcher discovers its own SDK; no per-component paths are needed. `--sdk <directory>` or `LUI_SDK` selects an explicit installation. A project's `LuiToolchain.json` requires the exact version and SDK inventory digest. Install versions side by side; reopening a project never upgrades its SDK or downloads dependencies.
+Run `.\lui.cmd doctor` on Windows or `./lui doctor` on Linux from the SDK directory. A successful result checks the integrity of this installation. Keep existing SDKs when [upgrading a project](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/workflow/). Both the version and the manifest hash in `LuiToolchain.json` must match the selected SDK edition.
 
 ## VS Code
 
-With SDK `0.1.0-preview.2`, create a project with optional application
-libraries already included:
+1. Choose **Extensions → Install from VSIX…** and open `Editor/LUI.vsix` from your verified SDK.
+2. Run **LUI: Choose SDK**. Select the folder containing `SdkManifest.json`. The extension leaves your project pin in place.
+3. Open the folder containing `lui.json`. For an app with locked package dependencies, use **LUI: Restore Locked Packages** before checking.
+4. Run **LUI: Check Types** and inspect the first entry in **Problems**. [Fix project diagnostics](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/diagnostics/) explains import cycles, type mismatches and rejected declarations.
+5. In a trusted project, use **LUI: Run App**. Save your changes before **LUI: Restart App**, which replaces the running instance and its in-memory state.
 
-```powershell
-./lui.cmd new "$env:USERPROFILE/Projects/MyWorkbench" --template workbench
-./lui.cmd check "$env:USERPROFILE/Projects/MyWorkbench/lui.json"
-./lui.cmd run "$env:USERPROFILE/Projects/MyWorkbench/lui.json"
-```
+**LUI: Inspect Layout** starts a separate, restricted instance. Use its tree and diagram to inspect geometry and navigate to source. A project with privileged capabilities may need its intended native host instead.
 
-The `commands` template is a smaller starting point. Both templates copy the
-SDK's verified example sources and vendor dependencies, and pin the exact SDK.
-They need no repository checkout or network access. Preview.1 contains only the
-basic starter. Workbench notes and layout persist within the project directory's
-application scope; a copied or packaged project gets separate data. Close a
-running copy before starting another one with the same scope.
+## Start a project
 
-The workbench demonstrates two panes, tabs, command search and synthetic notes.
-Floating panes and application-authored code execution are not implemented.
-Editing, selection, clipboard, undo/redo and restart pass on the selected Windows
-and GTK/X11 test profiles. Chinese input also passes on the selected GTK profile.
-Real Windows input-method use and fresh Windows 11 installation remain release
-gates. The preview.2 package also passes a real VS Code journey on a selected
-Windows 10 LTSC virtual recipient without a global .NET SDK or system C++ runtime.
-Earlier test installations remain in that OS. Normal download/trust and signing
-remain open; these results apply to the exact package and profiles in the
-[platform matrix](PLATFORMS.md).
+Use **LUI: Create Project** or follow [Your first window](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/learn/first-project/) in PowerShell or Bash. The tutorial includes the full Luau file, a click event and complete projects for each SDK edition. For a larger app, [split the UI into modules](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/learn/advanced-project/).
 
-Use **Extensions: Install from VSIX** to install `Editor/LUI.vsix`. Open the LUI getting-started walkthrough, then:
-
-1. **LUI: Choose SDK**: select the folder containing `SdkManifest.json`.
-2. **LUI: Create Project**: choose a parent folder and enter a name.
-3. Open `Src/Main.luau`, use **LUI: Check Types**, then **LUI: Run App**.
-
-Trust is required before application execution or checking. Setup errors appear in the LUI Preview output and status bar. Save edited project files before Run App. Preview.2 includes **LUI: Restart App**: it stops the old app, validates the current SDK pin and runs saved source. Save documents inside the app first because restart discards its memory. Stop App also cancels pending launch/restart. Older tools require Stop App followed by Run App. **LUI: Inspect Layout** starts a separate unprivileged app generation for the Instance tree and layout map; it does not inspect the live native window and refuses privileged capabilities/native extensions. Use Run App for capability-gated projects. Native extensions need an explicitly approved native-host launch with `--allow-native`; Run App does not request native-extension approval.
-
-Use **LUI: Add File to Project** for a saved `.luau`
-file inside `Modules.Root`. Use its Problems quick fix, editor context menu or
-command palette action. Review the unsaved `Modules.Files` change, save the
-manifest, then run Check Types. Save or undo existing manifest edits first.
-Sources outside the declared list are excluded from checking and execution.
-This action preserves explicit declarations and never includes files silently.
-
-The included extension shows persistent app status after Run. It marks
-unsaved project edits and offers restart after edits. Running describes the
-owned process, so check the native window too. Click the status to restart a
-running app, cancel preparation or retry a failed Stop. Save documents inside
-the app before restarting, and restart after edits outside VS Code as well.
-
-Extension 0.1.7 cancels pending inspection/checking when you remove
-the project's workspace folder or change tool settings. Run the command again after the change. Setup
-failures use fixed guidance in Output; check the saved UTF-8 manifest, selected
-SDK and tool paths, then run `lui doctor` for details.
-
-Service names are not capability tokens: HttpService needs `network.client`, and
-HttpServerService needs `network.server` in `lui.json` Capabilities. The host must
-grant them and supply the provider. Declared image names go in `Assets` and
-`ImageLabel.Source`; AssetService only exposes Has, not a disk loader. The bundled
-Luau os library already has time/date/clock/difftime; unrestricted file and
-environment access remain unavailable. See the version-bound
-[capability guide](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/guides/capabilities/)
-and [complete practical recipes](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/guides/recipes/).
-
-Preview.2 adds fixed capability/startup reasons in native editor output,
-without arbitrary stderr or source text. Published preview.1 can still show only
-exit code 1. A callback failure can leave its window open while the refused
-operation fails. Install preview.2 to use these improvements; existing project
-pins and SDK installations never upgrade automatically.
-
-Offline capability reference, with exact case:
-
-| Capability | API/setup |
+| What to build | Where to start |
 | --- | --- |
-| `network.client` | HttpService or outbound networking; a host transport and destination policy are required. |
-| `network.server` | HttpServerService or inbound networking; a host transport and bind policy are required. |
-| `network.raw` | NetworkService, plus the operation's client/server direction grant. |
-| `Clipboard` | ClipboardService and a supported adapter. |
-| `Dialogs` | DialogService and a supported picker; a returned path does not grant general file IO. |
-| `Storage` | StorageService and an installed app-private scope; preview.2 desktop provisioning needs Storage.ApplicationId too. |
-| `Notifications` / `Tray` | Selected Windows shell adapters; GTK reports unsupported. |
-| `HostServices` | Trusted registered provider bindings; separate service grants still apply. |
-| `NativeExtensions` | Explicitly trusted declared native providers; native code is privileged. |
-
-AssetService, PerformanceService, WindowService, PlatformService and ThemeService
-need no additional token for lookup. Keep assets declared and respect each host's
-feature limits. Never grant every token as an error-recovery step.
-
-On a later day, open the project folder and select Run. If the pinned SDK is missing, select that exact installation with Choose SDK. Source and project files stay portable; machine paths are not committed in the pin.
+| A themed desktop interface | [Layout and input](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/layout/) · [Appearance](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/appearance/) |
+| A dock that groups other applications | [Desktop dock walkthrough](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/desktop/) · [Desktop services](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/desktop/services/) |
+| A networked application | [Local WebSocket example](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/networking/) · [Host access](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/capabilities/) |
+| A reusable library | [Modules and packages](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/modules/) · [Library catalog](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/libraries/) |
 
 ## Check and share
 
-`lui check` checks declared sources without running application code. The starter uses schema 2 and Development diagnostics. Restricted static checking remains unsupported; the SDK does not downgrade policy. New modules must be explicitly declared in `lui.json`.
+Use the [API reference](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/api/) to find a class, service, property or signal. The [example catalog](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/examples/) includes launch commands and required permissions. Check the [target host](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/platforms/) before selecting a distribution format.
 
-```text
-lui build --output Dist/MyApp
-```
-
-Run this from the project folder to create a fresh app folder. Give recipients the whole folder and launch `Start-LUI.cmd`; they do not need the developer SDK. This is folder packaging, not signing, an installer or an updater. Verify the result on a separate target machine. Existing output directories are preserved.
+[Build, sign and verify a compiled application](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/guides/packaging/) to ship an LPAC. Keep the optional debug sidecar private because it contains source. Direct2D desktop distributions in this preview include source.
 
 ## Build an SDK from source
 
-Framework contributors first run the existing Windows Release qualification. Then, from the repository root:
-
-```powershell
-./scripts/Build-SdkWindows.ps1 -NativeDirectory build/windows-x64/Release -OutputDirectory build/SDK-Preview -SdkVersion 0.1.0-preview.2 -CppRuntimeDirectory '<VisualStudio>/VC/Redist/MSVC/14.44.35112/x64/Microsoft.VC143.CRT'
-```
-
-The output directory and its adjacent `<name>.ManagedBuild` directory must be new. The script isolates managed build files there so ordinary builds cannot leave stale Windows theme resources in the SDK; that directory is outside the distributed bundle. Preserve dependency build caches: packaging gathers Luau/Asio and exact managed dependency license material from them. The script publishes managed hosts self-contained without LUI debug metadata, creates an offline VSIX, inventories the bundle and produces a ZIP with an adjacent SHA-256 file. Preserve notices with redistributions. Public release still requires dependency redistribution review, publisher authenticity, normal OS launch, clean-machine app/SDK checks and the declared support matrix.
-
-Supply the release x64 Microsoft C++ runtime directory from the licensed Visual
-Studio installation. The build checks it against cmake/WindowsCppRuntime.json;
-an older or different payload is refused. The pinned DLLs ship beside each SDK
-executable, with hashes and Microsoft notices. Apps built from the SDK retain
-those files and notices. These app-local copies receive fixes through updated
-SDK/application packages; they do not require a separate runtime installer.
-Keep the complete `THIRD-PARTY-LICENSES` folder with shared apps. It includes
-LUI's license, native dependency notices, and license material for the exact
-managed packages and bundled .NET runtime. The SDK also keeps a root copy in
-`ThirdPartyNotices`; packages with a license URL retain that reference and
-their copyright metadata.
-
-Preview.2 also includes [NumericInput](../libraries/LuiUI/README.md), a
-bounded text field with step buttons. Stage its example with
-`python scripts/Stage-LibraryExample.py --example numeric-input --output build/NumericInputApp`.
-The stager captures its public module and private support sources in an ordinary
-module lock. Its library regressions pass within the selected Windows and Linux
-native suites; physical input and general GUI usability are not qualified by
-those checks. It is absent from preview.1.
-
-The qualified Windows native source-build profile uses MSVC 19.44.35228. CMake
-refuses Release builds with the exact MSVC 19.37.32822.0 x64 toolchain because its
-generated interpreter unwind metadata breaks error recovery; Debug remains
-available. Other toolchains need their own passing native regression results.
+Framework developers can use the [build guide](https://github.com/gmoddev/LUI/blob/main/docs/BUILD.md) and [testing guide](https://github.com/gmoddev/LUI/blob/main/docs/TESTING.md). For release history see [Preview 6 through 6c](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.6c/release/). For a project pinned to Preview 2 use the [archived SDK guide](https://github.com/gmoddev/LUI/blob/main/docs/SDK-PREVIEW-2-GUIDE.md) and [archived API reference](https://gmoddev.github.io/LUI/docs/sdk-0.1.0-preview.2/api/).
