@@ -1,6 +1,6 @@
 import { strict as Assert } from 'node:assert';
 import { Page, SourceLink, Inline, Fence, Link, LibraryLink, List, Inventory } from './Current.mjs';
-import { Tasks, LibraryNotes, DesktopNotes } from './CatalogNotes.mjs';
+import { Tasks, LibraryNotes, DesktopNotes, Usage, Parameters, Details } from './CatalogNotes.mjs';
 
 const { Libraries, Examples, Desktop } = Inventory;
 const ExampleLink = Name => Link(Inline(Name), 'examples/#' + Name);
@@ -10,15 +10,28 @@ const Import = (Name, Module) => Fence('local ' + Module + ' = require("@' + Nam
 
 export function CheckCatalog() {
   Assert.deepEqual(Object.keys(LibraryNotes).sort(), Object.keys(Libraries).sort());
+  Assert.deepEqual(Object.keys(Usage).sort(), Object.keys(Libraries).sort());
   Assert.deepEqual(Object.keys(DesktopNotes).sort(), Object.keys(Desktop).sort());
   Assert.deepEqual(Object.values(Tasks).flatMap(Group => Object.keys(Group)).sort(), Object.keys(Examples).sort());
   for (const [Name, Library] of Object.entries(Libraries)) {
-    Assert.ok(Object.values(Examples).some(Project => Project.Requires.includes(Name)), Name);
+    const [Example, Start, End] = Usage[Name];
+    Assert.ok(Examples[Example].Requires.includes(Name), Name + ' sample must declare this library');
+    Assert.ok(Start > 0 && End >= Start && Examples[Example].Code?.trimEnd().split('\n').length >= End, Name + ' sample range');
+    Assert.ok(Examples[Example].Code.includes('@' + Name + '/'), Name + ' sample import');
     for (const Module of Object.values(Library.Modules)) {
       Assert.ok(Module.Summary && Module.Functions.length);
       for (const Type of Object.values(Module.Types)) Assert.doesNotMatch(Type, /^(?:local |function )/m);
     }
   }
+}
+function Demonstration(Name) {
+  const [Example, Start, End, Explanation] = Usage[Name];
+  const Lines = Examples[Example].Code.split('\n').slice(Start - 1, End);
+  const Indent = Math.min(...Lines.filter(Line => Line.trim()).map(Line => Line.search(/\S/)));
+  const Code = Lines.map(Line => Line.slice(Indent)).join('\n');
+  return '\n## In a working project\n\n' + Explanation + '\n\nExcerpt from [' + Example +
+    '/Src/Main.luau, lines ' + Start + '–' + End + '](' + ProjectSource(Example) + '#L' + Start + '-L' + End + '). ' +
+    'Open the ' + ExampleLink(Example) + ' project for its other imports and setup.\n' + Fence(Code);
 }
 function ModuleReference(Module) {
   let Body = '\n## Functions\n' + Fence(Module.Functions.join('\n'));
@@ -42,6 +55,8 @@ async function LibraryPages() {
     if (Library.NativeProvider) Body += '- Native provider — ' + Inline(Library.NativeProvider) + '. Check the sidecar, the manifest and the operator’s native grant in the example.\n';
     if (Library.HostDeclaration) Body += '- Host declaration — ' + Inline(Library.HostDeclaration) + ' in the SDK library folder.\n';
     Body += '- [Implementation and usage notes](' + SourceLink + 'libraries/' + Name + '/README.md) at the release tag\n';
+    if (Single) Body += '\n## Import\n' + Import(Name, Object.keys(Library.Modules)[0]);
+    Body += Demonstration(Name);
     if (!Single) Body += '\n## Modules\n\n';
     for (const [Module, Info] of Object.entries(Library.Modules)) {
       const Path = ModulePath(Name, Module);
@@ -51,7 +66,7 @@ async function LibraryPages() {
         await Page(Path, Module, Info.Summary, Details);
         Body += '\n' + Link(Module, Path) + ' — ' + Info.Summary + '\n';
       }
-      if (Single) Body += '\n## Import\n' + Import(Name, Module) + ModuleReference(Info);
+      if (Single) Body += ModuleReference(Info);
     }
     await Page(Route, Name, Summary, Body);
   }
@@ -93,7 +108,13 @@ export function DesktopReference() {
     const Service = Desktop[Name];
     const Files = Service.Declarations.map(File => '[' + Inline(File) + '](' + SourceLink + File.replace(/^[A-Z]/, Initial => Initial.toLowerCase()) + ')');
     Body += '\n## ' + Name + '\n\n' + Notes + '\n\n' + Files.join(' or ') + '\n';
-    const Methods = Service.Methods.map(Method => Name + ':' + Method.Name + '(' + Method.Arguments.join(', ') + ') → ' + Method.Returns);
+    if (Details[Name]) Body += '\n' + Details[Name] + '\n';
+    const Methods = Service.Methods.map(Method => {
+      const Names = Parameters[Name][Method.Name]?.split(' ') ?? [];
+      Assert.equal(Names.length, Method.Arguments.length, Name + '.' + Method.Name + ' parameter names');
+      const Arguments = Method.Arguments.map((Type, Index) => Names[Index] + ': ' + Type);
+      return Name + ':' + Method.Name + '(' + Arguments.join(', ') + ') -> ' + Method.Returns;
+    });
     const Signals = Service.Signals.map(Signal => Name + '.' + Signal.Name + ' (' + Signal.Arguments.join(', ') + ')');
     Body += Fence(Methods.join('\n'), 'text');
     if (Signals.length) Body += '\n**Events**\n' + Fence(Signals.join('\n'), 'text');

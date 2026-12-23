@@ -1,19 +1,21 @@
 ---
 import DefaultHeader from '@astrojs/starlight/components/Header.astro';
-import { getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { ActiveVersion, Current, ReleaseRoot, Versions } from '../Versions';
 
 const Active = ActiveVersion(Astro.url.pathname);
 const Base = ReleaseRoot(Active);
 const Relative = Astro.url.pathname.match(/\/docs\/sdk-[^/]+\/(.+?)\/?$/)?.[1]
   ?? Astro.url.pathname.match(/\/next\/(.+?)\/?$/)?.[1] ?? 'learn/first-project';
-const Options = await Promise.all(Versions.map(async Entry => {
+const Routes = new Set((await getCollection('docs')).map(Page => Page.id));
+const Options = Versions.map(Entry => {
   if (Entry.Path) return { ...Entry, Href: '/LUI/' + Entry.Path };
   const Root = ReleaseRoot(Entry.Version);
-  const Match = await getEntry('docs', 'docs/sdk-' + Entry.Version + '/' + Relative);
+  const Prefix = 'docs/sdk-' + Entry.Version + '/';
+  const Match = [Relative, Relative.replace(/^(libraries\/[^/]+)\/[^/]+$/, '$1')].find(Path => Routes.has(Prefix + Path));
   const Fallback = Relative.startsWith('api/') || Relative.startsWith('libraries/') ? 'api' : 'learn/first-project';
-  return { ...Entry, Href: Root + '/' + (Match ? Relative : Fallback) + '/' };
-}));
+  return { ...Entry, Href: Root + '/' + (Match || Fallback) + '/' };
+});
 ---
 <div class="LuiHeader">
   <DefaultHeader {...Astro.props} />

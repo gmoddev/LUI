@@ -612,7 +612,8 @@
         "Spec",
         "Encoding",
         "Binary"
-      ]
+      ],
+      "Code": "--!strict\nlocal Spec = require(\"@Spec/Spec\")\nlocal Encoding = require(\"@Encoding/Encoding\")\nlocal Binary = require(\"@Binary/Binary\")\nlocal Scratch: {string} = {}\nlocal Results = Spec.Run({\n    {Name = \"binary receipt\", Run = function(Defer)\n        Defer(function() table.clear(Scratch) end)\n        local Header = Binary.Writer(2)\n        Header.U8(0)\n        Header.U8(255)\n        table.insert(Scratch, Encoding.Base64Encode(Header.Finish()))\n        assert(Scratch[1] == \"AP8=\")\n    end},\n    {Name = \"fixture retired\", Run = function() assert(#Scratch == 0) end},\n})\nfor _, Result in Results do\n    assert(Result.Passed, \"[LUI:AppTests] \" .. Result.Name)\nend\nprint(\"[LUI:AppTests] Passed \" .. tostring(#Results) .. \" cases\")\n"
     },
     "asset-report": {
       "Capabilities": [],
@@ -624,7 +625,8 @@
         "Json",
         "Path",
         "Utc"
-      ]
+      ],
+      "Code": "--!strict\nlocal Config = require(\"@Config/Config\")\nlocal Encoding = require(\"@Encoding/Encoding\")\nlocal Json = require(\"@Json/Json\")\nlocal Path = require(\"@Path/Path\")\nlocal Utc = require(\"@Utc/Utc\")\nlocal Inputs = require(\"./Inputs\")\n\nlocal Settings = Config.Decode(Inputs.Settings, {Base = \"/assets\"})\nlocal Base = Settings.Base\nassert(type(Base) == \"string\")\nlocal Rows = {}\nfor _, Item in Inputs.Assets do\n    local Name = Path.Name(Path.Resolve(Base, Item.File))\n    table.insert(Rows, Json.Object({\n        Name = Name, Extension = Path.Extension(Name),\n        Link = \"/download/\" .. Encoding.UrlEncode(Name),\n        Modified = Utc.Format(Utc.Parse(Item.Modified)),\n        Tag = Encoding.Base64Encode(Encoding.HexDecode(Item.TagHex)),\n    }))\nend\nprint(\"[LUI:AssetReport] \" .. Json.Encode(Json.Array(Rows)))\n"
     },
     "atomic-copy": {
       "Capabilities": [
@@ -655,7 +657,8 @@
       "Requires": [
         "Stdio",
         "Compression"
-      ]
+      ],
+      "Code": "--!strict\nlocal Compression = require(\"@Compression/Compression\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Arguments = Stdio.Arguments()\nlocal Mode = Arguments[1]\nlocal Format = Arguments[2]\nif (Mode ~= \"encode\" and Mode ~= \"decode\") or (Format ~= \"gzip\" and Format ~= \"deflate\" and Format ~= \"zlib\" and Format ~= \"zstd\") then\n    Stdio.SetExitStatus(2)\n    return\nend\nlocal FormatName = Format :: Compression.Format\nlocal Parts: {string} = {}\nlocal Size = 0\nlocal function Complete(Result: buffer?, Failure: string?)\n    if not Result or Failure then Stdio.SetExitStatus(1); return end\n    local Bytes = buffer.tostring(Result)\n    local Offset = 1\n    local function Write()\n        if Offset > #Bytes then return end\n        local Chunk = string.sub(Bytes, Offset, Offset + 65535)\n        Offset += #Chunk\n        Stdio.Write(Chunk, function(Status)\n            if Status == \"Ok\" then Write() else Stdio.SetExitStatus(1) end\n        end)\n    end\n    Write()\nend\nlocal function Read()\n    Stdio.Read(65536, function(Status, Bytes)\n        if Status == \"Eof\" then\n            local Data = buffer.fromstring(table.concat(Parts))\n            if Mode == \"encode\" then Compression.Encode(FormatName, Data, 1048576, Complete)\n            else Compression.Decode(FormatName, Data, 1048576, Complete) end\n        elseif Status == \"Ok\" and Size + #Bytes <= 1048576 then\n            table.insert(Parts, Bytes)\n            Size += #Bytes\n            Read()\n        else Stdio.SetExitStatus(1) end\n    end)\nend\nRead()\n"
     },
     "command-shortcuts": {
       "Capabilities": [],
@@ -671,7 +674,8 @@
       "ExtensionDeclarations": [],
       "Requires": [
         "LuiWorkbench"
-      ]
+      ],
+      "Code": "--!strict\nlocal Commands = require('@LuiWorkbench/Commands')\nlocal Registry = Commands.New()\nlocal Window = Instance.new('Window', {Title = 'LUI Commands', Size = UDim2.fromOffset(540, 260)})\nlocal Status = Instance.new('TextLabel', {Parent = Window, Text = 'Choose a command', Position = UDim2.fromOffset(20, 20), Size = UDim2.fromOffset(490, 50)})\nlocal Count = 0\nRegistry:Register({Id = 'Example.Increment', Label = 'Increment', Shortcut = {Key = 'I', Control = true},\n    Execute = function() Count += 1; Status.Text = 'Command ran ' .. Count .. ' times' end})\nlocal Button = Instance.new('TextButton', {Parent = Window, Text = 'Increment (Ctrl+I)', Position = UDim2.fromOffset(20, 90), Size = UDim2.fromOffset(260, 42)})\nlocal Activated = Button.Activated:Connect(function() Registry:Execute('Example.Increment') end)\nlocal Shortcut = Window.Shortcut:Connect(function(Input) Registry:Dispatch(Input) end)\nWindow.Destroying:Connect(function() Activated:Disconnect(); Shortcut:Disconnect(); Registry:Dispose() end)\nWindow.Visible = true\n"
     },
     "context-report": {
       "Capabilities": [
@@ -685,7 +689,8 @@
       "Requires": [
         "Stdio",
         "Context"
-      ]
+      ],
+      "Code": "--!strict\nlocal Context = require(\"@Context/Context\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Name = Context.Get(\"LUI_PROJECT_NAME\") or \"unnamed\"\nassert(Context.Elapsed() >= 0)\nStdio.Write(Context.Platform() .. \"\\t\" .. Name .. \"\\n\", function(Status)\n    Stdio.SetExitStatus(if Status == \"Ok\" then 0 else 1)\nend)\n"
     },
     "desktop-dock": {
       "Capabilities": [
@@ -720,7 +725,8 @@
         "Stdio",
         "Crypto",
         "Encoding"
-      ]
+      ],
+      "Code": "--!strict\nlocal Crypto = require(\"@Crypto/Crypto\")\nlocal Encoding = require(\"@Encoding/Encoding\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Chunks: {string} = {}\nlocal Size = 0\nlocal function Read()\n    Stdio.Read(65536, function(Status, Bytes)\n        if Status == \"Eof\" then\n            local Digest = Crypto.Sha256(table.concat(Chunks))\n            Stdio.Write(string.lower(Encoding.HexEncode(Digest)) .. \"\\n\", function(Result)\n                if Result ~= \"Ok\" then Stdio.SetExitStatus(1) end\n            end)\n        elseif Status == \"Ok\" and Size + #Bytes <= 65536 then\n            Size += #Bytes\n            table.insert(Chunks, Bytes)\n            Read()\n        else Stdio.SetExitStatus(1) end\n    end)\nend\nRead()\n"
     },
     "dock-editor": {
       "Capabilities": [],
@@ -772,7 +778,8 @@
         "Process",
         "Json",
         "Stdio"
-      ]
+      ],
+      "Code": "--!strict\nlocal Broker = require(\"@FfiBroker/FfiBroker\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nStdio.SetExitStatus(1)\nBroker.CallBatch({Library={Kind=\"System\", Name=\"math\"}, Symbol=\"sqrt\", Params={\"f64\"}, Result=\"f64\", Rows={{1764}, {81}}},\n    5000, function(Replies, Failure)\n        if not Replies then Stdio.WriteError(tostring(Failure) .. \"\\n\", function() end); return end\n        assert(Replies[1].Value == 42 and Replies[2].Value == 9)\n        Stdio.Write(\"isolated=42\\n\", function(Status) if Status == \"Ok\" then Stdio.SetExitStatus(0) end end)\n    end)\n"
     },
     "ffi-platform": {
       "Capabilities": [
@@ -791,7 +798,8 @@
         "Json",
         "Encoding",
         "Stdio"
-      ]
+      ],
+      "Code": "--!strict\nlocal Ffi = require(\"@Ffi/Ffi\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Platform = Ffi.Platform()\nlocal Process = Ffi.System(\"process\")\nlocal Pid = Process:Bind(if Platform.OS == \"Windows\" then \"GetCurrentProcessId\" else \"getpid\", {}, \"u32\")\nlocal Value = Pid:Call({})\nassert(Value > 0)\nStdio.Write(Platform.OS .. \" pid=\" .. tostring(Value) .. \" long=\" .. tostring(Platform.LongBytes) .. \"\\n\", function() end)\nPid:Close()\nProcess:Close()\n"
     },
     "ffi-sqlite": {
       "Capabilities": [
@@ -896,7 +904,8 @@
       "Requires": [
         "Json",
         "JsonClient"
-      ]
+      ],
+      "Code": "--!strict\nlocal Json = require('@Json/Json')\nlocal JsonClient = require('@JsonClient/JsonClient')\nlocal Server = app:GetService('HttpServerService'):CreateServer({Port = 0})\nServer:Route('GET', '/status', function()\n    return {Headers = {{Name = 'Content-Type', Value = 'application/json'}},\n        Body = Json.Encode({Status = 'Ready', Count = 1})}\nend)\nServer:Start()\nlocal Client = JsonClient.Open()\nlocal Window = Instance.new('Window', {Title = 'JSON HTTP example', Size = UDim2.fromOffset(520, 220)})\nlocal Status = Instance.new('TextLabel', {Parent = Window, Text = 'Requesting local status...',\n    Position = UDim2.fromOffset(20, 20), Size = UDim2.fromOffset(480, 80), TextWrapped = true})\nlocal Alive = true\nWindow.Destroying:Connect(function()\n    Alive = false\n    Server:Close()\n    app:GetService('HttpService'):CancelAll()\nend)\nWindow.Visible = true\ntask.spawn(function()\n    local Ok, Data = pcall(function()\n        local Result, Response = Client:GetAsync('http://127.0.0.1:' .. Server.Port .. '/status')\n        assert(Response.Success)\n        return Result\n    end)\n    if not Alive then return end\n    Status.Text = if Ok then 'Local JSON status: ' .. tostring((Data :: any).Status) else 'The local status request failed.'\n    Server:Close()\nend)\n"
     },
     "json-lines": {
       "Capabilities": [
@@ -936,7 +945,8 @@
       "Requires": [
         "Messages",
         "Json"
-      ]
+      ],
+      "Code": "--!strict\nlocal Json = require(\"@Json/Json\")\nlocal Messages = require(\"@Messages/Messages\")\nlocal Window = Instance.new(\"Window\", {Title=\"Message viewer\", Size=UDim2.fromOffset(510,170), Visible=true})\nlocal Input = Instance.new(\"TextBox\", {Parent=Window, Text='{\"Job\":\"index\",\"Items\":[1,2,3]}',\n    Position=UDim2.fromOffset(12,16), Size=UDim2.new(1,-24,0,36)}) :: TextBox\nlocal Output = Instance.new(\"TextLabel\", {Parent=Window, TextWrapped=true, Position=UDim2.fromOffset(12,64),\n    Size=UDim2.new(1,-24,0,70)}) :: TextLabel\nlocal Queue = Messages.Mailbox(1,65536)\nlocal function Update()\n    local Ok, Description = pcall(function()\n        local Value = Json.Decode(Input.Text,{MaxBytes=8192,MaxDepth=16,MaxNodes=512})\n        local Sent = Queue:Send(Value)\n        assert(Sent)\n        local _, Bytes = Queue:Usage()\n        local Copy = Queue:Receive()\n        return string.format(\"%d bytes · %s\",Bytes,Json.Encode(Copy))\n    end)\n    Output.Text = if Ok then Description else \"Enter a supported JSON document.\"\nend\nInput.TextChanged:Connect(Update)\nUpdate()\nWindow.CloseRequested:Connect(function() Queue:Close(); Window:Destroy() end)\n"
     },
     "numeric-input": {
       "Capabilities": [],
@@ -944,7 +954,8 @@
       "ExtensionDeclarations": [],
       "Requires": [
         "LuiUI"
-      ]
+      ],
+      "Code": "--!strict\nlocal NumericInput = require('@LuiUI/NumericInput')\nlocal Window = Instance.new('Window', {Title = 'Numeric input example', Size = UDim2.fromOffset(420, 180), Visible = true}) :: Window\nlocal Caption = Instance.new('TextLabel', {Parent = Window, Text = 'Zoom: 100%',\n    Position = UDim2.fromOffset(16, 64), Size = UDim2.new(1, -32, 0, 32)}) :: TextLabel\nlocal Zoom = NumericInput.New(Window, {Value = 100, Minimum = 25, Maximum = 400, Step = 25,\n    Label = 'Zoom percent', OnChanged = function(Value) Caption.Text = 'Zoom: ' .. tostring(Value) .. '%' end})\nZoom.View.Position = UDim2.fromOffset(16, 16)\nZoom.View.Size = UDim2.new(1, -32, 0, 36)\nInstance.new('TextLabel', {Parent = Window, Text = 'Type a number, then press Enter or leave the field.',\n    Position = UDim2.fromOffset(16, 104), Size = UDim2.new(1, -32, 0, 32)})\nWindow.CloseRequested:Connect(function() Zoom:Dispose(); Window:Destroy() end)\n"
     },
     "parallel-data": {
       "Capabilities": [
@@ -959,7 +970,8 @@
         "Messages",
         "Json",
         "Stdio"
-      ]
+      ],
+      "Code": "--!strict\nlocal Workers = require(\"@Workers/Workers\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Count, Sum = 0, 0\nStdio.SetExitStatus(1)\nlocal Pool = Workers.Pool(\"./Compute\", 2)\nfor Part = 1, 2 do\n    local Job = Pool:Send({First=(Part-1)*100000+1,Last=Part*100000},function(Result, Why)\n        if Why then Pool:Close(); return end\n        Count += 1\n        Sum = (Sum + Result) % 1000000007\n        if Count == 2 then\n            Pool:Close()\n            Stdio.Write(tostring(Sum)..\"\\n\",function(Status)\n                if Status==\"Ok\" then Stdio.SetExitStatus(0) end\n            end)\n        end\n    end)\n    if not Job then Pool:Close(); break end\nend\n"
     },
     "parallel-viewer": {
       "Capabilities": [],
@@ -1003,7 +1015,8 @@
       ],
       "Storage": {
         "ApplicationId": "lui.example.records"
-      }
+      },
+      "Code": "--!strict\nlocal SQLite = require(\"@SQLite/SQLite\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Storage = app:GetService(\"StorageService\")\nlocal Args = Stdio.Arguments()\nif not ((#Args == 2 and Args[1] == \"add\" and #Args[2] <= 128 and not string.find(Args[2], \"[\\t\\r\\n]\")) or (#Args == 1 and Args[1] == \"list\")) then\n    Stdio.SetExitStatus(2)\n    return\nend\nStdio.SetExitStatus(1)\nStorage:Open(buffer.fromstring(\"records\"), nil, function(_, Opened, OpenFailure)\n    if not Opened or OpenFailure then return end\n    local Handle = Opened\n    Storage:Read(buffer.create(0), Handle, function(Image, _, ReadFailure)\n        if ReadFailure then Handle:Close(); return end\n        local Db = SQLite.Open(Image)\n        local Groups: {SQLite.Batch} = {{Sql = \"CREATE TABLE IF NOT EXISTS note (id INTEGER PRIMARY KEY, body TEXT NOT NULL)\", Bindings = {{}}}}\n        if Args[1] == \"add\" then\n            local Insert: SQLite.Batch = {Sql = \"INSERT INTO note(body) VALUES (?)\", Bindings = {{Args[2]}}}\n            table.insert(Groups, Insert)\n        end\n        local Select: SQLite.Batch = {Sql = \"SELECT id, body FROM note ORDER BY id DESC LIMIT 64\", Bindings = {{}}}\n        table.insert(Groups, Select)\n        Db:Transaction(Groups, function(Results, Failure)\n            if not Results or Failure then Handle:Close(); Db:Close(); return end\n            local Lines: {string} = {}\n            for _, Row in Results[#Results].Rows do\n                table.insert(Lines, tostring(Row[1]) .. \"\\t\" .. tostring(Row[2]) .. \"\\n\")\n            end\n            local function Finish()\n                Handle:Close()\n                Db:Close()\n                Stdio.Write(table.concat(Lines), function(Status) if Status == \"Ok\" then Stdio.SetExitStatus(0) end end)\n            end\n            if Args[1] == \"add\" then\n                Storage:Write(Db:Snapshot(), Handle, function(_, _, WriteFailure)\n                    if WriteFailure then Handle:Close(); Db:Close(); return end\n                    Finish()\n                end)\n            else Finish() end\n        end)\n    end)\nend)\n"
     },
     "regex-filter": {
       "Capabilities": [
@@ -1020,7 +1033,8 @@
       "Requires": [
         "Stdio",
         "Regex"
-      ]
+      ],
+      "Code": "--!strict\nlocal Regex = require(\"@Regex/Regex\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Args = Stdio.Arguments()\nStdio.SetExitStatus(2)\nif #Args ~= 1 then return end\nlocal Pattern = Regex.Compile(Args[1])\nlocal function Read()\n    Stdio.ReadLine(4096, function(Status, Line)\n        if Status == \"Eof\" then Pattern:Close(); Stdio.SetExitStatus(0); return end\n        if Status ~= \"Ok\" then Pattern:Close(); return end\n        if Pattern:Find(Line) then\n            Stdio.Write(Line, function(Written) if Written == \"Ok\" then Read() else Pattern:Close() end end)\n        else Read() end\n    end)\nend\nRead()\n"
     },
     "selected-files": {
       "Capabilities": [
@@ -1046,7 +1060,8 @@
         "Process",
         "Json",
         "Stdio"
-      ]
+      ],
+      "Code": "--!strict\nlocal Language = require(\"@Language/Language\")\nlocal Json = require(\"@Json/Json\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Parts: {string} = {}\nlocal Count = 0\nStdio.SetExitStatus(2)\nlocal function Read()\n    Stdio.Read(4096,function(Status,Text)\n        if Status==\"Ok\" and Text then\n            Count+=#Text\n            if Count<=4096 then table.insert(Parts,Text); Read() end\n        elseif Status==\"Eof\" then\n            Language.Analyze(table.concat(Parts),function(Report,Failure)\n                if not Report then return end\n                Stdio.Write(Json.Encode(Report)..\"\\n\",function(Written)\n                    if Written==\"Ok\" then Stdio.SetExitStatus(if Report.Valid then 0 else 1) end\n                end)\n            end)\n        end\n    end)\nend\nRead()\n"
     },
     "spec-cli": {
       "Capabilities": [
@@ -1062,7 +1077,8 @@
         "Random",
         "Json",
         "Stdio"
-      ]
+      ],
+      "Code": "--!strict\nlocal Args = require(\"@Args/Args\")\nlocal Spec = require(\"@Spec/Spec\")\nlocal Random = require(\"@Random/Random\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Json = require(\"@Json/Json\")\n\nlocal Cases: {Spec.Case} = {\n    {Name = \"seeded sequence\", Run = function()\n        local A, B = Random.New(42), Random.New(42)\n        for _ = 1, 1000 do assert(A:Integer(-50, 50) == B:Integer(-50, 50)) end\n    end},\n    {Name = \"integer range\", Run = function()\n        local A = Random.New(17)\n        for _ = 1, 1000 do\n            local Value = A:Integer(2, 9)\n            assert(Value >= 2 and Value <= 9)\n        end\n    end},\n}\n\nStdio.SetExitStatus(2)\nlocal Parsed, Arguments = pcall(Args.Parse, Stdio.Arguments(), {list = \"Flag\", filter = \"Value\", [\"repeat\"] = \"Value\"})\nlocal function Usage()\n    Stdio.WriteError(\"[LUI:Spec] Usage: spec-cli [--list] [--filter TEXT] [--repeat 1..100]\\n\", function() end)\nend\nif not Parsed or #Arguments.Positionals > 0 then Usage(); return end\nlocal Filter = Arguments.Options.filter\nlocal Repetitions = Arguments.Options[\"repeat\"] or \"1\"\nif (Filter ~= nil and (type(Filter) ~= \"string\" or #Filter > 64)) or type(Repetitions) ~= \"string\"\n    or not string.match(Repetitions, \"^%d+$\") then Usage(); return end\nlocal Count = tonumber(Repetitions)\nif not Count or Count < 1 or Count > 100 then Usage(); return end\n\nlocal Names = Spec.List(Cases, Filter)\nlocal Started = app:GetService(\"PerformanceService\"):GetTime()\nlocal Runs, Passed = 0, true\nlocal function WriteReport()\n    local Elapsed = app:GetService(\"PerformanceService\"):GetTime() - Started\n    local Report = {Cases = Json.Array(Names), Runs = Runs, Passed = Passed, Milliseconds = Elapsed}\n    Stdio.Write(Json.Encode(Report) .. \"\\n\", function(Status)\n        if Status == \"Ok\" then Stdio.SetExitStatus(if Passed then 0 else 1) end\n    end)\nend\nif Arguments.Options.list then WriteReport(); return end\nif #Names == 0 then\n    Stdio.WriteError(\"[LUI:Spec] No cases match the filter\\n\", function() end)\n    return\nend\n\nlocal Remaining: number = Count\nlocal function RunOnce()\n    for _, Result in Spec.Run(Cases, Filter) do\n        Runs += 1\n        Passed = Passed and Result.Passed\n    end\n    Remaining -= 1\n    if Remaining > 0 then task.defer(RunOnce) else WriteReport() end\nend\nRunOnce()\n"
     },
     "timestamp-viewer": {
       "Capabilities": [],
@@ -1089,7 +1105,8 @@
         "Toml",
         "Json",
         "Config"
-      ]
+      ],
+      "Code": "--!strict\nlocal Toml = require(\"@Toml/Toml\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Parts: {string} = {}\nlocal Size = 0\nStdio.SetExitStatus(2)\nlocal function Read()\n    Stdio.Read(4096, function(Status, Bytes)\n        if Status == \"Eof\" then\n            local Settings = Toml.Settings(table.concat(Parts), {Name=\"LUI\", Copies=1})\n            local Count = Settings.Copies :: number\n            assert(Count == math.floor(Count) and Count >= 0 and Count <= 8)\n            local Name = Settings.Name :: string\n            assert(#Name <= 128 and not string.find(Name, \"[\\r\\n]\"))\n            Stdio.Write(string.rep(\"Hello \" .. Name .. \"\\n\", Count), function(Written)\n                if Written == \"Ok\" then Stdio.SetExitStatus(0) end\n            end)\n        elseif Status == \"Ok\" then\n            Size += #Bytes\n            if Size <= 32768 then table.insert(Parts, Bytes); Read() end\n        end\n    end)\nend\nRead()\n"
     },
     "tool-check": {
       "Capabilities": [
@@ -1104,7 +1121,8 @@
         "Stdio",
         "Process",
         "Json"
-      ]
+      ],
+      "Code": "--!strict\nlocal Process = require(\"@Process/Process\")\nlocal Stdio = require(\"@Stdio/Stdio\")\nlocal Args = Stdio.Arguments()\nStdio.SetExitStatus(1)\nProcess.Run({Arguments=Args, TimeoutMilliseconds=10000}, function(Result)\n    if Result.Status ~= \"Exited\" then return end\n    Stdio.Write(Result.Stdout, function(Out)\n        Stdio.WriteError(Result.Stderr, function(Err)\n            if Out == \"Ok\" and Err == \"Ok\" then Stdio.SetExitStatus(math.clamp(Result.ExitCode or 1, 0, 125)) end\n        end)\n    end)\nend)\n"
     },
     "tool-pipeline": {
       "Capabilities": [

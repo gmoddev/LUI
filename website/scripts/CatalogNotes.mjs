@@ -97,3 +97,68 @@ export const DesktopNotes = {
   DesktopWindowLayout: ['Move or tile a tracked window', 'Display 1 is the primary display. Use normalized work-area edges between 0 and 1. Skip minimized windows, then observe placement after dispatch.'],
   DesktopWindowMetrics: ['Measure an owned window', 'Keep logical client coordinates separate from physical display bounds. Recompute placement when a window moves to another display.'],
 };
+
+// Inclusive line ranges in the 6c project entry points. Keep the surrounding setup one click away.
+export const Usage = {
+  Args: ['spec-cli', 22, 29, 'The application accepts a list flag and two valued options. It rejects unexpected positional arguments before running tests.'],
+  Binary: ['app-tests', 5, 16, 'Write two bytes into a two-byte record. The assertion verifies that encoding the result gives AP8=.'],
+  Compression: ['codec', 31, 33, 'After consuming the input stream, the program dispatches to a codec with a 1 MiB output limit and a completion callback.'],
+  Config: ['asset-report', 9, 11, 'Read the asset root with a default, then check its type before using it in path operations.'],
+  Context: ['context-report', 4, 8, 'The project name falls back to unnamed when the host did not grant a value.'],
+  Crypto: ['digest', 10, 13, 'Hash the collected bytes and explicitly convert the raw digest to lowercase hexadecimal for output.'],
+  Encoding: ['app-tests', 5, 16, 'Round-trip tests should include zero bytes. Here a known two-byte input is checked against its exact Base64 representation.'],
+  Ffi: ['ffi-platform', 4, 11, 'Select the process ID symbol for this operating system. Release the binding before closing its library.'],
+  FfiBroker: ['ffi-isolated', 2, 10, 'Use one declared signature for two calls. The callback checks both results before it marks the process successful.'],
+  Json: ['asset-report', 12, 22, 'Mark each row as an object and the collection as an array so an empty report still serializes as an array.'],
+  JsonClient: ['json-client', 21, 30, 'The project creates Client with JsonClient.Open(). After the local request, check the HTTP response and guard against updating a closed window.'],
+  Language: ['source-inspect', 14, 19, 'Analyze previously bounded input, emit the report and return a distinct status for invalid source.'],
+  LuiUI: ['numeric-input', 4, 9, 'Bind a zoom setting to a label. The value begins at 100 and moves in increments of 25.'],
+  LuiWorkbench: ['commands', 6, 12, 'A button and a keyboard shortcut dispatch the same command. Both connections are disconnected when the window is destroyed.'],
+  Messages: ['message-viewer', 9, 20, 'Send one decoded value through a mailbox, inspect the byte count and receive the copy.'],
+  Path: ['asset-report', 13, 21, 'Resolve an item under the selected base before extracting its file name and extension.'],
+  Process: ['tool-check', 4, 13, 'Forward the selected tool’s stdout and stderr separately. Set the exit code only after both writes finish.'],
+  Random: ['spec-cli', 10, 11, 'Two independently created streams with the same seed must generate the same sequence.'],
+  Regex: ['regex-filter', 7, 17, 'Reuse the compiled pattern for every line and close it at end of input or on an error.'],
+  SQLite: ['records', 16, 23, 'Build a batch with a bound insert parameter and a limited query. The next line submits the batch to Db:Transaction.'],
+  Spec: ['app-tests', 5, 16, 'The first case registers cleanup. The next case checks that cleanup ran.'],
+  Stdio: ['context-report', 4, 8, 'Complete the output write before setting the exit status. This project also imports Context.'],
+  Toml: ['toml-config', 10, 17, 'After applying defaults, validate the range and size of the values before using them to generate output.'],
+  Utc: ['asset-report', 13, 21, 'Normalize modification times through a Unix timestamp before writing a JSON row.'],
+  Workers: ['parallel-data', 4, 20, 'Two jobs share a pool. The caller combines the partial sums, closes the pool and writes the result.'],
+};
+
+// The ABI sidecars contain types in order. Parameter names are taken from the
+// tagged host registrations in runtime/platform/DesktopWindows.h and backends/winui3.
+export const Parameters = {
+  DesktopWindows: { Read: 'After', Request: 'Id Action', Icon: 'Id' },
+  DesktopApplications: { Search: 'Query', Retain: 'Key' },
+  DesktopApplicationIcons: { Read: 'Key Pixels' },
+  DesktopAttention: { Watch: 'Owner Enabled' },
+  DesktopDestinations: { Available: 'Key Kind', Location: 'Key', Read: 'Key Kind', Name: 'Token', Open: 'Token Reveal' },
+  DesktopDrag: { Watch: 'Owner Enabled', Region: 'Owner X Y Width Height Caption' },
+  DesktopEdge: { Configure: 'Owner Pixels Exposed', Pointer: 'Owner' },
+  DesktopLaunchers: { Match: 'Id', Name: 'Key', Icon: 'Key', Launch: 'Key', SystemTool: 'Role Open' },
+  DesktopPanel: { Reserve: 'Name Monitor Edge Thickness AvoidAutoHide', Release: 'Name' },
+  DesktopPreferences: { Read: 'Key' },
+  DesktopPreviews: { Present: 'Owner Slot Id X Y Width Height', Clear: 'Owner' },
+  DesktopShell: { Watch: 'Owner Enabled', Command: 'Owner Command', Accept: 'Owner Mode', Read: 'Owner Field' },
+  DesktopSurface: { Configure: 'Name Borderless InSwitchers ActivateOnShow', WorkArea: 'Name Monitor Field', Activate: 'Name' },
+  DesktopSystem: { Text: 'Key', Action: 'Role Open', WatchLauncher: 'Owner Enabled' },
+  DesktopWindowIcons: { Read: 'Id Pixels' },
+  DesktopWindowLayout: { Move: 'Id Display', Tile: 'Id Display Left Top Right Bottom' },
+  DesktopWindowMetrics: { Read: 'Name Field', Place: 'Name X Y Width Height', Own: 'Name Owner', At: 'X Y' },
+};
+export const Details = {
+  DesktopWindows: 'Read(0) returns JSON. Request takes Activate, Minimize or Restore. Icon returns 16 × 16 premultiplied BGRA bytes or an empty string.',
+  DesktopApplications: 'Pinned and Search return newline-separated keys. Limit queries to 256 UTF-8 bytes. Read Status before treating an empty list as final.',
+  DesktopDestinations: 'Use Recent or Frequent for Kind. Check availability before drawing a list and resolve names with the returned tokens.',
+  DesktopEdge: 'Configure with 0 to keep a normal reservation, or 1–16 physical pixels for a reveal strip. Owned popups count as part of the active surface.',
+  DesktopLaunchers: 'Match returns an empty string for an unknown or retired ID. Icon returns 32 × 32 BGRA pixels or an empty string. Launch returning 1 means the shell accepted the request.',
+  DesktopPanel: 'Use Left, Top, Right or Bottom with positive logical thickness. A return value of 1 means registration succeeded. Hiding or destroying the owner also releases the reservation.',
+  DesktopPreferences: 'PanelAlignment returns 0 for left or 1 for centered. PanelEdge uses 0 for left, 1 for top, 2 for right and 3 for bottom. PanelThickness is measured in logical units.',
+  DesktopShell: 'Read fields 0–3 report accepted mode, hidden state, recovery shortcut status and the last failure code. Watch returns 0 when the required guard is missing.',
+  DesktopSurface: 'Configure a hidden, uniquely named window after native creation. Monitor 0 follows that window and 1 selects the primary. WorkArea fields 1–5 return left, top, width, height and scale.',
+  DesktopSystem: 'Example text keys include Time, Date, Volume, Battery and Network. Pass false for Open to check the availability of an action before showing it.',
+  DesktopWindowLayout: 'Left must be less than Right and Top less than Bottom. Use shared edges such as 0.5 to tile adjacent windows without rounding each width in the app.',
+  DesktopWindowMetrics: 'Windows reports signed physical bounds. Fields 8 and 9 return the extra width and height for window decorations. Discard unavailable bounds for minimized windows.',
+};

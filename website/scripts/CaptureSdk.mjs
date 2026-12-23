@@ -3,6 +3,7 @@ import { createHash as CreateHash } from 'node:crypto';
 import { readFile as ReadFile, writeFile as WriteFile } from 'node:fs/promises';
 import Path from 'node:path';
 import { strict as Assert } from 'node:assert';
+import { Usage } from './CatalogNotes.mjs';
 import { ModuleDeclarations } from './LibraryReference.mjs';
 
 const Sdk = process.argv[2];
@@ -47,6 +48,7 @@ for (const File of Paths.filter(Name => /^Libraries\/\w+\/Library\.json$/.test(N
   Inventory.Libraries[Name] = { Status, Requires, NativeProvider, HostDeclaration, Modules };
 }
 
+const Excerpts = new Set(Object.values(Usage).map(([Example]) => Example));
 for (const File of Paths.filter(Name => /^Examples\/[\w-]+\/lui\.json$/.test(Name))) {
   const Project = JSON.parse(await Read(File));
   const { Capabilities, Extensions, ExtensionDeclarations, Modules, NetworkPolicy, Storage } = Project;
@@ -54,6 +56,7 @@ for (const File of Paths.filter(Name => /^Examples\/[\w-]+\/lui\.json$/.test(Nam
   const Code = await Read('Examples/' + Name + '/' + Project.Script);
   Inventory.Examples[Name] = {
     Capabilities, Extensions, ExtensionDeclarations, Requires: Modules.Requires, NetworkPolicy, Storage,
+    ...(Excerpts.has(Name) && { Code }),
     ...(Name === 'websocket-echo' && { Code, Project }),
   };
 }
